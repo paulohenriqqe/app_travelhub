@@ -10,11 +10,9 @@ function journeysFromPublishedRows(rows) {
 async function fetchApiJourneyData() {
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
   try {
-    const url=new URL(GOOGLE_SCRIPT_URL);
-    url.searchParams.set('action','list_journeys');
-    url.searchParams.set('schemaVersion','3');
-    url.searchParams.set('t',String(Date.now()));
-    const response=await fetch(url.href,{cache:'no-store',signal:controller.signal});
+    const separator=GOOGLE_SCRIPT_URL.includes('?') ? '&' : '?';
+    const url=`${GOOGLE_SCRIPT_URL}${separator}action=list_journeys&schemaVersion=3&t=${Date.now()}`;
+    const response=await fetch(url,{cache:'no-store',signal:controller.signal});
     const data=await response.json();
     if(response.ok && data.ok===true && [2,3].includes(data.schemaVersion) && Array.isArray(data.journeys)){
       return {...data,readOnly:data.readOnly===true,source:'api'};
