@@ -19,9 +19,10 @@
 .j-stops>div span:last-child{margin-left:auto}
 .j-original{margin-top:20px;padding-top:15px;border-top:1px solid var(--line)}
 .j-original summary{cursor:pointer;font-weight:600}
-.j-editor-page{max-width:1080px;margin:0 auto}
-.j-editor-page-head{display:flex;align-items:center;gap:14px;margin:0 0 8px;min-height:36px}
+.j-editor-page{max-width:1440px;margin:0 auto}
+.j-editor-page-head{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;min-height:44px;margin:0 0 8px;padding:4px 0;background:var(--paper)}
 .j-editor-page-head .secondary-action{min-height:36px;padding:7px 12px;border-radius:8px}
+.j-editor-page-head .secondary-action svg{width:16px;height:16px}
 .j-editor-page-title{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .j-editor-page #j-editor-mode{display:flex;align-items:center;gap:8px;margin:0 0 0 auto;color:var(--ink-2);font-size:12px}
 .j-editor-page #j-editor-mode label{display:flex;align-items:center;gap:8px;margin:0;text-transform:none;letter-spacing:0;font-size:12px;font-weight:600}
@@ -45,21 +46,17 @@
 .j-editor-page #plan-editor-panel .plan-form-grid .field label{display:block;margin:0 0 5px;color:var(--ink-2);font-size:12px;font-weight:600;letter-spacing:0;text-transform:none}
 .j-editor-page #plan-editor-panel .city-blocks{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;min-width:0;margin-top:0;max-height:none;overflow:visible;padding:0}
 .j-editor-page #plan-editor-panel .j-stop-tabs{display:flex;align-items:stretch;gap:7px;min-width:0;overflow-x:auto;overflow-y:hidden;padding:1px 1px 6px;scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
-.j-editor-page #plan-editor-panel .j-stop-tab{display:flex;align-items:center;gap:8px;flex:0 0 132px;min-width:132px;max-width:168px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--white);color:var(--ink);text-align:left}
+.j-editor-page #plan-editor-panel .j-stop-tab{display:flex;flex:0 0 122px;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-width:122px;max-width:160px;min-height:39px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:var(--white);color:var(--ink);text-align:left}
 .j-editor-page #plan-editor-panel .j-stop-tab[aria-selected="true"]{border-color:var(--blue-light);background:var(--blue-pale);color:var(--blue-dark)}
-.j-editor-page #plan-editor-panel .j-stop-tab-number{display:grid;place-items:center;flex:0 0 23px;width:23px;height:23px;border-radius:50%;background:var(--paper-2);font-size:11px;font-weight:700}
-.j-editor-page #plan-editor-panel .j-stop-tab[aria-selected="true"] .j-stop-tab-number{background:var(--white);color:var(--blue-dark)}
 .j-editor-page #plan-editor-panel .j-stop-tab-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
-.j-editor-page #plan-editor-panel .j-stop-tab-copy strong{font-size:11px;line-height:1.2}
+.j-editor-page #plan-editor-panel .j-stop-tab-copy strong{font-size:12px;line-height:1.2}
 .j-editor-page #plan-editor-panel .j-stop-tab-summary{overflow:hidden;color:var(--ink-2);font-size:10px;line-height:1.2;text-overflow:ellipsis;white-space:nowrap}
 .j-editor-page #plan-editor-panel .j-stop-tab:focus-visible{outline:2px solid var(--blue-med);outline-offset:2px}
 .j-editor-page #plan-editor-panel .j-stop-editor{min-width:0}
 .j-editor-page #plan-editor-panel .j-stop-pool{display:none!important}
 .j-editor-page #plan-editor-panel .city-block{min-width:0;margin:0;box-shadow:none;background:transparent;border:0;border-radius:0;padding:0}
 .j-editor-page #plan-editor-panel .city-block-header{display:flex;align-items:center;gap:8px;margin:0 0 5px;min-height:28px}
-.j-editor-page #plan-editor-panel .j-stop-current{display:flex;align-items:baseline;gap:8px;min-width:0;flex:1}
-.j-editor-page #plan-editor-panel .j-stop-current-number{flex:0 0 auto;color:var(--blue-dark);font-size:12px;font-weight:700}
-.j-editor-page #plan-editor-panel .j-stop-current-summary{overflow:hidden;color:var(--ink-2);font-size:11px;text-overflow:ellipsis;white-space:nowrap}
+.j-editor-page #plan-editor-panel .city-block-header:empty{display:none}
 .j-editor-page #plan-editor-panel .city-block .remove-city-btn{flex:0 0 auto;width:28px;height:28px;margin:0}
 .j-editor-page #plan-editor-panel .j-stop-fields{padding:0 0 2px}
 .j-editor-page #plan-editor-panel .city-block-grid{gap:6px}
@@ -77,6 +74,7 @@
 .j-editor-page #plan-editor-panel #plan-grid-container{margin-top:12px}
 .j-editor-page #plan-message:empty{display:none}
 .j-editor-page #plan-message{font-size:13px;color:var(--danger)}
+body.journey-editor-open .sidebar,body.journey-editor-open .mobile-nav{display:none!important}
 #j-error:not(:empty){padding:12px 0;color:var(--danger)}
 #j-count{font-size:12px;color:var(--ink-2)}
 button:disabled{opacity:.6;cursor:wait}
@@ -92,7 +90,7 @@ button:disabled{opacity:.6;cursor:wait}
   .j-open span{font-size:11px;line-height:1.4}
   .j-row-end{flex-direction:column;align-items:flex-end;gap:5px}
   .j-row-actions .small-action{font-size:11px;padding:6px 8px;min-height:32px}
-  .j-editor-page-head{gap:8px;margin-bottom:8px;min-height:34px}
+  .j-editor-page-head{gap:8px;margin-bottom:8px;min-height:40px;padding-block:4px}
   .j-editor-page-head .secondary-action{min-height:34px;padding:6px 10px}
   .j-editor-page #j-editor-mode{gap:6px}
   .j-editor-page #j-editor-mode label{gap:6px;font-size:11px}
@@ -101,7 +99,7 @@ button:disabled{opacity:.6;cursor:wait}
   .j-editor-page #plan-editor-panel .plan-form-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"name" "destinations" "details";gap:12px;margin-top:0}
   .j-editor-page #plan-editor-panel .city-blocks{grid-template-columns:minmax(0,1fr);column-gap:0;max-height:none;overflow:visible;padding:0}
   .j-editor-page #plan-editor-panel .j-stop-tabs{gap:6px}
-  .j-editor-page #plan-editor-panel .j-stop-tab{flex-basis:118px;min-width:118px;padding:6px 8px}
+  .j-editor-page #plan-editor-panel .j-stop-tab{flex-basis:112px;min-width:112px;padding:6px 8px}
   .j-editor-page #journey-editor-side{grid-template-columns:minmax(0,1fr);grid-template-areas:"start" "end" "tags" "companions" "artists" "notes";gap:11px}
   .j-editor-page #plan-editor-panel .city-block-grid{grid-template-columns:1fr 1fr;gap:8px}
   .j-editor-page #journey-editor-footer{flex-direction:column;align-items:stretch;margin-top:12px;padding-top:12px}

@@ -249,6 +249,7 @@ switchView=view=>{
   legacySwitchView(view);
   if(view==='journeys')document.getElementById('page-title').textContent='Viagens';
   if(view==='journey-editor')document.getElementById('page-title').textContent=document.getElementById('j-editor-title').textContent;
+  document.body.classList.toggle('journey-editor-open',view==='journey-editor');
 };
 updateTopbarPrimaryAction=()=>{const b=document.getElementById('topbar-primary-action');if(b){b.style.display=state.activeView==='journey-editor'?'none':'inline-flex';b.innerHTML='<i data-lucide="plus"></i> Nova viagem';}};
 getJourneyKey=trip=>trip.journeyId || trip.id;
@@ -289,7 +290,7 @@ function planCitySummaryText(id) {
   const region=block.querySelector(`#plan-region-${id}`)?.value || cityObj.region || '';
   const city=block.querySelector(`#plan-city-${id}`)?.value || cityObj.city || '';
   const parts=[city,region,country==='Brasil'?'':country].filter(Boolean);
-  return parts.join(', ') || (country==='Brasil'?'Escolha UF e cidade':`${country} · escolha cidade`);
+  return parts.join(', ');
 }
 function refreshPlanCityTab(id) {
   const workspace=getPlanCityWorkspace(),block=document.getElementById(`plan-city-block-${id}`),index=state.formPlanCities.findIndex(city=>String(city.id)===String(id));
@@ -297,11 +298,8 @@ function refreshPlanCityTab(id) {
   let tab=workspace.tabs.querySelector(`[data-stop-tab="${id}"]`);
   if(!tab){tab=document.createElement('button');tab.type='button';tab.className='j-stop-tab';tab.dataset.stopTab=String(id);tab.setAttribute('role','tab');workspace.tabs.appendChild(tab);}
   const number=index+1,summary=planCitySummaryText(id);
-  tab.id=`plan-city-tab-${id}`;tab.setAttribute('aria-controls',block.id);tab.setAttribute('aria-label',`Destino ${number}: ${summary}`);
-  tab.innerHTML=`<span class="j-stop-tab-number">${number}</span><span class="j-stop-tab-copy"><strong>Destino ${number}</strong><span class="j-stop-tab-summary">${escapeHtml(summary)}</span></span>`;
-  const currentNumber=block.querySelector('.j-stop-current-number'),currentSummary=block.querySelector('.j-stop-current-summary');
-  if(currentNumber)currentNumber.textContent=`Destino ${number}`;
-  if(currentSummary)currentSummary.textContent=summary;
+  tab.id=`plan-city-tab-${id}`;tab.setAttribute('aria-controls',block.id);tab.setAttribute('aria-label',summary?`Destino (${number}): ${summary}`:`Destino (${number})`);
+  tab.innerHTML=`<span class="j-stop-tab-copy"><strong>Destino (${number})</strong>${summary?`<span class="j-stop-tab-summary">${escapeHtml(summary)}</span>`:''}</span>`;
 }
 function syncPlanCityAccordion(selectedId,reveal=false) {
   const workspace=getPlanCityWorkspace();if(!workspace)return;
@@ -322,19 +320,31 @@ function syncPlanCityAccordion(selectedId,reveal=false) {
 }
 function refreshPlanCitySummary(id) {
   refreshPlanCityTab(id);
-  const block=document.getElementById(`plan-city-block-${id}`),summary=block?.querySelector('.j-stop-current-summary');
-  if(summary)summary.textContent=planCitySummaryText(id);
 }
 if(planCityAccordionRoot && !planCityAccordionRoot.dataset.workspaceBound){
   planCityAccordionRoot.dataset.workspaceBound='true';
   planCityAccordionRoot.addEventListener('click',event=>{
+    const remove=event.target.closest('[data-stop-remove]');if(remove){removePlanCityBlock(Number(remove.dataset.stopRemove));return;}
     const tab=event.target.closest('[data-stop-tab]');if(!tab)return;
     syncPlanCityAccordion(tab.dataset.stopTab,true);
   });
 }
+function ensurePlanCityRemoveButtons() {
+  const root=planCityAccordionRoot;if(!root)return;
+  const blocks=[...root.querySelectorAll('.city-block')];
+  if(blocks.length<2){blocks.forEach(block=>block.querySelector('.remove-city-btn')?.remove());return;}
+  blocks.forEach((block,index)=>{
+    const header=block.querySelector('.city-block-header');if(!header)return;
+    let remove=header.querySelector('.remove-city-btn');
+    if(!remove){remove=document.createElement('button');remove.type='button';remove.className='remove-city-btn';remove.innerHTML='<i data-lucide="x"></i>';header.appendChild(remove);}
+    const id=block.id.replace('plan-city-block-','');remove.onclick=null;remove.dataset.stopRemove=id;remove.setAttribute('aria-label',`Remover destino (${index+1})`);
+  });
+  refreshIcons();
+}
 const oldAddPlanCityBlock=addPlanCityBlock;
 addPlanCityBlock=l=>{
   oldAddPlanCityBlock({...l,stopId:l?.stopId || crypto.randomUUID()});
+  ensurePlanCityRemoveButtons();
   const added=state.formPlanCities.at(-1);if(added)syncPlanCityAccordion(added.id,true);
 };
 const oldRemovePlanCityBlock=removePlanCityBlock;
@@ -342,6 +352,7 @@ removePlanCityBlock=id=>{
   const wasSelected=planCityAccordionRoot?.dataset.selectedCityId===String(id);
   planCityAccordionRoot?.querySelector(`[data-stop-tab="${id}"]`)?.remove();
   oldRemovePlanCityBlock(id);
+  ensurePlanCityRemoveButtons();
   state.formPlanCities.forEach(city=>refreshPlanCityTab(city.id));
   if(wasSelected)syncPlanCityAccordion(state.formPlanCities[0]?.id || '',true);else syncPlanCityAccordion();
 };
@@ -354,8 +365,7 @@ renderPlanCityBlock=id=>{
   const header=block.querySelector('.city-block-header'),label=header?.querySelector('.city-block-label'),remove=header?.querySelector('.remove-city-btn'),grid=block.querySelector('.city-block-grid'),dates=block.querySelector('.j-stop-dates');
   if(header && label && grid && dates){
     const number=label.textContent.replace(/\D/g,'') || '1';
-    const current=document.createElement('div');current.className='j-stop-current';current.innerHTML=`<span class="j-stop-current-number">Destino ${number}</span><span class="j-stop-current-summary"></span>`;
-    label.replaceWith(current);if(remove)remove.setAttribute('aria-label',`Remover destino ${number}`);
+    label.remove();if(remove){remove.onclick=null;remove.dataset.stopRemove=String(id);remove.setAttribute('aria-label',`Remover destino (${number})`);}
     const fields=document.createElement('div');fields.className='j-stop-fields';fields.id=`plan-city-fields-${id}`;grid.before(fields);fields.append(grid,dates);
     const updateSummary=()=>refreshPlanCitySummary(id);
     [block.querySelector(`#plan-country-${id}`),block.querySelector(`#plan-region-${id}`),block.querySelector(`#plan-city-${id}`)].filter(Boolean).forEach(input=>{
