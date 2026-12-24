@@ -1,7 +1,7 @@
 /* Every screen is a page: the browser's back button and the phone's back gesture work, and #mapa, #viagens and #viagem/id open directly. */
 const Pages = (() => {
-  const names = { dashboard: '', journeys: 'viagens', map: 'mapa', trip: 'viagem', 'journey-editor': 'editar' };
-  const looks = { dashboard: ['Início', 'house'], journeys: ['Viagens', 'luggage'], map: ['Mapa', 'map'], trip: ['Viagem', 'route'] };
+  const names = { dashboard: '', journeys: 'viagens', map: 'mapa', calendar: 'calendario', trip: 'viagem', 'journey-editor': 'editar' };
+  const looks = { dashboard: ['Início', 'house'], journeys: ['Viagens', 'luggage'], map: ['Mapa', 'map'], calendar: ['Calendário', 'calendar-days'], trip: ['Viagem', 'route'] };
   const trail = [{ view: 'dashboard', id: '', scroll: 0 }];
   let at = 0, moving = false, ignore = 0, wanted = '';
   const scroller = () => document.querySelector('.content');
@@ -10,6 +10,7 @@ const Pages = (() => {
   function leave() { if (!moving) trail[at].scroll = scroller().scrollTop; }
   /* Called after a page is on the screen. */
   function arrive(view, id = '') {
+    document.body.dataset.page = view;
     if (looks[view]) {
       document.getElementById('page-title').textContent = looks[view][0];
       document.getElementById('page-icon').innerHTML = `<i data-lucide="${looks[view][1]}"></i>`;
@@ -57,6 +58,7 @@ const Pages = (() => {
     const [name, id] = location.hash.slice(1).split('/');
     if (name === 'mapa') switchView('map');
     if (name === 'viagens') switchView('journeys');
+    if (name === 'calendario') switchView('calendar');
     if (name === 'viagem' && id) { wanted = decodeURIComponent(id); loaded(); }
   }
   /* A trip opened by its address waits for the data. */

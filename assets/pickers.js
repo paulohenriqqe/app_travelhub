@@ -148,7 +148,7 @@ const CityPicker = (() => {
           if (action === 'uf') choose({ iso: 'BR', city: manual, region: value });
           if (action === 'country') {
             if (!manual) { country = value; go('city', options.title, `Cidade em ${countryName(value)}`); return; }
-            if (value === 'BR') go('uf', `Estado de ${manual}`, 'Estado'); else choose({ iso: value, city: manual, region: '' });
+            if (value === 'BR') go('uf', `UF de ${manual}`, 'UF'); else choose({ iso: value, city: manual, region: '' });
           }
         }
       });

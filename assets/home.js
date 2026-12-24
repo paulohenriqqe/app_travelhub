@@ -89,7 +89,7 @@ function renderHomeTotals(groups) {
     ['trips', 'luggage', groups.length, 'viagem', 'viagens'],
     ['days', 'calendar-days', groups.reduce((sum, group) => sum + getTripTotalDays(group), 0), 'dia', 'dias'],
     ['cities', 'map-pin', count(getTripLocationLabel), 'cidade', 'cidades'],
-    ['states', 'map', count(trip => isBrazilCountry(trip.country) && trip.region), 'estado', 'estados'],
+    ['states', 'map', count(trip => isBrazilCountry(trip.country) && trip.region), 'UF', 'UFs'],
     ['countries', 'globe', count(trip => trip.country), 'país', 'países']
   ];
   document.getElementById('home-totals').innerHTML = state.loaded.trips ? items.map(([action, name, value, one, many]) => `<button type="button" data-home="total" data-value="${action}">${icon(name)}<strong>${value}</strong><span>${value === 1 ? one : many}</span></button>`).join('') : '';
@@ -112,12 +112,12 @@ function renderHomeMap() {
   const max = Math.max(...Object.values(visited), 1), total = Object.keys(visited).length;
   const color = uf => visited[uf] ? getIntensityColor(visited[uf], max) : planned.has(uf) ? MAP_COLORS.planned : MAP_COLORS.land;
   document.getElementById('home-map').innerHTML = total || planned.size ? `${heading('map', 'Onde você já foi', '<button type="button" class="link" data-home="map">Abrir mapa</button>')}
-    <button type="button" class="mini-map" data-home="map" aria-label="Abrir mapa: ${plural(total, 'estado visitado', 'estados visitados')}"><svg viewBox="0 0 ${BRAZIL_MAP.width} ${BRAZIL_MAP.height}" aria-hidden="true">${Object.entries(BRAZIL_MAP.paths).map(([uf, d]) => `<path fill="${color(uf)}" d="${d}"></path>`).join('')}</svg></button>
-    <div class="legend"><span><i class="many"></i>Já fui</span><span><i class="planned"></i>Vou</span></div>` : '';
+    <button type="button" class="mini-map" data-home="map" aria-label="Abrir mapa: ${plural(total, 'UF visitada', 'UFs visitadas')}"><svg viewBox="0 0 ${BRAZIL_MAP.width} ${BRAZIL_MAP.height}" aria-hidden="true">${Object.entries(BRAZIL_MAP.paths).map(([uf, d]) => `<path fill="${color(uf)}" d="${d}"></path>`).join('')}</svg></button>
+    <div class="legend"><span><i class="many"></i>Já fui</span><span><i class="planned"></i>Vou</span><b>${total} de 27 UFs</b></div>` : '';
 }
 function renderHomePlaces() {
   const mode = state.destinationChartMode, items = buildDestinationStats(mode, 'trips'), max = Math.max(...items.map(item => item.value), 1);
-  document.getElementById('home-places').innerHTML = items.length ? `${heading('trophy', 'Mais visitados')}<div class="segmented" role="group" aria-label="Tipo de destino">${[['cities', 'Cidades'], ['regions', 'Estados'], ['countries', 'Países']].map(([value, text]) => `<button type="button" data-home="places" data-value="${value}" class="${value === mode ? 'active' : ''}" aria-pressed="${value === mode}">${text}</button>`).join('')}</div>
+  document.getElementById('home-places').innerHTML = items.length ? `${heading('trophy', 'Mais visitados')}<div class="segmented" role="group" aria-label="Tipo de destino">${[['cities', 'Cidades'], ['regions', 'UFs'], ['countries', 'Países']].map(([value, text]) => `<button type="button" data-home="places" data-value="${value}" class="${value === mode ? 'active' : ''}" aria-pressed="${value === mode}">${text}</button>`).join('')}</div>
     <div class="ranks">${items.map(item => rankRow({ label: mode === 'regions' ? stateName(item.label) : item.label, value: item.trips, max, text: `${plural(item.trips, 'viagem', 'viagens')}, ${plural(item.days, 'dia', 'dias')}`, mark: placeTile(mode, item.label), attrs: `data-home="place" data-value="${escapeHtml(item.label)}"` })).join('')}</div>` : '';
 }
 /* Opens the map at one level, with one place already chosen when given. */
@@ -156,11 +156,13 @@ function renderCoverageSidebar(collections) {
     refreshIcons();
     return;
   }
-  const levels = { states: ['regions', 'region', 'map', 'estado visitado', 'estados visitados'], cities: ['cities', 'city', 'map-pin', 'cidade visitada', 'cidades visitadas'], countries: ['countries', 'country', 'globe', 'país visitado', 'países visitados'] };
-  const [collection, kind, name, one, many] = levels[state.mapDetail], items = new Map();
+  // 193 members of the UN plus the Vatican and Palestine, observers.
+  const levels = { states: ['regions', 'region', 'map', visited => `${visited} de 27 UFs`, 27], cities: ['cities', 'city', 'map-pin', visited => plural(visited, 'cidade visitada', 'cidades visitadas')], countries: ['countries', 'country', 'globe', visited => `${visited} de 195 países`, 195] };
+  const [collection, kind, name, title, total] = levels[state.mapDetail], items = new Map();
   collections[collection].forEach((item, key) => items.set(key, { key, label: item.label, value: item.trips.length, plans: 0 }));
   planned[collection].forEach((item, key) => items.set(key, { key, label: item.label, value: 0, ...items.get(key), plans: item.plans.length }));
   const list = [...items.values()].sort((a, b) => b.value - a.value || b.plans - a.plans || a.label.localeCompare(b.label, 'pt-BR')), max = Math.max(...list.map(item => item.value), 1);
-  root.innerHTML = `${heading(name, plural(list.filter(item => item.value).length, one, many))}<div class="ranks">${list.map(item => rankRow({ label: nameOf(kind, item.label), value: item.value, max, text: item.value ? plural(item.value, 'viagem', 'viagens') : '', planned: item.plans, mark: placeTile(kind, item.label, item.value ? '' : 'soon'), attrs: `onclick="focusMapSelection('${kind}', decodeURIComponent('${encodeURIComponent(item.key)}'))"` })).join('') || '<p class="empty">Nenhuma viagem registrada.</p>'}</div>`;
+  const visited = list.filter(item => item.value).length;
+  root.innerHTML = `${heading(name, title(visited))}${total ? `<div class="progress" aria-hidden="true"><i style="width:${visited / total * 100}%"></i></div>` : ''}<div class="ranks">${list.map(item => rankRow({ label: nameOf(kind, item.label), value: item.value, max, text: item.value ? plural(item.value, 'viagem', 'viagens') : '', planned: item.plans, mark: placeTile(kind, item.label, item.value ? '' : 'soon'), attrs: `onclick="focusMapSelection('${kind}', decodeURIComponent('${encodeURIComponent(item.key)}'))"` })).join('') || '<p class="empty">Nenhuma viagem registrada.</p>'}</div>`;
   refreshIcons();
 }

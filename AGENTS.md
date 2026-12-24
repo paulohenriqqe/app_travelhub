@@ -24,11 +24,13 @@ Use these rules for every TravelHub edit. The rules keep every screen the same.
 - Do not join facts with dots or arrows; use a comma. Do not repeat a status already shown in the same row.
 
 ## Pages
-- Every screen is a page with its own address (`assets/pages.js`): Início, Viagens, Mapa, a trip and the editor. The back button of the browser and of the phone must keep working.
-- Home: at most three next trips, then "+ N viagens planejadas". Each total opens the page that explains it: viagens, dias (mais longas), cidades, estados and países on the map.
+- Every screen is a page with its own address (`assets/pages.js`): Início, Viagens, Mapa, Calendário, a trip and the editor. The logo and the title of any page lead to Início. The back button of the browser and of the phone must keep working.
+- Home: at most three next trips, then "+ N viagens planejadas". Each total opens the page that explains it: viagens, dias (mais longas), cidades, UFs and países on the map.
 - Only finished trips count in totals and rankings. Planned days appear in orange beside the finished ones.
 - Search and filters live only in Viagens.
-- Map: one level at a time (Estados, Cidades, Países); the list beside it shows the same level and only that level answers the pointer. One label at a time. In Cidades the land has no colour.
+- Map: one level at a time (UFs, Cidades, Países); say UF, never estado, and always "8 de 27 UFs", "1 de 195 países"; the list beside it shows the same level. Every country and UF shows its name under the pointer, one label at a time, above the pins. The world has no end sideways and never shows an empty area. In Cidades the land has no colour.
+- On the computer the map and the calendar never scroll; only the list beside them does.
+- Calendário only shows: trips made, trips ahead, holidays of the city of São Paulo (`assets/holidays.js`) and the breaks where a trip would fit. No flights, no reminders, nothing saved there.
 - Overseas territories are separate from their country (`splitOverseas` in `tools/simplify-geo.cjs`): a trip to France does not paint French Guiana.
 - Save feedback uses the message at the bottom; errors in the editor stay above the save button.
 
