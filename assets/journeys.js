@@ -1,7 +1,7 @@
 /* One canonical collection; legacy map/chart renderers receive read-only stop projections. */
 const Journeys = (() => {
   const M=TravelHubModel, labels={planejada:'Planejada',concluida:'Concluída',cancelada:'Cancelada'};
-  let records=[], filter='', query='', year='', region='', tag='', editor=null, editorReturnView='dashboard', busy=false, error='', loaded=false, itineraryReturn=false, readOnly=false, loading=false, deferredProject=false, revision=0;
+  let records=[], facetRecords=null, filter='', query='', year='', region='', tag='', order='recent', editor=null, editorReturnView='dashboard', busy=false, error='', loaded=false, itineraryReturn=false, readOnly=false, loading=false, deferredProject=false, revision=0;
   const $=id=>document.getElementById(id), esc=value=>escapeHtml(value);
   const uuid=()=>crypto.randomUUID();
   const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -61,6 +61,7 @@ const Journeys = (() => {
     loading=true;const current=++revision;
     if(!loaded){const cached=readCachedJourneys();if(cached){try{acceptData(cached);}catch{}}}
     error='';$('sync-text').textContent=loaded?'Atualizando…':'Carregando…';
+    render();
     if(!loaded)document.body.classList.add('journeys-loading');
     try {
       const data=await loadJourneyData({onUpdate:next=>{if(current===revision){try{acceptData(next);}catch{}}}});
@@ -69,17 +70,119 @@ const Journeys = (() => {
       error=loaded?'Sem conexão. Seus dados salvos continuam disponíveis.':'Não foi possível carregar as viagens. Tente novamente.';
       $('sync-text').textContent=loaded?'Dados salvos':'Sem conexão';$('sync-pill').className='sync-pill warning';render();
       if(!loaded)showToast(error,'error');
-    }finally{loading=false;document.body.classList.remove('journeys-loading');}
+    }finally{loading=false;document.body.classList.remove('journeys-loading');render();}
+  }
+  const statusNames = {"":"Todas","planejada":"Planejadas","concluida":"Concluídas","cancelada":"Canceladas"};
+  function tripWords(value) {
+    return String(value).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
+  }
+  function findVisibleJourneys(items, filters) {
+    const { status, query, year, region, tag, order } = filters;
+    const terms = tripWords(query);
+    const byName = (a, b) => a.name.localeCompare(b.name, 'pt-BR', { sensitivity: 'base', numeric: true });
+    return items.filter(journey => {
+      if (status && journey.status !== status) return false;
+      if (year && journey.startDate.slice(0, 4) !== year) return false;
+      if (region && !journey.locations.some(stop => stop.region === region)) return false;
+      if (tag && !journey.tags.includes(tag)) return false;
+      if (!terms.length) return true;
+      const fields = [journey.name, ...journey.locations.flatMap(stop => [stop.city, stop.region, stop.country]),
+        ...journey.tags, ...journey.artists, ...journey.travelers];
+      const words = tripWords(fields.join(' '));
+      return terms.every(term => words.some(word => word.includes(term)));
+    }).sort((a, b) => {
+      if (order === 'name') return byName(a, b);
+      if (!a.startDate || !b.startDate) return Number(!a.startDate) - Number(!b.startDate) || byName(a, b);
+      const dateOrder = order === 'oldest' ? a.startDate.localeCompare(b.startDate) : b.startDate.localeCompare(a.startDate);
+      return dateOrder || byName(a, b);
+    });
+  }
+  function updateJourneyFacets() {
+    if (facetRecords === records) return;
+    facetRecords = records;
+    $('journeys-status').querySelectorAll('button').forEach(button => {
+      const status = button.dataset.status;
+      button.querySelector('span').textContent = status ? records.filter(journey => journey.status === status).length : records.length;
+    });
+    const unique = values => [...new Set(values.filter(Boolean))];
+    const options = [
+      ['j-year', 'Todos os anos', unique(records.map(journey => journey.startDate.slice(0, 4))).sort().reverse(), year],
+      ['j-region', 'Todas as regiões', unique(records.flatMap(journey => journey.locations.map(stop => stop.region))), region],
+      ['j-tag', 'Todas as tags', unique(records.flatMap(journey => journey.tags)), tag]
+    ];
+    for (const [id, label, values, selected] of options) {
+      if (id !== 'j-year') values.sort((a, b) => a.localeCompare(b, 'pt-BR'));
+      const select = $(id);
+      select.replaceChildren(new Option(label, ''), ...values.map(value => new Option(value, value)));
+      select.value = values.includes(selected) ? selected : '';
+    }
+    year = $('j-year').value;
+    region = $('j-region').value;
+    tag = $('j-tag').value;
   }
   function render() {
-    if(!$('journeys-list')) return;
-    $('journeys-status').innerHTML=[['','Todas'],...Object.entries(labels).map(([k,v])=>[k,{planejada:'Planejadas',concluida:'Concluídas',cancelada:'Canceladas'}[k]])].map(([k,label])=>`<button type="button" class="j-filter ${filter===k?'selected':''}" aria-pressed="${filter===k}" data-status="${k}">${label} <span>${records.filter(j=>!k || j.status===k).length}</span></button>`).join('');
-    const values=(field)=>[...new Set(records.flatMap(j=>field==='region'?j.locations.map(l=>l.region):field==='tag'?j.tags:[j.startDate.slice(0,4)]).filter(Boolean))].sort();
-    [['j-year','year',year],['j-region','region',region],['j-tag','tag',tag]].forEach(([id,field,value])=>{ $(id).innerHTML=`<option value="">${{year:'Todos os anos',region:'Todas as regiões',tag:'Todas as tags'}[field]}</option>`+values(field).map(v=>`<option ${v===value?'selected':''}>${esc(v)}</option>`).join(''); });
-    const visible=records.filter(j=>(!filter || j.status===filter)&&(!year || j.startDate.startsWith(year))&&(!region || j.locations.some(l=>l.region===region))&&(!tag || j.tags.includes(tag))&&M.key([j.name,...j.locations.map(l=>`${l.city} ${l.region} ${l.country}`),...j.tags,...j.artists,...j.travelers].join(' ')).includes(M.key(query))).sort((a,b)=>(b.startDate||'').localeCompare(a.startDate||''));
-    $('j-count').textContent=`${visible.length} ${visible.length===1?'viagem':'viagens'}`;
-    $('j-error').innerHTML=error?`${esc(error)} ${button('Tentar novamente','refresh')}`:'';
-    $('journeys-list').innerHTML=visible.map(j=>`<article class="j-row"><button class="j-open" data-journey-action="detail" data-id="${esc(j.id)}"><strong>${esc(j.name)}</strong><span>${esc(j.locations.map(l=>l.city).join(' · ') || 'Destino a definir')} · ${esc(formatDateRange(j.startDate,j.endDate))}</span></button><div class="j-row-end"><span class="j-status ${j.status}">${labels[j.status]}</span>${notice(j)?`<span class="j-notice">${notice(j)}</span>`:''}<div class="j-row-actions">${j.status==='planejada'?button('Concluir','complete',j.id):''}${button('Editar','edit',j.id)}</div></div></article>`).join('') || `<div class="empty-state">${loaded?'Nenhuma viagem nesse filtro.':'Carregando viagens…'}</div>`;
+    if (!$('journeys-list')) return;
+    updateJourneyFacets();
+    $('journeys-status').querySelectorAll('button').forEach(button => {
+      const selected = button.dataset.status === filter;
+      button.classList.toggle('selected', selected);
+      button.setAttribute('aria-pressed', selected);
+    });
+    const advancedCount = [year, region, tag].filter(Boolean).length;
+    const hasFilters = Boolean(filter || query.trim() || advancedCount);
+    $('j-filter-count').textContent = advancedCount || '';
+    $('j-clear').hidden = !hasFilters;
+    $('j-refresh').disabled = loading;
+    $('j-refresh').textContent = loading ? 'Atualizando…' : 'Atualizar';
+    const visible = findVisibleJourneys(records, { status: filter, query, year, region, tag, order });
+    $('j-count').textContent = loaded ? `${visible.length} ${visible.length === 1 ? 'viagem' : 'viagens'}` : '';
+    $('j-error').hidden = !error;
+    $('j-error').textContent = error;
+    const empty = loaded ? (hasFilters ? 'Nenhuma viagem com esses filtros.' : 'Nenhuma viagem cadastrada.') : 'Carregando viagens…';
+    $('journeys-list').innerHTML = visible.map(journey => {
+      const noticeText = notice(journey);
+      const location = journey.locations.map(stop => stop.city).join(' · ') || 'Destino a definir';
+      return `<article class="j-row">
+        <button type="button" class="j-open" data-journey-action="detail" data-id="${esc(journey.id)}">
+          <strong>${esc(journey.name)}</strong><span>${esc(location)} · ${esc(formatDateRange(journey.startDate, journey.endDate))}</span>
+        </button>
+        <div class="j-row-end">
+          <span class="j-status ${journey.status}">${labels[journey.status]}</span>
+          ${noticeText ? `<span class="j-notice">${esc(noticeText)}</span>` : ''}
+          <div class="j-row-actions">${journey.status === 'planejada' ? button('Concluir', 'complete', journey.id) : ''}${button('Editar', 'edit', journey.id)}</div>
+        </div>
+      </article>`;
+    }).join('') || (!loaded && error ? '' : `<div class="empty-state">${empty}</div>`);
+  }
+  function journeyListMarkup() {
+    return `<section class="j-list-controls" aria-label="Filtrar viagens">
+      <div id="journeys-status" class="j-filters" role="group" aria-label="Situação da viagem">
+        ${Object.entries(statusNames).map(([value, label]) => `<button type="button" class="j-filter" data-status="${value}" aria-pressed="false">${label} <span></span></button>`).join('')}
+      </div>
+      <div class="j-search">
+        <div class="j-search-input"><i data-lucide="search" aria-hidden="true"></i><input id="j-search" type="search" class="control" placeholder="Viagem, cidade, tag…" aria-label="Buscar viagens"></div>
+        <button id="j-filter-toggle" type="button" class="secondary-action" aria-expanded="false" aria-controls="j-filter-fields">
+        <i data-lucide="sliders-horizontal" aria-hidden="true"></i> Filtros <span id="j-filter-count"></span>
+      </button>
+      <div id="j-filter-fields" class="j-filter-fields">
+        <select id="j-year" class="control" aria-label="Ano"></select>
+        <select id="j-region" class="control" aria-label="Região"></select>
+        <select id="j-tag" class="control" aria-label="Tag"></select>
+      </div>
+      </div>
+    </section>
+    <div class="j-results-bar">
+      <p id="j-count" role="status"></p>
+      <button id="j-clear" type="button" class="text-action" data-journey-action="clear" hidden>Limpar filtros</button>
+      <div class="j-results-actions">
+        <select id="j-sort" class="control" aria-label="Ordenar viagens">
+          <option value="recent">Mais recentes</option><option value="oldest">Mais antigas</option><option value="name">Nome de A a Z</option>
+        </select>
+        <button id="j-refresh" type="button" class="small-action" data-journey-action="refresh">Atualizar</button>
+      </div>
+    </div>
+    <p id="j-error" role="alert" hidden></p>
+    <div id="journeys-list"></div>`;
   }
   function detail(id) {
     const j=find(id);if(!j)return;
@@ -208,21 +311,30 @@ const Journeys = (() => {
     document.querySelectorAll('[data-view="planejar"]').forEach(el=>{el.innerHTML='<i data-lucide="luggage"></i> Viagens';el.dataset.view='journeys';});
     document.querySelector('.brand-name span').textContent='SUAS VIAGENS';
     const container=document.createElement('section');container.id='view-journeys';container.className='view';
-    container.innerHTML=`<div class="j-toolbar"><div id="journeys-status" class="j-filters"></div>${button('Atualizar','refresh')}</div><div class="j-search"><input id="j-search" class="control" placeholder="Buscar viagem, cidade ou companhia" aria-label="Buscar viagens"><select id="j-year" class="control" aria-label="Ano"></select><select id="j-region" class="control" aria-label="Região"></select><select id="j-tag" class="control" aria-label="Tag"></select>${button('Limpar','clear')}</div><div id="j-error" role="alert"></div><p id="j-count"></p><div id="journeys-list"></div>`;
+    container.innerHTML=journeyListMarkup();
     document.querySelector('.content').appendChild(container);
     const editorPage=document.createElement('section');editorPage.id='view-journey-editor';editorPage.className='view j-editor-page';
     editorPage.innerHTML=`<div class="j-editor-page-head"><button class="secondary-action" id="j-editor-back" type="button" data-journey-action="back"><i data-lucide="arrow-left"></i> Voltar</button><h2 id="j-editor-title" class="j-editor-page-title">Nova viagem</h2><div id="j-editor-mode"></div></div><div id="j-editor-body"></div><div id="j-editor-notes-home"><label class="j-notes">Anotações<textarea id="j-editor-notes" class="control" rows="3"></textarea></label></div>`;
     [['plan-name','journey-field-name'],['plan-city-blocks','journey-field-destinations'],['plan-start','journey-field-start'],['plan-end','journey-field-end'],['plan-tags-area','journey-field-tags'],['plan-companions-area','journey-field-companions'],['plan-artists-area','journey-field-artists'],['plan-status','journey-field-status']].forEach(([id,className])=>$(id)?.closest('.field')?.classList.add(className));
     document.querySelector('.content').appendChild(editorPage);
     $('j-search').addEventListener('input',e=>{query=e.target.value;render();});
+    $('j-sort').addEventListener('change',e=>{order=e.target.value;render();});
+    $('j-filter-toggle').addEventListener('click',e=>{
+      const toggle=e.currentTarget;
+      toggle.setAttribute('aria-expanded',toggle.getAttribute('aria-expanded')!=='true');
+    });
     $('j-year').addEventListener('change',e=>{year=e.target.value;render();});$('j-region').addEventListener('change',e=>{region=e.target.value;render();});$('j-tag').addEventListener('change',e=>{tag=e.target.value;render();});
     document.addEventListener('click',e=>{
-      const status=e.target.closest('[data-status]');if(status){filter=status.dataset.status;render();return;}
+      const status=e.target.closest('#journeys-status [data-status]');if(status){filter=status.dataset.status;render();return;}
       const target=e.target.closest('[data-journey-action]');if(!target)return;
       const {journeyAction:action,id}=target.dataset;
       if(action==='back'){closeEditor();return;}
       if(action==='detail')detail(id);if(action==='history')history(id);if(action==='all')switchView('journeys');if(action==='edit')open(id);if(action==='complete')open(id,'concluida');if(action==='cancel')change(id,'cancelada');if(action==='reopen')change(id,'planejada');if(action==='refresh')load();
-      if(action==='clear'){query='';year='';region='';tag='';$('j-search').value='';render();}
+      if(action==='clear'){
+        filter='';query='';year='';region='';tag='';
+        ['j-search','j-year','j-region','j-tag'].forEach(id=>{$(id).value='';});
+        $('j-search').focus();render();
+      }
     });
     window.addEventListener('beforeunload',e=>{if(editorDirty() || busy){e.preventDefault();e.returnValue='';}});
     render();refreshIcons();
