@@ -34,6 +34,7 @@ Use these rules for every TravelHub edit. The rules keep every screen the same.
 
 ## Trips and route
 - Destinations are one visible route (`assets/route-editor.js`): order, days per city and dates that follow each other. The first city is the arrival and the last is the departure, so a trip can enter by one city and leave from another. Dates set by hand stay fixed.
+- Every number says its unit. Days are only asked when there is more than one city; a single city takes the whole trip.
 - `Dias na cidade` is optional. Never count the whole trip as days of each city.
 - People, tags and artists open the shared sheet with tick marks; do not bring back dropdowns under the field, the phone keyboard covers them. Prefer existing names; create only when none matches; mistaken suggestions can be removed there.
 - One name per item: `TravelHubModel.list` splits `;`, `,` and line breaks. Never store several names in one entry.
