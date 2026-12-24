@@ -135,6 +135,10 @@ const Journeys = (() => {
     const notesField=$('j-editor-notes').closest('label');
     notesField.classList.add('journey-field-notes');
     side.appendChild(notesField);grid.appendChild(side);
+    const panel=$('plan-editor-panel'),planGrid=panel.querySelector('#plan-grid-container'),footer=document.createElement('div');
+    footer.id='journey-editor-footer';footer.className='journey-editor-footer';
+    footer.append(panel.querySelector('.draft-actions'),panel.querySelector('.form-actions-row'));
+    planGrid.after(footer);
     $('j-editor-title').textContent=status==='concluida' && existing?.status==='planejada'?'Concluir viagem':existing?'Editar viagem':'Nova viagem';
     switchView('journey-editor');
     $('plan-name').focus();
@@ -145,6 +149,8 @@ const Journeys = (() => {
     const grid=$('plan-editor-panel')?.querySelector('.plan-form-grid'),side=$('journey-editor-side');
     if(grid && side){[...side.querySelectorAll(':scope > .field')].forEach(field=>grid.appendChild(field));side.remove();}
     const statusField=$('plan-status')?.closest('.field');if(statusField)statusField.hidden=false;
+    const panel=$('plan-editor-panel'),footer=$('journey-editor-footer');
+    if(panel && footer){const planGrid=panel.querySelector('#plan-grid-container'),message=panel.querySelector('#plan-message');const draftActions=footer.querySelector('.draft-actions'),formActions=footer.querySelector('.form-actions-row');if(draftActions && planGrid)panel.insertBefore(draftActions,planGrid);if(formActions && message)panel.insertBefore(formActions,message);footer.remove();}
   }
   function closeEditor() {
     if(busy)return false;
