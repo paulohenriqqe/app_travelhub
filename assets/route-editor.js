@@ -22,15 +22,15 @@ const RouteEditor = (() => {
     return `<li class="stop">
       <button type="button" class="stop-line" data-route="open" data-id="${id}" aria-expanded="${isOpen}"><span class="row-text"><strong>${escapeHtml(stop.city || 'Cidade a definir')}</strong><small>${escapeHtml(where)}</small></span></button>
       <div class="stepper" role="group" aria-label="Dias em ${escapeHtml(stop.city)}"><button type="button" data-route="less" data-id="${id}" aria-label="Menos um dia"${count > 1 ? '' : ' disabled'}><i data-lucide="minus"></i></button><input type="text" inputmode="numeric" maxlength="3" data-route-days="${id}" value="${count}" placeholder="${placeholder}" aria-label="Dias"><button type="button" data-route="more" data-id="${id}" aria-label="Mais um dia"><i data-lucide="plus"></i></button></div>
-      ${isOpen ? `<div class="stop-tools">${single ? '' : tool('up', 'Subir', 'arrow-up', !index) + tool('down', 'Descer', 'arrow-down', index === stops.length - 1)}${tool('dates', 'Datas')}${tool('swap', 'Trocar')}${tool('remove', 'Remover')}</div>` : ''}
+      ${isOpen ? `<div class="stop-tools">${single ? '' : tool('up', 'Subir', 'arrow-up', !index) + tool('down', 'Descer', 'arrow-down', index === stops.length - 1)}${tool('dates', 'Datas')}${tool('swap', 'Trocar')}${tool('remove', 'Remover', 'trash')}</div>` : ''}
     </li>`;
   }
   function balance(stops) {
     const [start, end] = period();
     if (!start || stops.length < 2) return '';
     const { open, left, over, last } = JourneyRoute.summary(stops, start, end);
-    if (over) return `<p class="notice over" role="status"><span>Passa ${days(over)} da volta</span><button type="button" data-route="extend" data-id="${last}">Voltar em ${dayMonth(last)}</button></p>`;
-    if (open && left >= open) return `<p class="notice" role="status"><span>${left === 1 ? 'Falta' : 'Faltam'} ${days(left)}</span><button type="button" data-route="share">Dividir entre ${open} ${open === 1 ? 'cidade' : 'cidades'}</button></p>`;
+    if (over) return `<p class="notice over" role="status"><span>Passa ${days(over)}</span><button type="button" data-route="extend" data-id="${last}">Voltar em ${dayMonth(last)}</button></p>`;
+    if (open && left >= open) return `<p class="notice" role="status"><span>${left === 1 ? 'Falta' : 'Faltam'} ${days(left)}</span><button type="button" data-route="share">Dividir</button></p>`;
     return '';
   }
   function render() {
