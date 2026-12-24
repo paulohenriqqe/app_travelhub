@@ -1,43 +1,46 @@
-# TravelHub UI Notes
+# TravelHub UI rules
 
-Use these preferences for future TravelHub edits.
+Use these rules for every TravelHub edit. The look comes from Brazilian road signs; the rules keep every screen the same.
 
-- Prefer compact, product-like UI over report-style screens.
-- Avoid long explanatory copy. Keep labels short and let interactions be obvious.
-- Avoid card-inside-card patterns, heavy gray backgrounds, rounded boxes around simple groups, and excessive shadows.
-- Use the compact MG map panel style as the default pattern: simple headings, one-line rows, thin dividers, clear numbers.
-- In forms, prefer clean sections separated by lines instead of gray boxes.
-- Chips for tags, companions, artists, locations, and similar lists should stay on one horizontal line with overflow, not expand the panel vertically.
-- In the trip editor, people, tags and artists open the shared sheet (`assets/pickers.js`) with tick marks; do not bring back dropdowns under the field, the phone keyboard covers them.
+## Look
+- One stylesheet: `assets/app.css`. No inline styles, no second sheet, no new colour or text size without changing the rules here.
+- Font Overpass. Text sizes: 28 (sign, totals, trip name), 20 (headings), 16 (everything), 13 (support). Inputs are always 16px.
+- Green means something you can do or something done. Yellow means still ahead or still to do. Red means cancel, remove or an error.
+- The green road sign appears only for upcoming trips: on the Home, and at the top of a planned trip. Never as decoration.
+- White background, thin lines between rows. No cards, shadows, gradients or boxes inside boxes.
+- Overpass sits high: buttons and fields have 3px of top padding to look centred.
+
+## Shared pieces (use them, do not draw new ones)
+- `listRow` / `.row`: every list. Name in bold, support text under it, value on the right, at least 60px high. The whole row opens the item; no edit button per row.
+- `rankRow` / `.rank`: every ranking, with one horizontal bar. Counts always say their unit (`5 viagens`).
+- `.road`: every route, in the trip and in the editor.
+- `.segmented`: choosing one of a few views. `.tag`: short status in yellow. `.notice`: something missing, with its fix as a button.
+- Buttons: filled (one per screen), outlined, text link, 44px icon.
+- `Sheet` in `assets/pickers.js`: every choice from a list. `openPanel`: every list opened from the Home.
+
+## Words
+- Short labels in Portuguese, sentence case. No help paragraphs, no "?" helpers.
+- Do not join facts with dots or arrows; use a comma. Do not repeat a status already shown in the same row.
+
+## Screens
+- Home: next trips, totals, days per year, latest trips, map, most visited places. Search and filters live only in Viagens. Years and places open Viagens already filtered; "Limpar filtros" undoes it.
+- Only finished trips count in totals, years and rankings. Planned places appear in yellow.
+- Map: one level at a time (Estados, Cidades, Países); the list beside it shows the same level. Tapping a place shows its trips.
+- Save feedback uses the message at the bottom; errors in the editor stay above the save button.
+
+## Trips and route
+- Destinations are one visible route (`assets/route-editor.js`): order, days per city and dates that follow each other. The first city is the arrival and the last is the departure, so a trip can enter by one city and leave from another. Dates set by hand stay fixed.
+- `Dias na cidade` is optional. Never count the whole trip as days of each city.
+- People, tags and artists open the shared sheet with tick marks; do not bring back dropdowns under the field, the phone keyboard covers them. Prefer existing names; create only when none matches; mistaken suggestions can be removed there.
 - One name per item: `TravelHubModel.list` splits `;`, `,` and line breaks. Never store several names in one entry.
-- Autocomplete should prefer selecting existing matches; only create when no match exists.
-- Provide a clear way to erase typed autocomplete searches.
-- Saved autocomplete suggestions should be removable in place when the user creates a mistaken item.
-- Charts should use consistent metric colors: blue for trips, orange for days. Bar fill and border should match, with square bar corners.
-- Annual travel chart day labels should be orange rectangular labels centered on the line points, matching the reference visual.
-- Dashboard charts should feel connected to the results list; clicking a chart item should apply the matching page filter when possible.
-- Chart-applied filters should be easy to undo: clicking the same item again or using a nearby compact clear action should remove the filter.
-- Keep annual chart day labels subtle and configurable through the local label style constants.
-- KPI detail modals should be useful rankings with real counts or durations; avoid zero badges and plain unscored lists.
-- Destination day rankings should prefer an explicit spreadsheet column such as `Dias na cidade` / `Dias no destino`; repeated full-trip dates across multiple city rows must not be counted as full days for every city.
-- Destinations are one visible route (`assets/route-editor.js`): order, days per city and dates that follow each other. Do not hide cities behind numbered tabs.
-- The first city is the arrival and the last one is the departure, so a trip can enter by one city and leave from another. Dates set by hand stay fixed.
-- `Dias na cidade` stays optional and is preserved through conversion to effective trips.
-- Location pickers should prefer the offline `assets/data/places` dataset: load `index.json` first, then country city files on demand; do not reintroduce online IBGE/geocoding dependencies for normal country/state/city selection.
-- Brazil offline places must be generated from the official IBGE municipality list, not from the raw global city list; use the auxiliary coordinate CSV only to fill `lat/lng` for those official municipalities.
+
+## Places
 - City search covers the whole world without choosing a country first, by the Portuguese name, and shows the country (or UF) under each city. Names and ranking live in `tools/city-names-pt.txt`; run `node tools/build-city-search.cjs` after changing it.
-- Preserve manual city fallback when a place is missing from the offline dataset, but only set `lat/lng` when a selected offline city record provides coordinates.
-- Upcoming trips should show one focused carousel item at a time; avoid peeking cut-off second cards.
-- Feedback such as save success should use fading toast alerts instead of persistent inline text when possible.
-- Planned items should appear as planned, but should not inflate effective trip counts.
-- Use modals for dense plan details and daily itinerary editing instead of expanding the desktop layout downward.
-- On mobile, daily itinerary editing should behave like a compact full-screen sheet, not a small centered popup.
-- On iPhone/mobile, use high-density layouts: short gaps, low cards, compact buttons, and no persistent explanatory text blocks.
-- On iPhone/mobile, keep one vertical scroll per screen, 16px inputs and no sideways scroll; the save button stays visible in the editor.
-- On touch screens one finger scrolls the page over the map; two fingers move and zoom the map.
-- On iPhone/mobile, the Planning page should stay as compact radar/list view; create/edit planning uses a full-screen sheet with the real form DOM, not an inline long form.
-- When a mobile planning sheet opens itinerary editing, preserve the plan editor state and return to the sheet after applying or closing the itinerary.
-- Do not duplicate status labels such as "Planejado" in the same row/card/modal.
-- Do not mix ranking levels in the map sidebar: UF level shows UFs, city level shows cities/municipalities.
-- Keep map instructions inside the `?` helper, not as large persistent copy in the side panel.
-- Plan lists should be compact rows with name, city/location, year, and edit/delete actions.
+- Location pickers use the offline `assets/data/places` dataset: `index.json` first, then country files on demand. No online IBGE or geocoding calls.
+- Brazil offline places come from the official IBGE municipality list; the auxiliary coordinate CSV only fills `lat/lng`.
+- A missing city can be typed by hand; only set `lat/lng` when an offline record provides them.
+- The small Home map comes from `node tools/build-brazil-map.cjs`.
+
+## Phone
+- One vertical scroll per screen, no sideways scroll, save button always visible in the editor, touch targets of 44px.
+- One finger scrolls the page over the map; two fingers move and zoom the map.

@@ -7,11 +7,11 @@ const Sheet = (() => {
     dialog.className = 'th-sheet';
     dialog.setAttribute('aria-labelledby', 'th-sheet-title');
     dialog.innerHTML = `<form method="dialog" class="th-sheet-box">
-      <header class="th-sheet-head"><h2 id="th-sheet-title"></h2><button type="button" class="th-icon" data-sheet-close aria-label="Fechar"><i data-lucide="x"></i></button></header>
-      <div class="th-sheet-search"><i data-lucide="search" aria-hidden="true"></i><input type="text" id="th-sheet-input" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" role="combobox" aria-expanded="true" aria-controls="th-sheet-list"><button type="button" class="th-icon" data-sheet-clear aria-label="Apagar busca" hidden><i data-lucide="x"></i></button></div>
+      <header class="th-sheet-head"><h2 id="th-sheet-title"></h2><button type="button" class="icon-button" data-sheet-close aria-label="Fechar"><i data-lucide="x"></i></button></header>
+      <div class="th-sheet-search field-box"><i data-lucide="search" aria-hidden="true"></i><input type="text" id="th-sheet-input" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" role="combobox" aria-expanded="true" aria-controls="th-sheet-list"><button type="button" class="icon-button" data-sheet-clear aria-label="Apagar busca" hidden><i data-lucide="x"></i></button></div>
       <div class="th-sheet-extra"></div>
       <div class="th-sheet-list" id="th-sheet-list"></div>
-      <footer class="th-sheet-foot"><p class="th-sheet-note" role="status"></p><button type="button" class="primary-action" data-sheet-done>Concluir</button></footer>
+      <footer class="th-sheet-foot"><p class="th-sheet-note" role="status"></p><button type="button" class="button" data-sheet-done>Concluir</button></footer>
     </form>`;
     document.body.appendChild(dialog);
     const input = find('#th-sheet-input');
@@ -67,7 +67,7 @@ const Sheet = (() => {
   };
 })();
 
-const sheetRow = ({ pick, value = '', title, detail = '', side = '', icon = '', className = '', selected }) => `<button type="button" class="th-row ${className}" data-pick="${pick}" data-value="${escapeHtml(String(value))}"${selected === undefined ? '' : ` aria-pressed="${selected}"`}>${icon ? `<i data-lucide="${icon}" aria-hidden="true"></i>` : ''}<span class="th-row-text"><strong>${escapeHtml(title)}</strong>${detail ? `<small>${escapeHtml(detail)}</small>` : ''}</span>${side ? `<span class="th-row-side">${escapeHtml(side)}</span>` : ''}</button>`;
+const sheetRow = ({ pick, value = '', title, detail = '', side = '', icon = '', className = '', selected }) => `<button type="button" class="row ${className}" data-pick="${pick}" data-value="${escapeHtml(String(value))}"${selected === undefined ? '' : ` aria-pressed="${selected}"`}>${icon ? `<i data-lucide="${icon}" aria-hidden="true"></i>` : ''}<span class="row-text"><strong>${escapeHtml(title)}</strong>${detail ? `<small>${escapeHtml(detail)}</small>` : ''}</span>${side ? `<span class="row-side">${escapeHtml(side)}</span>` : ''}</button>`;
 
 /* Cities of the whole world, by their Portuguese name, without choosing a country first. */
 const CityPicker = (() => {
@@ -87,10 +87,10 @@ const CityPicker = (() => {
       .then(response => { if (response.status === 404) return {}; if (!response.ok) throw new Error('offline'); return response.json(); }));
     try { return await shards.get(prefix); } catch { shards.delete(prefix); return null; }
   }
-  const place = row => [row.via, cityKey(row.region) === cityKey(row.city) || (row.known && row.iso !== 'BR') ? '' : row.region, row.iso === 'BR' ? 'Brasil' : countryName(row.iso)].filter(Boolean).join(' · ');
+  const place = row => [row.via, cityKey(row.region) === cityKey(row.city) || (row.known && row.iso !== 'BR') ? '' : row.region, row.iso === 'BR' ? 'Brasil' : countryName(row.iso)].filter(Boolean).join(', ');
   const known = new Set(CITIES_PT.map(row => `${row[0]}|${cityKey(row[1])}|${row[2]}`));
   const cityRows = list => list.map((row, index) => sheetRow({ pick: 'city', value: index, title: row.city, detail: place({ ...row, known: known.has(`${row.iso}|${cityKey(row.city)}|${row.region}`) }) })).join('');
-  const countryButton = () => `<button type="button" class="th-filter" data-pick="${country ? 'any-country' : 'countries'}">${country ? `${escapeHtml(countryName(country))} <i data-lucide="x"></i>` : 'Todos os países <i data-lucide="chevron-down"></i>'}</button>`;
+  const countryButton = () => `<button type="button" class="th-filter link" data-pick="${country ? 'any-country' : 'countries'}">${country ? `${escapeHtml(countryName(country))} <i data-lucide="x"></i>` : 'Todos os países <i data-lucide="chevron-down"></i>'}</button>`;
 
   async function renderCities(query) {
     const current = ++run, visited = visitedStops(), wanted = cityKey(query);
@@ -106,7 +106,7 @@ const CityPicker = (() => {
     const show = (extra, loading) => {
       rows = rankCities(query, { ...base, ...extra });
       const fallback = wanted.length > 1 && !loading ? sheetRow({ pick: 'manual', value: query.trim(), title: `Usar “${query.trim()}”`, detail: 'Não está na lista', icon: 'plus', className: 'th-create' }) : '';
-      Sheet.list(cityRows(rows) + (loading && !rows.length ? '<p class="th-empty">Procurando…</p>' : '') + (loading === null ? '<p class="th-empty">Sem conexão com a lista completa.</p>' : '') + (rows.some(row => cityKey(row.city) === wanted) ? '' : fallback));
+      Sheet.list(cityRows(rows) + (loading && !rows.length ? '<p class="empty">Procurando…</p>' : '') + (loading === null ? '<p class="empty">Sem conexão com a lista completa.</p>' : '') + (rows.some(row => cityKey(row.city) === wanted) ? '' : fallback));
     };
     show({}, true);
     const extra = country ? { countryRows: (await loadCountryCities(countryName(country)))?.states } : wanted.length > 1 ? { shard: await loadShard(wanted.slice(0, 2)) } : {};
@@ -118,7 +118,7 @@ const CityPicker = (() => {
     Sheet.extra('');
     const list = (state.places.countries || []).filter(item => [item.displayName, item.name].some(name => cityKey(name).includes(wanted)))
       .sort((a, b) => Number(used.has(b.iso2)) - Number(used.has(a.iso2)) || Number(cityKey(b.displayName).startsWith(wanted)) - Number(cityKey(a.displayName).startsWith(wanted)) || a.displayName.localeCompare(b.displayName, 'pt-BR'));
-    Sheet.list(list.map(item => sheetRow({ pick: 'country', value: item.iso2, title: item.displayName })).join('') || '<p class="th-empty">Nenhum país encontrado.</p>');
+    Sheet.list(list.map(item => sheetRow({ pick: 'country', value: item.iso2, title: item.displayName })).join('') || '<p class="empty">Nenhum país encontrado.</p>');
   }
   function renderStates(query) {
     const wanted = cityKey(query);
@@ -174,9 +174,9 @@ const NamePicker = (() => ({
     const add = names => { names.forEach(name => { if (!has(name)) chosen.push(name); addToList(listKey, name); }); update(); };
     function render(query) {
       const fresh = missing(query);
-      Sheet.list(matches(query).map(({ name, count }) => `<div class="th-choice">${sheetRow({ pick: 'toggle', value: name, title: name, icon: has(name) ? 'check' : 'circle', side: count ? `${count} ${count === 1 ? 'viagem' : 'viagens'}` : '', selected: has(name) })}${!count && !has(name) ? `<button type="button" class="th-icon" data-pick="forget" data-value="${escapeHtml(name)}" aria-label="Remover ${escapeHtml(name)} das sugestões"><i data-lucide="trash-2"></i></button>` : ''}</div>`).join('')
+      Sheet.list(matches(query).map(({ name, count }) => `<div class="th-choice">${sheetRow({ pick: 'toggle', value: name, title: name, icon: has(name) ? 'check' : 'circle', side: count ? `${count} ${count === 1 ? 'viagem' : 'viagens'}` : '', selected: has(name) })}${!count && !has(name) ? `<button type="button" class="icon-button" data-pick="forget" data-value="${escapeHtml(name)}" aria-label="Remover ${escapeHtml(name)} das sugestões"><i data-lucide="trash"></i></button>` : ''}</div>`).join('')
         + (fresh.length ? sheetRow({ pick: 'create', title: `Criar ${fresh.map(name => `“${name}”`).join(' e ')}`, icon: 'plus', className: 'th-create' }) : '')
-        || `<p class="th-empty">Digite para criar ${one}.</p>`);
+        || `<p class="empty">Digite para criar ${one}.</p>`);
     }
     Sheet.open({
       title, placeholder: 'Buscar ou criar', closed, render,
