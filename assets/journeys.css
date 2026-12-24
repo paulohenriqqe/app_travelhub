@@ -28,10 +28,10 @@
 .j-editor-page #j-create-status{min-height:36px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink)}
 .j-editor-page #j-editor-body{min-width:0}
 .j-editor-page #j-editor-notes-home{display:none}
-.j-editor-page #plan-editor-panel{width:100%;max-width:none;margin:0;padding:14px 16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--white);box-shadow:var(--shadow-sm);display:block!important}
+.j-editor-page #plan-editor-panel{width:100%;max-width:none;margin:0;padding:10px 16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--white);box-shadow:var(--shadow-sm);display:block!important}
 .j-editor-page #plan-editor-panel .form-shell-header{display:none!important}
 .j-editor-page #plan-editor-panel .field[hidden]{display:none!important}
-.j-editor-page #plan-editor-panel .plan-form-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.9fr);grid-template-areas:"name name" "destinations details";align-items:start;column-gap:20px;row-gap:9px;margin-top:0}
+.j-editor-page #plan-editor-panel .plan-form-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.9fr);grid-template-areas:"name name" "destinations details";align-items:start;column-gap:20px;row-gap:8px;margin-top:0}
 .j-editor-page #plan-editor-panel .journey-field-name{grid-area:name;min-width:0}
 .j-editor-page #plan-editor-panel .journey-field-destinations{grid-area:destinations;min-width:0}
 .j-editor-page #journey-editor-side{display:grid;grid-area:details;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"start end" "tags companions" "artists artists" "notes notes";align-items:start;gap:8px 10px;min-width:0}
@@ -53,7 +53,7 @@
 .j-editor-page #plan-editor-panel .j-stop-dates{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:6px}
 .j-editor-page #plan-editor-panel .j-stop-dates label{margin:0;color:var(--ink-2);font-size:11px;font-weight:600;letter-spacing:0;text-transform:none}
 .j-editor-page #plan-editor-panel .j-notes textarea{min-height:48px;resize:vertical}
-.j-editor-page #journey-editor-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.j-editor-page #journey-editor-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
 .j-editor-page #journey-editor-footer .draft-actions{display:flex;align-items:center;gap:8px;margin:0!important;padding:0!important;border:0!important}
 .j-editor-page #journey-editor-footer #generate-plan-grid-btn{min-height:36px;padding:7px 12px;font-size:12px}
 .j-editor-page #journey-editor-footer .form-actions-row{position:static;display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:0!important;padding:0!important;border:0!important;background:transparent;z-index:auto}
