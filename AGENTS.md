@@ -1,31 +1,35 @@
 # TravelHub UI rules
 
-Use these rules for every TravelHub edit. The look comes from Brazilian road signs; the rules keep every screen the same.
+Use these rules for every TravelHub edit. The rules keep every screen the same.
 
 ## Look
 - One stylesheet: `assets/app.css`. No inline styles, no second sheet, no new colour or text size without changing the rules here.
-- Font Overpass. Text sizes: 28 (sign, totals, trip name), 20 (headings), 16 (everything), 13 (support). Inputs are always 16px.
-- Green means something you can do or something done. Yellow means still ahead or still to do. Red means cancel, remove or an error.
-- The green road sign appears only for upcoming trips: on the Home, and at the top of a planned trip. Never as decoration.
-- White background, thin lines between rows. No cards, shadows, gradients or boxes inside boxes.
-- Overpass sits high: buttons and fields have 3px of top padding to look centred.
+- Titles and big numbers in DM Serif Display, everything else in DM Sans. Text is 16 or 13; titles 30/26 (page), 22 (panel), 32/28 (trip name). Inputs are always 16px.
+- Navy is the frame (side menu, phone header). Blue means where you have been and what you can open. Orange means where you are going, plus the one main button of the screen. Red means cancel, remove or an error.
+- The chosen tab always carries the orange curve on its corner: side menu, phone bar and every `.segmented`.
+- Page background is pale blue; each subject sits in one white `.panel` with a serif heading and its icon. No shadows, gradients or panels inside panels.
+- The blue road sign (`.sign`) is only for the next trips on the Home and the top of a trip.
 
 ## Shared pieces (use them, do not draw new ones)
-- `listRow` / `.row`: every list. Name in bold, support text under it, value on the right, at least 60px high. The whole row opens the item; no edit button per row.
+- `heading`: title of a panel, always with an icon. `tile`: the small square before a name, with an icon or a state/country code.
+- `listRow` / `.row`: every list. The whole row opens the item; no edit button per row. `tripIcon` picks the picture of a trip from its name, tags and artists.
 - `rankRow` / `.rank`: every ranking, with one horizontal bar. Counts always say their unit (`5 viagens`).
 - `.road`: every route, in the trip and in the editor.
-- `.segmented`: choosing one of a few views. `.tag`: short status in yellow. `.notice`: something missing, with its fix as a button.
-- Buttons: filled (one per screen), outlined, text link, 44px icon.
-- `Sheet` in `assets/pickers.js`: every choice from a list. `openPanel`: every list opened from the Home.
+- `.tag`: short status in orange. `.notice`: something missing, with its fix as a button.
+- `Sheet` in `assets/pickers.js`: every choice from a list.
+- Icons come from `assets/icons.js`. After using a new Lucide name, run `node tools/build-icons.cjs pasta-do-lucide/icons`.
 
 ## Words
 - Short labels in Portuguese, sentence case. No help paragraphs, no "?" helpers.
 - Do not join facts with dots or arrows; use a comma. Do not repeat a status already shown in the same row.
 
-## Screens
-- Home: next trips, totals, days per year, latest trips, map, most visited places. Search and filters live only in Viagens. Years and places open Viagens already filtered; "Limpar filtros" undoes it.
-- Only finished trips count in totals, years and rankings. Planned places appear in yellow.
-- Map: one level at a time (Estados, Cidades, Países); the list beside it shows the same level. Tapping a place shows its trips.
+## Pages
+- Every screen is a page with its own address (`assets/pages.js`): Início, Viagens, Mapa, a trip and the editor. The back button of the browser and of the phone must keep working.
+- Home: at most three next trips, then "+ N viagens planejadas". Each total opens the page that explains it: viagens, dias (mais longas), cidades, estados and países on the map.
+- Only finished trips count in totals and rankings. Planned days appear in orange beside the finished ones.
+- Search and filters live only in Viagens.
+- Map: one level at a time (Estados, Cidades, Países); the list beside it shows the same level and only that level answers the pointer. One label at a time. In Cidades the land has no colour.
+- Overseas territories are separate from their country (`splitOverseas` in `tools/simplify-geo.cjs`): a trip to France does not paint French Guiana.
 - Save feedback uses the message at the bottom; errors in the editor stay above the save button.
 
 ## Trips and route

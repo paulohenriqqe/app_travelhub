@@ -21,3 +21,10 @@ test('legacy or malformed published sheets cannot masquerade as canonical data',
  assert.throws(()=>journeysFromPublishedRows([{Id:'1',Viagem:'Antiga'}]));
  assert.throws(()=>journeysFromPublishedRows([{Id:'1',Status:'concluida',Localizacoes:'{broken',Versao:'1','Contagem de dias':'period'}]));
 });
+
+test('a visit to France does not paint its overseas territories', () => {
+  const world = JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname, '../assets/geo/world-countries.geojson'), 'utf8'));
+  const france = world.features.find(feature => feature.properties.name === 'France');
+  assert.ok(france.geometry.coordinates.every(([ring]) => ring.every(([lng, lat]) => lng > -6 && lng < 11 && lat > 41 && lat < 52)));
+  assert.ok(world.features.some(feature => feature.properties.iso2 === 'GF'));
+});
