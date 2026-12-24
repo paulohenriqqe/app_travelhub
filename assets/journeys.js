@@ -270,40 +270,66 @@ renderDashboardResults=()=>{
 const oldBuildLocationDraft=buildLocationDraft;
 buildLocationDraft=l=>({...oldBuildLocationDraft(l),lat:TravelHubModel.number(l?.lat),lng:TravelHubModel.number(l?.lng),stopId:l?.stopId || l?.id,stopStart:l?.stopStart || l?.startDate || '',stopEnd:l?.stopEnd || l?.endDate || '',stopMetadata:l?.stopMetadata});
 const planCityAccordionRoot=document.getElementById('plan-city-blocks');
-function syncPlanCityAccordion(expandedId,reveal=false) {
-  const root=planCityAccordionRoot;if(!root)return;
-  const blocks=[...root.querySelectorAll('.city-block')];
-  if(expandedId===undefined)expandedId=root.dataset.expandedCityId || blocks[0]?.id?.replace('plan-city-block-','') || '';
-  root.dataset.expandedCityId=String(expandedId || '');
-  blocks.forEach(block=>{
-    const expanded=Boolean(expandedId) && block.id===`plan-city-block-${expandedId}`;
-    block.classList.toggle('is-expanded',expanded);
-    const toggle=block.querySelector('[data-stop-toggle]'),fields=block.querySelector('.j-stop-fields');
-    if(toggle)toggle.setAttribute('aria-expanded',String(expanded));
-    if(fields)fields.hidden=!expanded;
-  });
-  if(reveal && expandedId){
-    const active=blocks.find(block=>block.id===`plan-city-block-${expandedId}`);
-    if(active){const rootRect=root.getBoundingClientRect(),activeRect=active.getBoundingClientRect();if(activeRect.top<rootRect.top)root.scrollTop-=rootRect.top-activeRect.top;else if(activeRect.bottom>rootRect.bottom)root.scrollTop+=activeRect.bottom-rootRect.bottom;}
+function getPlanCityWorkspace() {
+  const root=planCityAccordionRoot;if(!root)return null;
+  let tabs=root.querySelector('.j-stop-tabs'),editor=root.querySelector('.j-stop-editor'),pool=root.querySelector('.j-stop-pool');
+  if(!tabs){
+    const existing=[...root.querySelectorAll(':scope > .city-block')];
+    tabs=document.createElement('div');tabs.className='j-stop-tabs';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Destinos da viagem');
+    editor=document.createElement('div');editor.className='j-stop-editor';
+    pool=document.createElement('div');pool.className='j-stop-pool';pool.hidden=true;
+    root.append(tabs,editor,pool);existing.forEach(block=>pool.appendChild(block));
   }
+  return {root,tabs,editor,pool};
 }
-function refreshPlanCitySummary(id) {
-  const block=document.getElementById(`plan-city-block-${id}`),cityObj=state.formPlanCities.find(city=>city.id===id);
-  if(!block || !cityObj)return;
+function planCitySummaryText(id) {
+  const block=document.getElementById(`plan-city-block-${id}`),cityObj=state.formPlanCities.find(city=>String(city.id)===String(id));
+  if(!block || !cityObj)return 'Destino a definir';
   const country=normalizeCountryValue(block.querySelector(`#plan-country-${id}`)?.value || cityObj.country || 'Brasil');
   const region=block.querySelector(`#plan-region-${id}`)?.value || cityObj.region || '';
   const city=block.querySelector(`#plan-city-${id}`)?.value || cityObj.city || '';
-  const summary=block.querySelector('.j-stop-summary');
-  if(!summary)return;
   const parts=[city,region,country==='Brasil'?'':country].filter(Boolean);
-  summary.textContent=parts.join(', ') || (country==='Brasil'?'Brasil · defina UF e cidade':`${country} · defina a cidade`);
+  return parts.join(', ') || (country==='Brasil'?'Escolha UF e cidade':`${country} · escolha cidade`);
 }
-if(planCityAccordionRoot && !planCityAccordionRoot.dataset.accordionBound){
-  planCityAccordionRoot.dataset.accordionBound='true';
+function refreshPlanCityTab(id) {
+  const workspace=getPlanCityWorkspace(),block=document.getElementById(`plan-city-block-${id}`),index=state.formPlanCities.findIndex(city=>String(city.id)===String(id));
+  if(!workspace || !block || index<0)return;
+  let tab=workspace.tabs.querySelector(`[data-stop-tab="${id}"]`);
+  if(!tab){tab=document.createElement('button');tab.type='button';tab.className='j-stop-tab';tab.dataset.stopTab=String(id);tab.setAttribute('role','tab');workspace.tabs.appendChild(tab);}
+  const number=index+1,summary=planCitySummaryText(id);
+  tab.id=`plan-city-tab-${id}`;tab.setAttribute('aria-controls',block.id);tab.setAttribute('aria-label',`Destino ${number}: ${summary}`);
+  tab.innerHTML=`<span class="j-stop-tab-number">${number}</span><span class="j-stop-tab-copy"><strong>Destino ${number}</strong><span class="j-stop-tab-summary">${escapeHtml(summary)}</span></span>`;
+  const currentNumber=block.querySelector('.j-stop-current-number'),currentSummary=block.querySelector('.j-stop-current-summary');
+  if(currentNumber)currentNumber.textContent=`Destino ${number}`;
+  if(currentSummary)currentSummary.textContent=summary;
+}
+function syncPlanCityAccordion(selectedId,reveal=false) {
+  const workspace=getPlanCityWorkspace();if(!workspace)return;
+  const blocks=[...workspace.root.querySelectorAll('.city-block')];
+  if(selectedId===undefined)selectedId=workspace.root.dataset.selectedCityId || blocks[0]?.id?.replace('plan-city-block-','') || '';
+  selectedId=String(selectedId || '');workspace.root.dataset.selectedCityId=selectedId;
+  blocks.forEach(block=>{
+    const id=block.id.replace('plan-city-block-',''),selected=Boolean(selectedId) && id===selectedId,tab=workspace.tabs.querySelector(`[data-stop-tab="${id}"]`);
+    if(selected){workspace.editor.appendChild(block);block.hidden=false;block.setAttribute('role','tabpanel');block.setAttribute('aria-labelledby',`plan-city-tab-${id}`);}
+    else {workspace.pool.appendChild(block);block.hidden=true;block.removeAttribute('role');block.removeAttribute('aria-labelledby');}
+    block.classList.toggle('is-selected',selected);
+    if(tab){tab.setAttribute('aria-selected',String(selected));tab.tabIndex=selected?0:-1;}
+  });
+  if(reveal && selectedId){
+    const tab=workspace.tabs.querySelector(`[data-stop-tab="${selectedId}"]`);
+    if(tab){const navRect=workspace.tabs.getBoundingClientRect(),tabRect=tab.getBoundingClientRect();if(tabRect.left<navRect.left)workspace.tabs.scrollLeft-=navRect.left-tabRect.left;else if(tabRect.right>navRect.right)workspace.tabs.scrollLeft+=tabRect.right-navRect.right;}
+  }
+}
+function refreshPlanCitySummary(id) {
+  refreshPlanCityTab(id);
+  const block=document.getElementById(`plan-city-block-${id}`),summary=block?.querySelector('.j-stop-current-summary');
+  if(summary)summary.textContent=planCitySummaryText(id);
+}
+if(planCityAccordionRoot && !planCityAccordionRoot.dataset.workspaceBound){
+  planCityAccordionRoot.dataset.workspaceBound='true';
   planCityAccordionRoot.addEventListener('click',event=>{
-    const toggle=event.target.closest('[data-stop-toggle]');if(!toggle)return;
-    const block=toggle.closest('.city-block'),id=block?.id?.replace('plan-city-block-','');if(!id)return;
-    syncPlanCityAccordion(planCityAccordionRoot.dataset.expandedCityId===id?'':id,true);
+    const tab=event.target.closest('[data-stop-tab]');if(!tab)return;
+    syncPlanCityAccordion(tab.dataset.stopTab,true);
   });
 }
 const oldAddPlanCityBlock=addPlanCityBlock;
@@ -313,14 +339,11 @@ addPlanCityBlock=l=>{
 };
 const oldRemovePlanCityBlock=removePlanCityBlock;
 removePlanCityBlock=id=>{
-  const wasExpanded=planCityAccordionRoot?.dataset.expandedCityId===String(id);
+  const wasSelected=planCityAccordionRoot?.dataset.selectedCityId===String(id);
+  planCityAccordionRoot?.querySelector(`[data-stop-tab="${id}"]`)?.remove();
   oldRemovePlanCityBlock(id);
-  planCityAccordionRoot?.querySelectorAll('.city-block').forEach((block,index)=>{
-    const number=block.querySelector('.j-stop-number'),remove=block.querySelector('.remove-city-btn');
-    if(number)number.textContent=`Destino ${index+1}`;
-    if(remove)remove.setAttribute('aria-label',`Remover destino ${index+1}`);
-  });
-  if(wasExpanded)syncPlanCityAccordion(state.formPlanCities[0]?.id || '',true);else syncPlanCityAccordion();
+  state.formPlanCities.forEach(city=>refreshPlanCityTab(city.id));
+  if(wasSelected)syncPlanCityAccordion(state.formPlanCities[0]?.id || '',true);else syncPlanCityAccordion();
 };
 const oldRenderPlanCityBlock=renderPlanCityBlock;
 renderPlanCityBlock=id=>{
@@ -331,8 +354,8 @@ renderPlanCityBlock=id=>{
   const header=block.querySelector('.city-block-header'),label=header?.querySelector('.city-block-label'),remove=header?.querySelector('.remove-city-btn'),grid=block.querySelector('.city-block-grid'),dates=block.querySelector('.j-stop-dates');
   if(header && label && grid && dates){
     const number=label.textContent.replace(/\D/g,'') || '1';
-    const toggle=document.createElement('button');toggle.type='button';toggle.className='j-stop-toggle';toggle.dataset.stopToggle='';toggle.setAttribute('aria-controls',`plan-city-fields-${id}`);toggle.innerHTML=`<span class="j-stop-number">Destino ${number}</span><span class="j-stop-summary"></span><i data-lucide="chevron-down" aria-hidden="true"></i>`;
-    label.replaceWith(toggle);if(remove){remove.setAttribute('aria-label',`Remover destino ${number}`);header.appendChild(remove);}
+    const current=document.createElement('div');current.className='j-stop-current';current.innerHTML=`<span class="j-stop-current-number">Destino ${number}</span><span class="j-stop-current-summary"></span>`;
+    label.replaceWith(current);if(remove)remove.setAttribute('aria-label',`Remover destino ${number}`);
     const fields=document.createElement('div');fields.className='j-stop-fields';fields.id=`plan-city-fields-${id}`;grid.before(fields);fields.append(grid,dates);
     const updateSummary=()=>refreshPlanCitySummary(id);
     [block.querySelector(`#plan-country-${id}`),block.querySelector(`#plan-region-${id}`),block.querySelector(`#plan-city-${id}`)].filter(Boolean).forEach(input=>{
@@ -340,6 +363,7 @@ renderPlanCityBlock=id=>{
     });
     updateSummary();
   }
+  getPlanCityWorkspace();refreshPlanCityTab(id);
   syncPlanCityAccordion();
   refreshIcons();
 };
