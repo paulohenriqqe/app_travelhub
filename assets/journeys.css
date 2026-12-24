@@ -19,59 +19,74 @@
 .j-stops>div span:last-child{margin-left:auto}
 .j-original{margin-top:20px;padding-top:15px;border-top:1px solid var(--line)}
 .j-original summary{cursor:pointer;font-weight:600}
-.j-editor-page{max-width:1440px;margin:0 auto}
-.j-editor-page-head{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;min-height:44px;margin:0 0 8px;padding:4px 0;background:var(--paper)}
-.j-editor-page-head .secondary-action{min-height:36px;padding:7px 12px;border-radius:8px}
-.j-editor-page-head .secondary-action svg{width:16px;height:16px}
-.j-editor-page-title{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.j-editor-page #j-editor-mode{display:flex;align-items:center;gap:8px;margin:0 0 0 auto;color:var(--ink-2);font-size:12px}
-.j-editor-page #j-editor-mode label{display:flex;align-items:center;gap:8px;margin:0;text-transform:none;letter-spacing:0;font-size:12px;font-weight:600}
-.j-editor-page #j-create-status{min-height:36px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink)}
-.j-editor-page #j-editor-body{min-width:0}
-.j-editor-page #j-editor-notes-home{display:none}
-.j-editor-page #plan-editor-panel{width:100%;max-width:none;margin:0;padding:10px 16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--white);box-shadow:var(--shadow-sm);display:block!important}
-.j-editor-page #plan-editor-panel .form-shell-header{display:none!important}
-.j-editor-page #plan-editor-panel .field[hidden]{display:none!important}
-.j-editor-page #plan-editor-panel .plan-form-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.9fr);grid-template-areas:"name name" "destinations details";align-items:start;column-gap:20px;row-gap:8px;margin-top:0}
-.j-editor-page #plan-editor-panel .journey-field-name{grid-area:name;min-width:0}
-.j-editor-page #plan-editor-panel .journey-field-destinations{grid-area:destinations;min-width:0}
-.j-editor-page #journey-editor-side{display:grid;grid-area:details;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"start end" "tags companions" "artists artists" "notes notes";align-items:start;gap:8px 10px;min-width:0}
-.j-editor-page #journey-editor-side .journey-field-start{grid-area:start;min-width:0}
-.j-editor-page #journey-editor-side .journey-field-end{grid-area:end;min-width:0}
-.j-editor-page #journey-editor-side .journey-field-tags{grid-area:tags;min-width:0}
-.j-editor-page #journey-editor-side .journey-field-companions{grid-area:companions;min-width:0}
-.j-editor-page #journey-editor-side .journey-field-artists{grid-area:artists;min-width:0}
-.j-editor-page #journey-editor-side .journey-field-notes{grid-area:notes;width:100%;min-width:0;margin:0;display:flex;flex-direction:column;gap:5px;color:var(--ink-2);font-size:12px}
-.j-editor-page #plan-editor-panel .journey-field-status{display:none!important}
-.j-editor-page #plan-editor-panel .plan-form-grid .field label{display:block;margin:0 0 5px;color:var(--ink-2);font-size:12px;font-weight:600;letter-spacing:0;text-transform:none}
-.j-editor-page #plan-editor-panel .city-blocks{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;min-width:0;margin-top:0;max-height:none;overflow:visible;padding:0}
-.j-editor-page #plan-editor-panel .j-stop-tabs{display:flex;align-items:stretch;gap:7px;min-width:0;overflow-x:auto;overflow-y:hidden;padding:1px 1px 6px;scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
-.j-editor-page #plan-editor-panel .j-stop-tab{display:flex;align-items:center;justify-content:center;flex:0 0 42px;width:42px;min-width:42px;height:42px;padding:0;border:0;border-radius:9px;background:transparent;color:var(--blue-dark);text-align:center}
-.j-editor-page #plan-editor-panel .j-stop-ordinal{display:grid;place-items:center;width:36px;height:36px;border:1px solid transparent;border-radius:9px;background:#eaf5fb;color:var(--blue-dark);font-size:12px;font-weight:700;line-height:1}
-.j-editor-page #plan-editor-panel .j-stop-tab[aria-selected="true"] .j-stop-ordinal{border-color:#a8d7eb;background:#dff1fa;color:#155d7a}
-.j-editor-page #plan-editor-panel .j-stop-tab:focus-visible{outline:2px solid var(--blue-med);outline-offset:2px}
-.j-editor-page #plan-editor-panel .j-stop-editor{min-width:0}
-.j-editor-page #plan-editor-panel .j-stop-pool{display:none!important}
-.j-editor-page #plan-editor-panel .city-block{min-width:0;margin:0;box-shadow:none;background:transparent;border:0;border-radius:0;padding:0}
-.j-editor-page #plan-editor-panel .city-block-header{display:flex;align-items:center;gap:8px;margin:0 0 5px;min-height:28px}
-.j-editor-page #plan-editor-panel .city-block-header:empty{display:none}
-.j-editor-page #plan-editor-panel .city-block .remove-city-btn{flex:0 0 auto;width:28px;height:28px;margin:0}
-.j-editor-page #plan-editor-panel .j-stop-fields{padding:0 0 2px}
-.j-editor-page #plan-editor-panel .city-block-grid{gap:6px}
-.j-editor-page #plan-editor-panel .add-city-btn{width:100%;min-height:32px;margin-top:2px!important;padding:6px 10px;border-style:dashed;border-radius:8px}
-.j-editor-page #plan-editor-panel .form-input,.j-editor-page #plan-editor-panel .control{min-height:34px}
-.j-editor-page #plan-editor-panel .tag-input-area{min-height:34px}
-.j-editor-page #plan-editor-panel .j-stop-dates{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:6px}
-.j-editor-page #plan-editor-panel .j-stop-dates label{margin:0;color:var(--ink-2);font-size:11px;font-weight:600;letter-spacing:0;text-transform:none}
-.j-editor-page #plan-editor-panel .j-notes textarea{min-height:48px;resize:vertical}
-.j-editor-page #journey-editor-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
-.j-editor-page #journey-editor-footer .draft-actions{display:flex;align-items:center;gap:8px;margin:0!important;padding:0!important;border:0!important}
-.j-editor-page #journey-editor-footer #generate-plan-grid-btn{min-height:36px;padding:7px 12px;font-size:12px}
-.j-editor-page #journey-editor-footer .form-actions-row{position:static;display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:0!important;padding:0!important;border:0!important;background:transparent;z-index:auto}
-.j-editor-page #journey-editor-footer .form-actions-row .primary-action{width:auto;min-width:150px;min-height:38px;padding:9px 14px;margin:0;flex:0 0 auto;font-size:13px}
-.j-editor-page #plan-editor-panel #plan-grid-container{margin-top:12px}
-.j-editor-page #plan-message:empty{display:none}
-.j-editor-page #plan-message{font-size:13px;color:var(--danger)}
+/* The editor's controls stay outside its scrollable form. */
+body.journey-editor-open .content { display: flex; overflow: hidden; padding-block: 0; }
+.content > .j-editor-page.active { display: flex; flex-direction: column; width: min(100%, 1120px); min-width: 0; min-height: 0; animation: none; }
+.j-editor-page-head { display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between; gap: 8px; min-height: 60px; padding: 8px 2px; }
+.j-editor-page-head .secondary-action { min-height: 42px; padding: 7px 12px; border-radius: 8px; }
+.j-editor-page-head .secondary-action svg { width: 16px; height: 16px; }
+.j-editor-page-title { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+#j-editor-mode { min-width: 0; color: var(--ink-2); }
+#j-editor-mode label { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; }
+#j-create-status { min-width: 0; min-height: 42px; padding: 7px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--white); color: var(--ink); }
+#j-editor-body { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; padding: 2px 2px 20px; scroll-padding-block: 12px; container: journey-editor / inline-size; }
+#j-editor-notes-home { display: none; }
+.j-editor-page #plan-editor-panel { display: block !important; width: 100%; max-width: none; margin: 0; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--white); box-shadow: none; }
+.j-editor-page #plan-editor-panel .form-shell-header,
+.j-editor-page #plan-editor-panel .field[hidden] { display: none !important; }
+.j-editor-page #plan-editor-panel .plan-form-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; margin: 0; }
+.j-editor-page #plan-editor-panel .field { min-width: 0; width: auto; margin: 0; gap: 5px; }
+.j-editor-page #plan-editor-panel .field label { margin: 0; color: var(--ink-2); font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+
+#journey-editor-basics, #journey-editor-side { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 10px; min-width: 0; }
+#journey-editor-basics { padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+#journey-editor-basics > .field, #journey-editor-side > .field { grid-column: auto; }
+#journey-editor-basics .journey-field-name, #journey-editor-side > .journey-section-title, #journey-editor-side > .journey-field-artists, #journey-editor-side > .journey-field-notes { grid-column: 1 / -1; }
+#journey-editor-side { padding-top: 14px; border-top: 1px solid var(--line); }
+#journey-editor-side .journey-field-notes { display: flex; flex-direction: column; gap: 5px; min-width: 0; margin: 0; color: var(--ink-2); font-size: 12px; font-weight: 600; }
+.journey-section-title { margin: 0; color: var(--blue-dark); font-size: 15px; font-weight: 700; }
+.j-editor-page #plan-editor-panel .journey-field-destinations { grid-column: 1 / -1; }
+.j-destinations-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; margin-bottom: 2px; }
+.j-editor-page #plan-editor-panel .add-city-btn { width: auto; min-height: 40px; margin: 0; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--white); color: var(--blue-med); }
+.j-editor-page #plan-editor-panel .add-city-btn:hover { border-color: var(--blue-med); background: var(--blue-pale); }
+
+.j-editor-page #plan-editor-panel .city-blocks { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; min-width: 0; max-height: none; margin: 0; padding: 0; overflow: visible; }
+.j-editor-page #plan-editor-panel .j-stop-tabs { display: flex; align-items: center; gap: 4px; min-width: 0; padding: 1px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+.j-editor-page #plan-editor-panel .j-stop-tab { display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; padding: 0; border-radius: 8px; background: transparent; text-align: center; }
+.j-editor-page #plan-editor-panel .j-stop-ordinal { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 7px; background: var(--white); color: var(--ink-2); font-size: 12px; font-weight: 700; line-height: 1; }
+.j-editor-page #plan-editor-panel .j-stop-tab[aria-selected="true"] .j-stop-ordinal { border-color: #a8d7eb; background: var(--blue-pale); color: var(--blue-dark); }
+.j-editor-page #plan-editor-panel .j-stop-tab:focus-visible { outline-offset: -2px; }
+.j-editor-page #plan-editor-panel .j-stop-pool { display: none !important; }
+.j-editor-page #plan-editor-panel .city-block { min-width: 0; margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
+.j-editor-page #plan-editor-panel .city-block-header { display: flex; justify-content: flex-end; margin: 0 0 4px; }
+.j-editor-page #plan-editor-panel .city-block-header:empty { display: none; }
+.j-editor-page #plan-editor-panel .city-block .remove-city-btn { flex: 0 0 auto; width: 40px; height: 40px; margin: 0; }
+.j-editor-page #plan-editor-panel .city-block-grid,
+.j-editor-page #plan-editor-panel .city-block-grid.compact-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: end; gap: 10px; }
+.j-editor-page #plan-editor-panel .city-block-grid > .field { grid-column: auto; }
+.j-editor-page #plan-editor-panel .j-stop-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+.j-editor-page #plan-editor-panel .j-stop-dates label { display: flex; flex-direction: column; gap: 5px; min-width: 0; color: var(--ink-2); font-size: 12px; font-weight: 600; }
+.j-editor-page #plan-editor-panel :is(.form-input,.control,.tag-input-area) { width: 100%; min-width: 0; min-height: 42px; border-radius: 8px; }
+.j-editor-page #plan-editor-panel .j-notes textarea { min-height: 64px; resize: vertical; }
+
+#journey-editor-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+#journey-editor-footer .draft-actions { display: flex; flex-flow: row wrap; justify-content: flex-start; align-items: center; gap: 8px; margin: 0 !important; padding: 0 !important; border: 0 !important; }
+#journey-editor-footer #generate-plan-grid-btn { width: auto; min-width: 0; min-height: 44px; padding: 7px 12px; border-width: 1px; font-size: 13px; }
+#journey-editor-footer .form-actions-row { position: static; display: flex; justify-content: flex-end; margin: 0 !important; padding: 0 !important; border: 0 !important; background: transparent; }
+#journey-editor-footer #save-plan-btn { width: auto; min-height: 44px; margin: 0; padding: 8px 18px; flex: 0 0 auto; font-size: 14px; }
+.j-editor-page #plan-message:empty { display: none; }
+.j-editor-page #plan-message { color: var(--danger); font-size: 13px; }
+
+@container journey-editor (min-width: 680px) {
+  .j-editor-page #plan-editor-panel .plan-form-grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 18px 22px; }
+  #journey-editor-basics { grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); }
+  #journey-editor-basics .journey-field-name { grid-column: auto; }
+  .j-editor-page #plan-editor-panel .journey-field-destinations, #journey-editor-side { grid-column: auto; }
+  #journey-editor-side { padding: 0 0 0 18px; border-top: 0; border-left: 1px solid var(--line); }
+}
+@container journey-editor (max-width: 335px) {
+  #journey-editor-basics, #journey-editor-side, .j-editor-page #plan-editor-panel .j-stop-dates { grid-template-columns: minmax(0, 1fr); }
+}
 #j-error:not(:empty){padding:12px 0;color:var(--danger)}
 #j-count{font-size:12px;color:var(--ink-2)}
 button:disabled{opacity:.6;cursor:wait}
@@ -87,23 +102,19 @@ button:disabled{opacity:.6;cursor:wait}
   .j-open span{font-size:11px;line-height:1.4}
   .j-row-end{flex-direction:column;align-items:flex-end;gap:5px}
   .j-row-actions .small-action{font-size:11px;padding:6px 8px;min-height:32px}
-  .j-editor-page-head{gap:8px;margin-bottom:8px;min-height:40px;padding-block:4px}
-  .j-editor-page-head .secondary-action{min-height:34px;padding:6px 10px}
-  .j-editor-page #j-editor-mode{gap:6px}
-  .j-editor-page #j-editor-mode label{gap:6px;font-size:11px}
-  .j-editor-page #j-create-status{min-height:34px;padding:6px 8px}
-  .j-editor-page #plan-editor-panel{padding:12px}
-  .j-editor-page #plan-editor-panel .plan-form-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"name" "destinations" "details";gap:12px;margin-top:0}
-  .j-editor-page #plan-editor-panel .city-blocks{grid-template-columns:minmax(0,1fr);column-gap:0;max-height:none;overflow:visible;padding:0}
-  .j-editor-page #plan-editor-panel .j-stop-tabs{gap:6px}
-  .j-editor-page #plan-editor-panel .j-stop-tab{flex-basis:40px;width:40px;min-width:40px;height:40px}
-  .j-editor-page #plan-editor-panel .j-stop-ordinal{width:34px;height:34px}
-  .j-editor-page #journey-editor-side{grid-template-columns:minmax(0,1fr);grid-template-areas:"start" "end" "tags" "companions" "artists" "notes";gap:11px}
-  .j-editor-page #plan-editor-panel .city-block-grid{grid-template-columns:1fr 1fr;gap:8px}
-  .j-editor-page #journey-editor-footer{flex-direction:column;align-items:stretch;margin-top:12px;padding-top:12px}
-  .j-editor-page #journey-editor-footer .draft-actions{justify-content:flex-start}
-  .j-editor-page #journey-editor-footer .form-actions-row{justify-content:stretch;padding:0 0 env(safe-area-inset-bottom)!important}
-  .j-editor-page #journey-editor-footer .form-actions-row .primary-action,.j-editor-page #journey-editor-footer #save-plan-btn{width:100%;min-width:0;justify-content:center}
+  .journey-editor-open .mobile-nav { display: none; }
+  .j-editor-page-head { min-height: 52px; padding-block: 4px; }
+  #j-editor-mode label { gap: 5px; font-size: 11px; }
+  #j-create-status { max-width: 148px; }
+  #j-editor-body { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+  .j-editor-page #plan-editor-panel { padding: 12px; }
+  .j-editor-page #plan-editor-panel :is(.form-input,.control,.tag-text-input) { font-size: 16px; padding-inline: 8px; }
+  .j-editor-page #plan-editor-panel .tag-text-input { min-width: 0; }
+  .j-editor-page #plan-editor-panel :is(.form-input,.control,.tag-input-area) { min-height: 44px; }
+  #journey-editor-footer .draft-actions .icon-action-btn { flex: 0 0 44px; width: 44px; min-height: 44px; }
+  .j-editor-page #plan-editor-panel .add-city-btn, .j-editor-page #plan-editor-panel .city-block .remove-city-btn { min-height: 44px; }
+  #journey-editor-footer .form-actions-row { width: 100%; }
+  #journey-editor-footer #save-plan-btn { width: 100%; }
   .j-stops>div{align-items:flex-start;flex-wrap:wrap;gap:5px 10px}
   .j-stops>div span:last-child{width:100%;margin:0}
   .j-notice{max-width:120px;text-align:right;font-size:11px}
