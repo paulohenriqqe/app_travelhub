@@ -1,6 +1,9 @@
 /* Shared spacing and responsive composition for the unified TravelHub. */
 :root { --sidebar-w: 228px; --transition: 160ms ease; }
 .sidebar { padding: 26px 18px; box-shadow: none; }
+.sidebar .nav-item.active { background: rgba(38, 185, 221, .15); box-shadow: inset 3px 0 var(--blue-light); color: var(--white); }
+.sidebar .nav-item.active svg { color: var(--blue-light); }
+body, .app-shell, .main { height: 100dvh; }
 .topbar { min-height: 76px; padding: 16px 28px; box-shadow: none; }
 .page-title { font-size: 30px; }
 .content { padding: 22px 28px 32px; }
@@ -59,13 +62,33 @@
 .home-trip-arrow { color: var(--ink-3); font-size: 21px; }
 
 /* Lists, details, and forms follow the same compact rhythm. */
-.j-toolbar { gap: 12px; margin-bottom: 14px; }
-.j-filters { gap: 4px; }
-.j-filter { border-radius: 0; font-size: 13px; }
-.j-search { gap: 8px; }
-.j-row { padding: 14px 0; }
-.j-open strong { font-size: 15px; font-weight: 600; }
-.j-open span { line-height: 1.45; }
+.j-list-controls { display: grid; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.j-filters { gap: 6px; }
+.j-filter { min-height: 38px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--white); color: var(--ink-2); font-size: 13px; }
+.j-filter.selected { border-color: #a8d7eb; background: var(--blue-pale); color: var(--blue-dark); }
+.j-filter span { margin-inline-start: 3px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.j-search { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 10px; margin: 0; }
+.j-search-input { position: relative; min-width: 0; }
+.j-search-input svg { position: absolute; inset: 14px auto auto 12px; width: 16px; height: 16px; color: var(--ink-2); pointer-events: none; }
+.j-search-input .control { padding-inline-start: 36px; }
+.j-search .control, .j-results-actions .control { min-width: 0; background: var(--white); }
+.j-filter-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; min-width: 0; }
+#j-filter-toggle { display: none; }
+#j-filter-count:empty { display: none; }
+#j-filter-count { padding: 0 5px; border-radius: 4px; background: var(--blue-pale); color: var(--blue-dark); font-size: 11px; }
+.j-results-bar, .j-results-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.j-results-bar { min-height: 58px; }
+.j-results-actions { margin-inline-start: auto; }
+.j-results-actions .control { width: auto; min-height: 36px; padding: 6px 8px; font-size: 12px; }
+.j-results-actions .small-action { min-width: 84px; }
+.j-results-actions .small-action:disabled { opacity: .65; cursor: progress; }
+#j-count { margin: 0; color: var(--blue-dark); font-size: 13px; font-weight: 700; }
+#j-clear[hidden] { display: none; }
+#j-error { margin: 0 0 10px; color: var(--danger); font-size: 13px; }
+.j-row { padding: 12px 0; }
+.j-open { min-height: 42px; justify-content: center; padding: 4px 0; }
+.j-open strong { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.j-open span { line-height: 1.45; overflow-wrap: anywhere; }
 .j-row-actions .small-action { min-height: 36px; padding: 6px 12px; border-radius: 8px; }
 .j-status { border-radius: 6px; font-size: 10px; }
 .j-actions { margin-top: 14px; }
@@ -104,6 +127,7 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--blue-med)
   .home-trip-date { display: none; }
 }
 @media (max-width: 768px) {
+  .mobile-nav .nav-item { min-height: 46px; }
   .topbar { min-height: 62px; padding: 10px 14px; }
   .page-title { font-size: 23px; }
   .content { padding: 14px 14px calc(82px + env(safe-area-inset-bottom)); }
@@ -144,12 +168,28 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--blue-med)
   .home-trip { min-height: 66px; gap: 10px; padding-block: 11px; }
   .home-trip-date { display: block; width: 56px; font-size: 9px; }
   .home-trip-main strong { font-size: 13px; }
-  .j-toolbar { gap: 6px; margin-bottom: 10px; }
-  .j-filters { width: 100%; min-width: 0; overflow-x: auto; flex-wrap: nowrap; }
-  .j-filter { flex: 0 0 auto; font-size: 11px; padding: 10px 7px; }
-  .j-row { padding: 12px 0; }
+  .j-list-controls { gap: 9px; padding-bottom: 10px; }
+  .j-filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; width: 100%; overflow: visible; }
+  .j-filter { min-height: 42px; padding: 5px 3px; font-size: 10px; }
+  .j-filter span { margin-inline-start: 0; font-size: inherit; }
+  .j-search { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  .j-search-input .control { font-size: 16px; }
+  .j-search-input input::placeholder { font-size: 14px; }
+  #j-filter-toggle { display: inline-flex; gap: 5px; min-height: 44px; padding: 6px 9px; white-space: nowrap; font-size: 12px; }
+  #j-filter-toggle svg { width: 15px; height: 15px; }
+  #j-filter-toggle[aria-expanded="true"] { background: var(--blue-pale); color: var(--blue-dark); }
+  #j-filter-toggle[aria-expanded="false"] + .j-filter-fields { display: none; }
+  .j-filter-fields { grid-column: 1 / -1; }
+  .j-filter-fields .control { padding-inline: 5px; font-size: 12px; }
+  .j-results-bar { padding-block: 7px; }
+  .j-results-actions { gap: 5px; }
+  .j-results-actions .small-action { min-height: 40px; min-width: 0; padding-inline: 8px; }
+  .j-results-actions .control { min-height: 40px; }
+  .j-row { padding: 10px 0; align-items: center; }
   .j-open strong { font-size: 14px; }
-  .j-row-actions .small-action { min-height: 36px; }
+  .j-row-end { flex: 0 0 auto; max-width: 45%; }
+  .j-row-actions { justify-content: flex-end; }
+  .j-row-actions .small-action { min-height: 40px; }
   .j-editor { width: 100%; height: 100dvh; max-height: 100dvh; padding: 14px; border-radius: 0; }
   .j-editor > header { top: -14px; }
   .j-editor h2 { font-size: 23px; }
@@ -159,6 +199,10 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--blue-med)
   .j-detail-meta p { grid-template-columns: 90px minmax(0,1fr); gap: 10px; font-size: 12px; }
   .j-stops > div { gap: 5px 8px; }
   .j-stops > div span:last-child { color: var(--ink-2); font-size: 11px; }
+}
+@media (max-width: 360px) {
+  .j-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .j-filter { font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0s !important; animation-duration: 0s !important; }
