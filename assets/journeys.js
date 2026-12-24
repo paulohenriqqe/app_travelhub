@@ -127,21 +127,29 @@ const Journeys = (() => {
     $('cancel-plan-edit-btn').style.display='none';
     $('j-editor-body').appendChild($('plan-editor-panel'));
     $('j-editor-notes').value=j.itinerary.notes || '';
+    const grid=$('plan-editor-panel').querySelector('.plan-form-grid'),side=document.createElement('div');
+    side.id='journey-editor-side';side.className='journey-editor-side';
+    ['plan-start','plan-end','plan-tags-area','plan-companions-area','plan-artists-area','plan-status'].forEach(id=>{
+      const field=$(id)?.closest('.field');if(field)side.appendChild(field);
+    });
     const notesField=$('j-editor-notes').closest('label');
     notesField.classList.add('journey-field-notes');
-    $('plan-editor-panel').querySelector('.plan-form-grid').appendChild(notesField);
+    side.appendChild(notesField);grid.appendChild(side);
     $('j-editor-title').textContent=status==='concluida' && existing?.status==='planejada'?'Concluir viagem':existing?'Editar viagem':'Nova viagem';
     switchView('journey-editor');
     $('plan-name').focus();
   }
-  function restoreJourneyNotes() {
-    const home=$('j-editor-notes-home'),field=$('j-editor-notes')?.closest('label');
-    if(home && field && field.parentElement!==home)home.appendChild(field);
+  function restoreJourneyFormLayout() {
+    const home=$('j-editor-notes-home'),notes=$('j-editor-notes')?.closest('label');
+    if(home && notes && notes.parentElement!==home)home.appendChild(notes);
+    const grid=$('plan-editor-panel')?.querySelector('.plan-form-grid'),side=$('journey-editor-side');
+    if(grid && side){[...side.querySelectorAll(':scope > .field')].forEach(field=>grid.appendChild(field));side.remove();}
+    const statusField=$('plan-status')?.closest('.field');if(statusField)statusField.hidden=false;
   }
   function closeEditor() {
     if(busy)return false;
     if(editor && editorDirty() && !confirm('Descartar as alterações desta viagem?'))return false;
-    restoreJourneyNotes();restorePlanEditorPanel();editor=null;
+    restoreJourneyFormLayout();restorePlanEditorPanel();editor=null;
     if(deferredProject){deferredProject=false;project();}
     switchView(editorReturnView || 'dashboard');
     return true;
@@ -175,7 +183,7 @@ const Journeys = (() => {
       busy=true;$('save-plan-btn').disabled=true;$('j-editor-back').disabled=true;$('j-editor-body').inert=true;$('j-editor-mode').inert=true;$('j-editor-notes').disabled=true;$('plan-message').textContent='Salvando…';
       const persisted=await request({action:'save_journey',schemaVersion:2,requestId:editor.requestId,payload:{journey:j,expectedVersion:editor.journey.version || 0}});
       records=[...records.filter(r=>r.id!==persisted.id),M.normalize(persisted)];
-      busy=false;restoreJourneyNotes();restorePlanEditorPanel();editor=null;project();switchView(editorReturnView || 'dashboard');detail(persisted.id);showToast('Viagem salva.','success');
+      busy=false;restoreJourneyFormLayout();restorePlanEditorPanel();editor=null;project();switchView(editorReturnView || 'dashboard');detail(persisted.id);showToast('Viagem salva.','success');
     } catch(e) {$('plan-message').textContent=e.message;showToast(e.message,'error');}
     finally {busy=false;$('save-plan-btn').disabled=false;$('j-editor-back').disabled=false;$('j-editor-body').inert=false;$('j-editor-mode').inert=false;$('j-editor-notes').disabled=false;}
   }

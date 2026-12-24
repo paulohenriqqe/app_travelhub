@@ -31,15 +31,16 @@
 .j-editor-page #plan-editor-panel{width:100%;max-width:none;margin:0;padding:22px;border:1px solid var(--line);border-radius:var(--radius);background:var(--white);box-shadow:var(--shadow-sm);display:block!important}
 .j-editor-page #plan-editor-panel .form-shell-header{display:none!important}
 .j-editor-page #plan-editor-panel .field[hidden]{display:none!important}
-.j-editor-page #plan-editor-panel .plan-form-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(270px,.9fr);grid-template-areas:"name name" "destinations start" "destinations end" "destinations tags" "destinations companions" "destinations artists" "destinations notes";align-items:start;column-gap:24px;row-gap:13px;margin-top:0}
+.j-editor-page #plan-editor-panel .plan-form-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.9fr);grid-template-areas:"name name" "destinations details";align-items:start;column-gap:22px;row-gap:12px;margin-top:0}
 .j-editor-page #plan-editor-panel .journey-field-name{grid-area:name;min-width:0}
 .j-editor-page #plan-editor-panel .journey-field-destinations{grid-area:destinations;min-width:0}
-.j-editor-page #plan-editor-panel .journey-field-start{grid-area:start;min-width:0}
-.j-editor-page #plan-editor-panel .journey-field-end{grid-area:end;min-width:0}
-.j-editor-page #plan-editor-panel .journey-field-tags{grid-area:tags;min-width:0}
-.j-editor-page #plan-editor-panel .journey-field-companions{grid-area:companions;min-width:0}
-.j-editor-page #plan-editor-panel .journey-field-artists{grid-area:artists;min-width:0}
-.j-editor-page #plan-editor-panel .journey-field-notes{grid-area:notes;width:100%;min-width:0;margin:0;display:flex;flex-direction:column;gap:5px;color:var(--ink-2);font-size:12px}
+.j-editor-page #journey-editor-side{display:grid;grid-area:details;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"start end" "tags companions" "artists artists" "notes notes";align-items:start;gap:11px 10px;min-width:0}
+.j-editor-page #journey-editor-side .journey-field-start{grid-area:start;min-width:0}
+.j-editor-page #journey-editor-side .journey-field-end{grid-area:end;min-width:0}
+.j-editor-page #journey-editor-side .journey-field-tags{grid-area:tags;min-width:0}
+.j-editor-page #journey-editor-side .journey-field-companions{grid-area:companions;min-width:0}
+.j-editor-page #journey-editor-side .journey-field-artists{grid-area:artists;min-width:0}
+.j-editor-page #journey-editor-side .journey-field-notes{grid-area:notes;width:100%;min-width:0;margin:0;display:flex;flex-direction:column;gap:5px;color:var(--ink-2);font-size:12px}
 .j-editor-page #plan-editor-panel .journey-field-status{display:none!important}
 .j-editor-page #plan-editor-panel .plan-form-grid>.field label{display:block;margin:0 0 5px;color:var(--ink-2);font-size:12px;font-weight:600;letter-spacing:0;text-transform:none}
 .j-editor-page #plan-editor-panel .city-block{margin:0;box-shadow:none;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:9px 0 12px}
@@ -78,7 +79,8 @@ button:disabled{opacity:.6;cursor:wait}
   .j-editor-page #j-editor-mode label{gap:6px;font-size:11px}
   .j-editor-page #j-create-status{min-height:34px;padding:6px 8px}
   .j-editor-page #plan-editor-panel{padding:14px}
-  .j-editor-page #plan-editor-panel .plan-form-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"name" "destinations" "start" "end" "tags" "companions" "artists" "notes";gap:12px;margin-top:0}
+  .j-editor-page #plan-editor-panel .plan-form-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"name" "destinations" "details";gap:12px;margin-top:0}
+  .j-editor-page #journey-editor-side{grid-template-columns:minmax(0,1fr);grid-template-areas:"start" "end" "tags" "companions" "artists" "notes";gap:11px}
   .j-editor-page #plan-editor-panel .city-block-grid{grid-template-columns:1fr 1fr;gap:8px}
   .j-editor-page #plan-editor-panel .form-actions-row{justify-content:stretch;margin-top:14px;padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
   .j-editor-page #plan-editor-panel .form-actions-row .primary-action,.j-editor-page #plan-editor-panel #save-plan-btn{width:100%;min-width:0;justify-content:center}
