@@ -40,6 +40,7 @@ body.journey-editor-open .content { display: flex; overflow: hidden; padding-blo
 
 #journey-editor-basics, #journey-editor-side { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 10px; min-width: 0; }
 #journey-editor-basics { padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+#journey-editor-basics > .field, #journey-editor-side > .field { grid-column: auto; }
 #journey-editor-basics .journey-field-name, #journey-editor-side > .journey-section-title, #journey-editor-side > .journey-field-artists, #journey-editor-side > .journey-field-notes { grid-column: 1 / -1; }
 #journey-editor-side { padding-top: 14px; border-top: 1px solid var(--line); }
 #journey-editor-side .journey-field-notes { display: flex; flex-direction: column; gap: 5px; min-width: 0; margin: 0; color: var(--ink-2); font-size: 12px; font-weight: 600; }
@@ -69,7 +70,7 @@ body.journey-editor-open .content { display: flex; overflow: hidden; padding-blo
 .j-editor-page #plan-editor-panel .j-notes textarea { min-height: 64px; resize: vertical; }
 
 #journey-editor-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
-#journey-editor-footer .draft-actions { display: flex; align-items: center; gap: 8px; margin: 0 !important; padding: 0 !important; border: 0 !important; }
+#journey-editor-footer .draft-actions { display: flex; flex-flow: row wrap; justify-content: flex-start; align-items: center; gap: 8px; margin: 0 !important; padding: 0 !important; border: 0 !important; }
 #journey-editor-footer #generate-plan-grid-btn { min-height: 44px; padding: 7px 12px; border-width: 1px; font-size: 13px; }
 #journey-editor-footer .form-actions-row { position: static; display: flex; justify-content: flex-end; margin: 0 !important; padding: 0 !important; border: 0 !important; background: transparent; }
 #journey-editor-footer #save-plan-btn { width: auto; min-height: 44px; margin: 0; padding: 8px 18px; flex: 0 0 auto; font-size: 14px; }
@@ -84,7 +85,7 @@ body.journey-editor-open .content { display: flex; overflow: hidden; padding-blo
   #journey-editor-side { padding: 0 0 0 18px; border-top: 0; border-left: 1px solid var(--line); }
 }
 @container journey-editor (max-width: 335px) {
-  #journey-editor-basics, .j-editor-page #plan-editor-panel .j-stop-dates { grid-template-columns: minmax(0, 1fr); }
+  #journey-editor-basics, #journey-editor-side, .j-editor-page #plan-editor-panel .j-stop-dates { grid-template-columns: minmax(0, 1fr); }
 }
 #j-error:not(:empty){padding:12px 0;color:var(--danger)}
 #j-count{font-size:12px;color:var(--ink-2)}
@@ -109,6 +110,8 @@ button:disabled{opacity:.6;cursor:wait}
   .j-editor-page #plan-editor-panel { padding: 12px; }
   .j-editor-page #plan-editor-panel :is(.form-input,.control,.tag-text-input) { font-size: 16px; padding-inline: 8px; }
   .j-editor-page #plan-editor-panel .tag-text-input { min-width: 0; }
+  .j-editor-page #plan-editor-panel :is(.form-input,.control,.tag-input-area) { min-height: 44px; }
+  #journey-editor-footer .draft-actions .icon-action-btn { width: 44px; min-height: 44px; }
   .j-editor-page #plan-editor-panel .add-city-btn, .j-editor-page #plan-editor-panel .city-block .remove-city-btn { min-height: 44px; }
   #journey-editor-footer .form-actions-row { width: 100%; }
   #journey-editor-footer #save-plan-btn { width: 100%; }
