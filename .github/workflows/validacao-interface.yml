@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: d5a0c3b4e55f0adc5fc465d99890ed58b892f776
+          ref: f0bf78021590c38f53778bbc8843ce27d472e944
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -89,6 +89,55 @@ jobs:
               await page.locator('#trip-modal.open').getByRole('heading', { name: 'São João 10', exact: true }).waitFor();
               assert.deepEqual(errors, []);
               console.log('PASS: ' + width + ' px — busca, ordenação, filtros, foco, detalhes e largura da lista');
+              await page.close();
+            }
+          } finally {
+            await browser.close();
+          }
+          NODE
+      - name: Conferir o endereço público do GitHub Pages
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { chromium } from 'playwright';
+          const browser = await chromium.launch();
+          const address = 'https://paulohenriqqe.github.io/app_travelhub/';
+          try {
+            for (const width of [1280, 390, 320]) {
+              const page = await browser.newPage({ viewport: { width, height: 844 } });
+              for (let attempt = 1; attempt <= 6; attempt++) {
+                await page.goto(address, { waitUntil: 'domcontentloaded' });
+                await page.locator('.nav-item[data-view="journeys"]:visible').click();
+                if (await page.locator('#j-sort').count()) break;
+                console.log('Aguardando os arquivos atualizados no Pages (' + attempt + '/6)');
+                await new Promise(resolve => setTimeout(resolve, 20000));
+              }
+              await page.getByRole('combobox', { name: 'Ordenar viagens' }).waitFor({ timeout: 10000 });
+              await page.waitForFunction(() => /^\d+ viagens?$/.test(document.querySelector('#j-count')?.textContent || ''));
+              const search = page.getByRole('searchbox', { name: 'Buscar viagens' });
+              const count = page.locator('#j-count');
+              const total = await count.innerText();
+              await search.fill('São Paulo');
+              const withAccent = await count.innerText();
+              await search.fill('paulo sao');
+              assert.equal(await count.innerText(), withAccent);
+              assert.ok(parseInt(withAccent, 10) > 0);
+              const region = page.getByRole('combobox', { name: 'Região' });
+              const toggle = page.locator('#j-filter-toggle');
+              assert.equal(await region.isVisible(), width > 768);
+              if (width <= 768) await toggle.click();
+              assert.equal(await region.isVisible(), true);
+              await region.selectOption('SP');
+              await page.getByRole('button', { name: 'Limpar filtros' }).click();
+              assert.equal(await count.innerText(), total);
+              const sort = page.getByRole('combobox', { name: 'Ordenar viagens' });
+              const first = page.locator('#journeys-list .j-open').first();
+              const before = await first.getAttribute('data-id');
+              await sort.selectOption('oldest');
+              assert.notEqual(await first.getAttribute('data-id'), before);
+              const isWide = await page.locator('.content').evaluate(el => el.scrollWidth > el.clientWidth + 2);
+              assert.equal(isWide, false);
+              console.log('PASS ' + width + ' px: busca, filtro, limpeza, ordem por data e largura sem rolagem lateral');
               await page.close();
             }
           } finally {
