@@ -232,7 +232,8 @@ select { -webkit-appearance: none; appearance: none; background-image: url("data
 .stepper button { display: grid; place-items: center; width: 40px; height: 42px; color: var(--blue-2); }
 .stepper button svg { width: 18px; height: 18px; stroke-width: 2.6; }
 .stepper button:disabled { color: #a9b3ac; }
-.stepper input { width: 30px; height: 42px; padding: 0; border: 0; outline: 0; background: transparent; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+.stepper label { display: flex; align-items: center; gap: 4px; padding: 0 2px; }
+.stepper input { width: 28px; height: 42px; padding: 0; border: 0; outline: 0; background: transparent; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
 .stop-tools { display: flex; flex: 1 0 100%; flex-wrap: wrap; gap: 0 14px; padding-bottom: 8px; }
 .stop-tools button { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; min-height: 44px; color: var(--blue-2); font-weight: 700; }
 .stop-tools button svg { width: 18px; height: 18px; }
@@ -475,7 +476,7 @@ dialog::backdrop { background: rgba(10, 47, 76, .55); }
   .segmented button { padding-inline: 4px; }
   .segmented button svg { display: none; }
   .trip-actions > * { padding: 0 8px; }
-  .stepper button { width: 34px; }
+  .stepper button { width: 32px; }
   .stop-tools { column-gap: 6px; }
   .stop-tools button { min-width: 26px; }
   .j-date-day { height: 42px; }
