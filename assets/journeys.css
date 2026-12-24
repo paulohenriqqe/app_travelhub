@@ -42,10 +42,10 @@
 .j-editor-page #journey-editor-side .journey-field-artists{grid-area:artists;min-width:0}
 .j-editor-page #journey-editor-side .journey-field-notes{grid-area:notes;width:100%;min-width:0;margin:0;display:flex;flex-direction:column;gap:5px;color:var(--ink-2);font-size:12px}
 .j-editor-page #plan-editor-panel .journey-field-status{display:none!important}
-.j-editor-page #plan-editor-panel .plan-form-grid>.field label{display:block;margin:0 0 5px;color:var(--ink-2);font-size:12px;font-weight:600;letter-spacing:0;text-transform:none}
+.j-editor-page #plan-editor-panel .plan-form-grid .field label{display:block;margin:0 0 5px;color:var(--ink-2);font-size:12px;font-weight:600;letter-spacing:0;text-transform:none}
 .j-editor-page #plan-editor-panel .city-block{margin:0;box-shadow:none;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:7px 0 9px}
 .j-editor-page #plan-editor-panel .city-block-header{margin-bottom:5px}
-.j-editor-page #plan-editor-panel .city-block-title{font-size:11px}
+.j-editor-page #plan-editor-panel .city-block-title{font-size:12px;letter-spacing:0;text-transform:none}
 .j-editor-page #plan-editor-panel .city-block-grid{gap:6px}
 .j-editor-page #plan-editor-panel .add-city-btn{width:100%;min-height:32px;margin-top:7px!important;padding:6px 10px;border-style:dashed;border-radius:8px}
 .j-editor-page #plan-editor-panel .form-input,.j-editor-page #plan-editor-panel .control{min-height:34px}
