@@ -7,21 +7,32 @@ function journeysFromPublishedRows(rows) {
     locations:parse(r,'Localizacoes',[]),itinerary:parse(r,'Itinerario Diario',{}),plannedSnapshot:parse(r,'Planejamento original',null),history:parse(r,'Historico',[]),sourceRefs:parse(r,'Origem',[]),requests:parse(r,'Solicitacoes',[]),version:Number(r.Versao),createdAt:r['Criado em'],updatedAt:r['Atualizado em'],dayBasis:r['Contagem de dias']
   }))};
 }
-async function loadApiJourneyData() {
+async function fetchApiJourneyData() {
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
   try {
-    const response=await fetch(`${GOOGLE_SCRIPT_URL}?action=list_journeys&t=${Date.now()}`,{cache:'no-store',signal:controller.signal});
+    const url=new URL(GOOGLE_SCRIPT_URL);
+    url.searchParams.set('action','list_journeys');
+    url.searchParams.set('schemaVersion','3');
+    url.searchParams.set('t',String(Date.now()));
+    const response=await fetch(url.href,{cache:'no-store',signal:controller.signal});
     const data=await response.json();
-    if(response.ok && data.ok===true && data.schemaVersion===2 && Array.isArray(data.journeys))return {...data,readOnly:false};
+    if(response.ok && data.ok===true && [2,3].includes(data.schemaVersion) && Array.isArray(data.journeys)){
+      return {...data,readOnly:data.readOnly===true,source:'api'};
+    }
     throw new Error('Não foi possível atualizar as viagens.');
   }
   finally {clearTimeout(timer);}
+}
+let pendingJourneyApi;
+function loadApiJourneyData() {
+  pendingJourneyApi ??= fetchApiJourneyData().finally(()=>{pendingJourneyApi=null;});
+  return pendingJourneyApi;
 }
 async function loadJourneyData({onUpdate}={}) {
   // Read both representations of the canonical sheet in parallel. A slow API
   // must not hold back the published sheet; reconcile newer versions later.
   const api=loadApiJourneyData();
-  const sheet=loadPublishedJourneyData().then(data=>({...data,readOnly:false,source:'sheet'}));
+  const sheet=loadPublishedJourneyData().then(data=>({...data,source:'sheet'}));
   const first=await Promise.any([api,sheet]);
   if(first.source==='sheet')api.then(data=>onUpdate?.(data)).catch(()=>{});
   return first;
@@ -38,7 +49,12 @@ async function loadPublishedJourneyData() {
 }
 function confirmedJourneyFromReceipt(data,body,model) {
   const found=data.journeys?.find(j=>j.id===body.payload.journey.id);
-  if(data.ok!==true || data.schemaVersion!==2 || !found || !found.requests?.includes(body.requestId) || found.version!==Number(body.payload.expectedVersion)+1)return null;
+  const expectedSchema=body.schemaVersion ?? 2;
+  if(data.ok!==true || data.schemaVersion!==expectedSchema || !found || found.version!==Number(body.payload.expectedVersion)+1)return null;
+  const matchesRequest=expectedSchema===3
+    ? found.lastRequestId===body.requestId
+    : Array.isArray(found.requests) && found.requests.includes(body.requestId);
+  if(!matchesRequest)return null;
   const actual=model.normalize(found),expected=model.normalize(body.payload.journey);
   const stable=v=>Array.isArray(v)?v.map(stable):v && typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,stable(v[k])])):v;
   if(actual.status!==expected.status || JSON.stringify(stable(model.snapshot(actual)))!==JSON.stringify(stable(model.snapshot(expected))))return null;
@@ -56,7 +72,7 @@ function readCachedJourneys(storage,endpoint=GOOGLE_SCRIPT_URL,now=Date.now()) {
 function writeCachedJourneys(data,storage,endpoint=GOOGLE_SCRIPT_URL,now=Date.now()) {
   try {
     storage ??= localStorage;
-    const journeys=data.journeys.map(({requests,sourceRefs,...j})=>j);
+    const journeys=data.journeys.map(({requests,lastRequestId,sourceRefs,...j})=>j);
     storage.setItem(JOURNEY_CACHE_KEY,JSON.stringify({schemaVersion:2,endpoint,savedAt:now,journeys}));
   }catch{} // Private browsing or quota limits must never block the app.
 }
@@ -65,4 +81,4 @@ function mergeJourneyVersions(current,incoming) {
   incoming.forEach(j=>{if(!merged.has(j.id) || j.version>=merged.get(j.id).version)merged.set(j.id,j);});
   return [...merged.values()];
 }
-if(typeof module!=='undefined')module.exports={journeysFromPublishedRows,confirmedJourneyFromReceipt,loadJourneyData,readCachedJourneys,writeCachedJourneys,mergeJourneyVersions};
+if(typeof module!=='undefined')module.exports={journeysFromPublishedRows,confirmedJourneyFromReceipt,loadJourneyData,loadApiJourneyData,readCachedJourneys,writeCachedJourneys,mergeJourneyVersions};
