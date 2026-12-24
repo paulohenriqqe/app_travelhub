@@ -17,7 +17,7 @@ async function fetchApiJourneyData() {
     if(response.ok && data.ok===true && [2,3].includes(data.schemaVersion) && Array.isArray(data.journeys)){
       return {...data,readOnly:data.readOnly===true,source:'api'};
     }
-    throw new Error('Não foi possível atualizar as viagens.');
+    throw new Error('Não foi possível atualizar os momentos.');
   }
   finally {clearTimeout(timer);}
 }
@@ -39,7 +39,7 @@ async function loadPublishedJourneyData() {
   const fallbackController=new AbortController(),fallbackTimer=setTimeout(()=>fallbackController.abort(),15000);
   try {
     const response=await fetch(`${CSV_URL}&t=${Date.now()}`,{cache:'no-store',signal:fallbackController.signal});
-    if(!response.ok)throw new Error('Não foi possível carregar as viagens.');
+    if(!response.ok)throw new Error('Não foi possível carregar os momentos.');
     const parsed=Papa.parse(await response.text(),{header:true,skipEmptyLines:true});
     if(parsed.errors.length)throw new Error('Resposta inválida da planilha.');
     return journeysFromPublishedRows(parsed.data);

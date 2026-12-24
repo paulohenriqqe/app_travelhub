@@ -1,5 +1,7 @@
 # TravelHub
 
+No aplicativo, cada viagem se chama **momento**; a planilha continua usando a aba `Viagens`.
+
 Viagens planejadas, concluídas e canceladas compartilham um cadastro. O aplicativo lê e grava a aba `Viagens` pelo Apps Script. Home, mapas e gráficos usam apenas viagens concluídas.
 
 Se a leitura da integração estiver indisponível, o aplicativo pode consultar a mesma aba `Viagens` pelo CSV já publicado da planilha. Esse modo aparece como **Conexão instável**. As gravações continuam apontadas exclusivamente para a integração v2 publicada e exigem confirmação; nenhuma ação grava nas abas antigas.

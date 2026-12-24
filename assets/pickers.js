@@ -174,7 +174,7 @@ const NamePicker = (() => ({
     const add = names => { names.forEach(name => { if (!has(name)) chosen.push(name); addToList(listKey, name); }); update(); };
     function render(query) {
       const fresh = missing(query);
-      Sheet.list(matches(query).map(({ name, count }) => `<div class="th-choice">${sheetRow({ pick: 'toggle', value: name, title: name, icon: has(name) ? 'check' : 'circle', side: count ? `${count} ${count === 1 ? 'viagem' : 'viagens'}` : '', selected: has(name) })}${!count && !has(name) ? `<button type="button" class="icon-button" data-pick="forget" data-value="${escapeHtml(name)}" aria-label="Remover ${escapeHtml(name)} das sugestões"><i data-lucide="trash"></i></button>` : ''}</div>`).join('')
+      Sheet.list(matches(query).map(({ name, count }) => `<div class="th-choice">${sheetRow({ pick: 'toggle', value: name, title: name, icon: has(name) ? 'check' : 'circle', side: count ? `${count} ${count === 1 ? 'momento' : 'momentos'}` : '', selected: has(name) })}${!count && !has(name) ? `<button type="button" class="icon-button" data-pick="forget" data-value="${escapeHtml(name)}" aria-label="Remover ${escapeHtml(name)} das sugestões"><i data-lucide="trash"></i></button>` : ''}</div>`).join('')
         + (fresh.length ? sheetRow({ pick: 'create', title: `Criar ${fresh.map(name => `“${name}”`).join(' e ')}`, icon: 'plus', className: 'th-create' }) : '')
         || `<p class="empty">Digite para criar ${one}.</p>`);
     }

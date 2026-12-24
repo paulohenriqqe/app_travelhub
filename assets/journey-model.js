@@ -19,7 +19,7 @@ var TravelHubModel = (() => {
     start = date(start); end = date(end || start);
     if (end < start) throw new Error('A data final deve ser igual ou posterior à inicial.');
     const count = Math.round((Date.parse(end) - Date.parse(start)) / 86400000) + 1;
-    if (count > 3660) throw new Error('Revise o período da viagem.');
+    if (count > 3660) throw new Error('Revise o período do momento.');
     return Array.from({length: count}, (_, i) => new Date(Date.parse(start) + i * 86400000).toISOString().slice(0, 10));
   }
   function number(value) {
@@ -48,14 +48,14 @@ var TravelHubModel = (() => {
   function situation(journey, today) {
     if (journey.status !== 'planejada') return '';
     if (journey.endDate && journey.endDate < today) return 'Aguardando conclusão';
-    if (journey.startDate && journey.startDate <= today && (!journey.endDate || journey.endDate >= today)) return 'Em viagem';
+    if (journey.startDate && journey.startDate <= today && (!journey.endDate || journey.endDate >= today)) return 'Em andamento';
     return '';
   }
   function normalize(input) {
     const j = clone(input);
     j.id = String(j.id || '').trim();
     j.name = String(j.name || '').trim();
-    if (!j.id || !j.name) throw new Error('Informe o nome da viagem.');
+    if (!j.id || !j.name) throw new Error('Informe o nome do momento.');
     if (!['planejada', 'concluida', 'cancelada'].includes(j.status)) throw new Error('Situação inválida.');
     j.startDate = date(j.startDate); j.endDate = date(j.endDate);
     if (j.endDate && !j.startDate) throw new Error('Informe a data inicial.');
@@ -74,7 +74,7 @@ var TravelHubModel = (() => {
       l.startDate = date(l.startDate); l.endDate = date(l.endDate);
       if (l.endDate && !l.startDate) throw new Error('Informe a data inicial da parada.');
       if (l.startDate) days(l.startDate, l.endDate);
-      if (j.startDate && l.startDate && l.startDate < j.startDate || j.endDate && (l.endDate || l.startDate) > j.endDate) throw new Error('As datas das paradas devem estar dentro do período da viagem.');
+      if (j.startDate && l.startDate && l.startDate < j.startDate || j.endDate && (l.endDate || l.startDate) > j.endDate) throw new Error('As datas das paradas devem estar dentro do período do momento.');
       l.destinationDays = number(l.destinationDays);
       if (l.destinationDays !== null && (!Number.isInteger(l.destinationDays) || l.destinationDays < 1)) throw new Error('Dias na cidade deve ser um número inteiro positivo.');
       const limit = l.startDate ? days(l.startDate, l.endDate).length : (j.startDate ? days(j.startDate, j.endDate).length : null);
@@ -94,9 +94,9 @@ var TravelHubModel = (() => {
   function save(current, input, expectedVersion, requestId, now) {
     if (!requestId) throw new Error('Solicitação sem identificador. Atualize o aplicativo.');
     if (current && (current.requests || []).includes(requestId)) return clone(current);
-    if (Number(expectedVersion) !== Number(current?.version || 0)) throw new Error('Esta viagem foi alterada em outra sessão. Recarregue os dados antes de salvar.');
+    if (Number(expectedVersion) !== Number(current?.version || 0)) throw new Error('Este momento foi alterado em outra sessão. Recarregue os dados antes de salvar.');
     const next = normalize(input);
-    if (current && current.id !== next.id) throw new Error('Identificador da viagem não pode mudar.');
+    if (current && current.id !== next.id) throw new Error('Identificador do momento não pode mudar.');
     next.plannedSnapshot = current?.plannedSnapshot || null;
     if (current?.status === 'planejada' && next.status === 'concluida' && !next.plannedSnapshot) next.plannedSnapshot = snapshot(current);
     next.sourceRefs = current?.sourceRefs || [];
