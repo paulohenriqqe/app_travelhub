@@ -298,8 +298,8 @@ function refreshPlanCityTab(id) {
   let tab=workspace.tabs.querySelector(`[data-stop-tab="${id}"]`);
   if(!tab){tab=document.createElement('button');tab.type='button';tab.className='j-stop-tab';tab.dataset.stopTab=String(id);tab.setAttribute('role','tab');workspace.tabs.appendChild(tab);}
   const number=index+1,summary=planCitySummaryText(id);
-  tab.id=`plan-city-tab-${id}`;tab.setAttribute('aria-controls',block.id);tab.setAttribute('aria-label',summary?`Destino (${number}): ${summary}`:`Destino (${number})`);
-  tab.innerHTML=`<span class="j-stop-tab-copy"><strong>Destino (${number})</strong>${summary?`<span class="j-stop-tab-summary">${escapeHtml(summary)}</span>`:''}</span>`;
+  tab.id=`plan-city-tab-${id}`;tab.setAttribute('aria-controls',block.id);tab.setAttribute('aria-label',summary?`Destino ${number}: ${summary}`:`Destino ${number}`);
+  tab.innerHTML=`<span class="j-stop-ordinal">${number}º</span>`;
 }
 function syncPlanCityAccordion(selectedId,reveal=false) {
   const workspace=getPlanCityWorkspace();if(!workspace)return;

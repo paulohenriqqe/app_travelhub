@@ -46,11 +46,10 @@
 .j-editor-page #plan-editor-panel .plan-form-grid .field label{display:block;margin:0 0 5px;color:var(--ink-2);font-size:12px;font-weight:600;letter-spacing:0;text-transform:none}
 .j-editor-page #plan-editor-panel .city-blocks{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;min-width:0;margin-top:0;max-height:none;overflow:visible;padding:0}
 .j-editor-page #plan-editor-panel .j-stop-tabs{display:flex;align-items:stretch;gap:7px;min-width:0;overflow-x:auto;overflow-y:hidden;padding:1px 1px 6px;scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
-.j-editor-page #plan-editor-panel .j-stop-tab{display:flex;flex:0 0 122px;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-width:122px;max-width:160px;min-height:39px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:var(--white);color:var(--ink);text-align:left}
-.j-editor-page #plan-editor-panel .j-stop-tab[aria-selected="true"]{border-color:var(--blue-light);background:var(--blue-pale);color:var(--blue-dark)}
-.j-editor-page #plan-editor-panel .j-stop-tab-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
-.j-editor-page #plan-editor-panel .j-stop-tab-copy strong{font-size:12px;line-height:1.2}
-.j-editor-page #plan-editor-panel .j-stop-tab-summary{overflow:hidden;color:var(--ink-2);font-size:10px;line-height:1.2;text-overflow:ellipsis;white-space:nowrap}
+.j-editor-page #plan-editor-panel .j-stop-tab{display:grid;place-items:center;flex:0 0 44px;width:44px;min-width:44px;height:42px;padding:3px;border:1px solid var(--line);border-radius:11px;background:var(--white);color:var(--blue-dark);text-align:center}
+.j-editor-page #plan-editor-panel .j-stop-tab[aria-selected="true"]{border-color:var(--blue-light);background:var(--blue-pale)}
+.j-editor-page #plan-editor-panel .j-stop-ordinal{display:grid;place-items:center;width:32px;height:32px;border:1px solid transparent;border-radius:9px;background:#e6f2f6;color:var(--blue-dark);font-size:12px;font-weight:700;line-height:1}
+.j-editor-page #plan-editor-panel .j-stop-tab[aria-selected="true"] .j-stop-ordinal{background:var(--blue-med);color:var(--white)}
 .j-editor-page #plan-editor-panel .j-stop-tab:focus-visible{outline:2px solid var(--blue-med);outline-offset:2px}
 .j-editor-page #plan-editor-panel .j-stop-editor{min-width:0}
 .j-editor-page #plan-editor-panel .j-stop-pool{display:none!important}
@@ -99,7 +98,8 @@ button:disabled{opacity:.6;cursor:wait}
   .j-editor-page #plan-editor-panel .plan-form-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"name" "destinations" "details";gap:12px;margin-top:0}
   .j-editor-page #plan-editor-panel .city-blocks{grid-template-columns:minmax(0,1fr);column-gap:0;max-height:none;overflow:visible;padding:0}
   .j-editor-page #plan-editor-panel .j-stop-tabs{gap:6px}
-  .j-editor-page #plan-editor-panel .j-stop-tab{flex-basis:112px;min-width:112px;padding:6px 8px}
+  .j-editor-page #plan-editor-panel .j-stop-tab{flex-basis:42px;width:42px;min-width:42px;height:40px}
+  .j-editor-page #plan-editor-panel .j-stop-ordinal{width:30px;height:30px}
   .j-editor-page #journey-editor-side{grid-template-columns:minmax(0,1fr);grid-template-areas:"start" "end" "tags" "companions" "artists" "notes";gap:11px}
   .j-editor-page #plan-editor-panel .city-block-grid{grid-template-columns:1fr 1fr;gap:8px}
   .j-editor-page #journey-editor-footer{flex-direction:column;align-items:stretch;margin-top:12px;padding-top:12px}
