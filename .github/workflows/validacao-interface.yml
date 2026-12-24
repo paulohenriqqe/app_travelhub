@@ -1,0 +1,95 @@
+name: Validação temporária do TravelHub
+on:
+  push:
+    branches: [validacao-interface-responsiva]
+permissions:
+  contents: read
+jobs:
+  interface:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Suíte existente e sintaxe
+        run: |
+          node --test tests/*.test.cjs
+          node --check assets/journeys.js
+      - name: Instalar navegador de teste
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Testar desktop e celular com dados fictícios
+        run: |
+          cat > /tmp/travelhub-ui-fixtures.json <<'JSON'
+          {"ok":true,"schemaVersion":2,"journeys":[{"id":"a","name":"São João 10","startDate":"2025-06-01","status":"concluida","tags":["Festa típica"],"travelers":["Érica"],"artists":[],"locations":[{"city":"Campinas","region":"SP","country":"Brasil","id":"a-stop"}],"version":1},{"id":"b","name":"São João 2","startDate":"2026-06-01","status":"planejada","tags":[],"travelers":["Erica"],"artists":[],"locations":[{"city":"São Paulo","region":"SP","country":"Brasil","id":"b-stop"}],"version":1},{"id":"c","name":"Costa Azul","startDate":"2024-02-10","status":"cancelada","tags":[],"travelers":[],"artists":[],"locations":[{"city":"Recife","region":"PE","country":"Brasil","id":"c-stop"}],"version":1},{"id":"d","name":"Roteiro aberto","startDate":"","status":"planejada","tags":[],"travelers":[],"artists":[],"locations":[{"city":"Salvador","region":"BA","country":"Brasil","id":"d-stop"}],"version":1}]}
+          JSON
+          node tools/dev-server.cjs /tmp/travelhub-ui-fixtures.json &
+          server=$!
+          trap 'kill "$server"' EXIT
+          for attempt in {1..30}; do
+            if curl -fsS http://127.0.0.1:8765/ >/dev/null; then break; fi
+            sleep 1
+          done
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { chromium } from 'playwright';
+          const browser = await chromium.launch();
+          try {
+            for (const width of [1280, 390, 320]) {
+              const page = await browser.newPage({ viewport: { width, height: 820 } });
+              const errors = [];
+              page.on('pageerror', error => errors.push(error.message));
+              await page.route('**/*', route => {
+                const { hostname } = new URL(route.request().url());
+                return ['localhost', '127.0.0.1'].includes(hostname) ? route.continue() : route.abort();
+              });
+              await page.goto('http://localhost:8765');
+              await page.locator('.nav-item[data-view="journeys"]:visible').click();
+              await page.waitForFunction(() => document.querySelector('#j-count')?.textContent === '4 viagens');
+              const search = page.getByRole('searchbox', { name: 'Buscar viagens' });
+              const sort = page.getByRole('combobox', { name: 'Ordenar viagens' });
+              const filters = page.getByRole('button', { name: 'Filtros', exact: true });
+              const names = () => page.locator('#journeys-list .j-open strong').allTextContents();
+              assert.deepEqual(await names(), ['São João 2', 'São João 10', 'Costa Azul', 'Roteiro aberto']);
+              await sort.selectOption('oldest');
+              assert.deepEqual(await names(), ['Costa Azul', 'São João 10', 'São João 2', 'Roteiro aberto']);
+              await sort.selectOption('name');
+              assert.deepEqual(await names(), ['Costa Azul', 'Roteiro aberto', 'São João 2', 'São João 10']);
+              await search.fill('erica sao-joao');
+              assert.deepEqual(await names(), ['São João 2', 'São João 10']);
+              if (width <= 768) {
+                assert.equal(await page.getByRole('combobox', { name: 'Ano' }).isVisible(), false);
+                await filters.click();
+                assert.equal(await filters.getAttribute('aria-expanded'), 'true');
+              } else {
+                assert.equal(await filters.isVisible(), false);
+              }
+              await page.getByRole('combobox', { name: 'Ano' }).selectOption('2025');
+              await page.getByRole('combobox', { name: 'Região' }).selectOption('SP');
+              await page.getByRole('combobox', { name: 'Tag' }).selectOption('Festa típica');
+              assert.deepEqual(await names(), ['São João 10']);
+              const planned = page.getByRole('button', { name: /^Planejadas 2$/ });
+              await planned.click();
+              assert.equal(await planned.getAttribute('aria-pressed'), 'true');
+              assert.equal(await page.getByText('Nenhuma viagem com esses filtros.').isVisible(), true);
+              await page.getByRole('button', { name: 'Limpar filtros' }).click();
+              assert.equal(await page.getByRole('button', { name: /^Todas 4$/ }).getAttribute('aria-pressed'), 'true');
+              assert.equal(await search.inputValue(), '');
+              assert.equal(await search.evaluate(el => el === document.activeElement), true);
+              assert.equal((await names()).length, 4);
+              assert.equal(await sort.inputValue(), 'name');
+              const overflow = await page.locator('#view-journeys').evaluate(view => [...view.querySelectorAll('.j-list-controls, .j-filters, .j-search, .j-filter-fields, .j-results-bar, .j-row')].filter(el => el.clientWidth && el.scrollWidth > el.clientWidth + 2).map(el => el.className));
+              assert.deepEqual(overflow, []);
+              await page.locator('#journeys-list .j-open').filter({ hasText: 'São João 10' }).click();
+              await page.locator('#trip-modal.open').getByRole('heading', { name: 'São João 10', exact: true }).waitFor();
+              assert.deepEqual(errors, []);
+              console.log('PASS: ' + width + ' px — busca, ordenação, filtros, foco, detalhes e largura da lista');
+              await page.close();
+            }
+          } finally {
+            await browser.close();
+          }
+          NODE
