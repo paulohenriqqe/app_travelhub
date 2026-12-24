@@ -128,6 +128,7 @@ jobs:
                   const y = selector => body.querySelector(selector).getBoundingClientRect().top;
                   return {dates: Math.abs(y('#plan-start') - y('#plan-end')), actions: Math.abs(y('#generate-plan-grid-btn') - y('[aria-label="Ajuda sobre roteiro diário"]'))};
                 });
+                console.log('Alinhamento em 390 px: ' + JSON.stringify(pairs));
                 assert.ok(pairs.dates <= 2 && pairs.actions <= 2, 'Datas ou ações quebraram a linha no celular');
               }
               assert.equal(initial.hasGapUnderTabs, false);
