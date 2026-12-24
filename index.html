@@ -12,23 +12,23 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=4">
+<link rel="stylesheet" href="assets/app.css?v=5">
 </head>
 <body>
 <div class="app-shell">
   <nav class="nav" aria-label="Principal">
-    <b class="brand"><img src="assets/travelhub-favicon.svg?v=3" alt="">TravelHub</b>
+    <button type="button" class="brand" onclick="switchView('dashboard')" title="Ir para o início"><img src="assets/travelhub-favicon.svg?v=3" alt="">TravelHub</button>
     <button type="button" class="nav-item active" data-view="dashboard"><i data-lucide="house"></i><span>Início</span></button>
     <button type="button" class="nav-item" data-view="journeys"><i data-lucide="luggage"></i><span>Viagens</span></button>
     <button type="button" class="nav-item" data-view="map"><i data-lucide="map"></i><span>Mapa</span></button>
+    <button type="button" class="nav-item" data-view="calendar"><i data-lucide="calendar-days"></i><span>Calendário</span></button>
     <button type="button" class="nav-item nav-new" data-view="editor"><i data-lucide="plus"></i><span>Nova</span></button>
   </nav>
 
   <main class="main">
     <header class="topbar">
       <button type="button" class="icon-button" id="page-back" onclick="Pages.back()" aria-label="Voltar" hidden><i data-lucide="arrow-left"></i></button>
-      <span class="page-icon" id="page-icon" aria-hidden="true"><i data-lucide="house"></i></span>
-      <h1 id="page-title">Início</h1>
+      <h1><button type="button" onclick="switchView('dashboard')" title="Ir para o início"><span class="page-icon" id="page-icon" aria-hidden="true"><i data-lucide="house"></i></span><span id="page-title">Início</span></button></h1>
       <button type="button" class="sync" id="sync-pill" data-journey-action="refresh"><span id="sync-text" role="status">Carregando</span><i data-lucide="refresh-cw" aria-hidden="true"></i></button>
       <button type="button" class="button topbar-new" onclick="Journeys.open()"><i data-lucide="plus"></i>Nova viagem</button>
     </header>
@@ -51,11 +51,13 @@
 
       <section class="view" id="view-trip"></section>
 
+      <section class="view" id="view-calendar"></section>
+
       <section class="view" id="view-map">
         <div class="map-page">
           <div class="panel map-stage">
             <div class="segmented" role="group" aria-label="Nível do mapa">
-              <button type="button" data-mode="states" class="active" aria-pressed="true"><i data-lucide="map"></i>Estados</button>
+              <button type="button" data-mode="states" class="active" aria-pressed="true"><i data-lucide="map"></i>UFs</button>
               <button type="button" data-mode="cities" aria-pressed="false"><i data-lucide="map-pin"></i>Cidades</button>
               <button type="button" data-mode="countries" aria-pressed="false"><i data-lucide="globe"></i>Países</button>
             </div>
@@ -352,7 +354,7 @@ const COUNTRY_LABELS_PT = {
   france: "França",
   italy: "Itália",
   unitedkingdom: "Reino Unido",
-  unitedstatesofamerica: "EUA"
+  unitedstatesofamerica: "Estados Unidos"
 };
 
 const COUNTRY_LABEL_OVERRIDES_PT = {
@@ -447,7 +449,7 @@ const COUNTRY_CANONICAL_LABELS = Object.freeze({
   emiradosrabesunidos: "Emirados Árabes Unidos"
 });
 
-const APP_VERSION = "2026-12-24-azul-02";
+const APP_VERSION = "2026-12-24-calendario-01";
 
 const state = {
   trips: [],
@@ -2271,7 +2273,7 @@ function mixHexColors(fromHex, toHex, ratio) {
 }
 
 /* Blue is where you have been, orange is where you are going. */
-const MAP_COLORS = { land: "#dde4ea", few: "#a9cbe3", many: "#0a4a78", planned: "#f37321", selected: "#0a2f4c", hover: "#5b9cc6" };
+const MAP_COLORS = { land: "#dde4ea", few: "#a9cbe3", many: "#0a4a78", planned: "#f37321", selected: "#0a2f4c", hover: "#5b9cc6", touch: "#c4d2de" };
 function getIntensityColor(value, max, palette = "country") {
   const safeMax = Math.max(max || 1, 1);
   const ratio = clamp(value / safeMax, 0, 1);
@@ -2740,12 +2742,26 @@ function getSelectedMapFeatureData(collections, plannedCollections = buildPlanne
   return null;
 }
 
+/* The map never shows an empty area: Brazil stays in place, and the world has no end sideways and no gap above or below. */
+function limitMap() {
+  const map = state.map, states = state.mapDetail === "states";
+  map.setMinZoom(0);
+  if (states) {
+    const brazil = L.latLngBounds([-34, -74], [5.5, -34.5]);
+    map.setMaxBounds(brazil.pad(0.25));
+    map.setMinZoom(map.getBoundsZoom(brazil.pad(0.02)));
+    return;
+  }
+  map.setMaxBounds([[-60, -36000], [80, 36000]]);
+  map.setMinZoom(Math.ceil(Math.log2(Math.max(map.getSize().y, 200) / 152) * 4) / 4);
+}
 function updateMapViewport(points) {
   if (!state.map || !points.length) return;
   const fit = () => {
     const bounds = L.latLngBounds(points.map(point => [point.lat, point.lng]));
     if (bounds.isValid()) {
       state.map.invalidateSize();
+      limitMap();
       state.map.fitBounds(bounds.pad(state.mapDetail === "states" ? 0.02 : 0.15), { animate: false, maxZoom: points.length === 1 ? 7 : 5 });
     }
   };
@@ -3147,14 +3163,18 @@ function initMap() {
     return;
   }
   state.map = L.map("map", {
-    zoomControl: false, minZoom: 1, zoomSnap: 0.25, worldCopyJump: false, scrollWheelZoom: false,
+    zoomControl: false, minZoom: 1, zoomSnap: 0.25, worldCopyJump: true, inertia: false, scrollWheelZoom: false,
     // One finger scrolls the page; two fingers move and zoom the map.
     dragging: !window.matchMedia("(pointer: coarse)").matches,
-    renderer: L.canvas({ padding: 0.5 }), attributionControl: true, maxBounds: [[-80, -180], [85, 180]] }).setView([-15.5, -52], 3);
+    renderer: L.canvas({ padding: 0.5 }), attributionControl: true, maxBoundsViscosity: 1 }).setView([-15.5, -52], 3);
   state.map.createPane("coveragePane");
   state.map.createPane("cityPane");
   state.map.getPane("coveragePane").style.zIndex = 420;
-  state.map.getPane("cityPane").style.zIndex = 650;
+  state.map.getPane("cityPane").style.zIndex = 600;
+  // Names always read above the pins.
+  state.map.getPane("tooltipPane").style.zIndex = 700;
+  // Draws one more screen around the visible one, so dragging never shows an empty side.
+  state.mapRenderer = L.svg({ pane: "coveragePane", padding: 1 });
   L.control.zoom({ position: "bottomright" }).addTo(state.map);
   state.map.on("click", () => {
     clearMapSelection();
@@ -3213,6 +3233,7 @@ function renderMapLayer(preserveViewport = false) {
   const hasBrazilStateLayer = !!state.geoData.brazil?.features?.length;
   const brazilChoroplethActive = hasBrazilStateLayer && state.mapDetail !== "countries";
 
+  const turned = turn => coords => L.latLng(coords[1], coords[0] + turn);
   const baseLayer = L.layerGroup();
   const routeLayer = L.layerGroup();
   const cityMarkerLayer = L.layerGroup();
@@ -3228,11 +3249,13 @@ function renderMapLayer(preserveViewport = false) {
     } catch (error) {}
   };
 
+  const draw = turns => {
   try {
     if (state.geoData.world?.features?.length) {
+      turns.forEach(turn => {
       const worldLayer = L.geoJSON(state.geoData.world, {
+        coordsToLatLng: turned(turn), renderer: state.mapRenderer,
         pane: "coveragePane",
-        interactive: !cityMode,
         style: feature => {
           const key = getWorldFeatureKey(feature);
           const item = collections.countries.get(key);
@@ -3279,14 +3302,13 @@ function renderMapLayer(preserveViewport = false) {
           const hasPlanned = plannedCount > 0;
           const label = visited ? getCountryLabelPt(key, item.label || feature.properties?.name || "País", feature.properties?.iso2 || "") : getGeoFeatureCountryLabelPt(feature, key);
           const bounds = layer.getBounds?.();
-          if (cityMode || !(visited || hasPlanned)) return;
           layer.bindTooltip(
             visited || hasPlanned
               ? `<b>${escapeHtml(label)}</b><br>${(tripsCount ? formatCountLabel(getJourneyCount(item?.trips || []), "viagem", "viagens") : "")}${hasPlanned ? `${tripsCount ? "<br>" : ""}${formatCountLabel(plannedCount, "planejada", "planejadas")}` : ""}`
-              : "",
+              : `<b>${escapeHtml(label)}</b>`,
             { sticky: true }
           );
-          if (visited || hasPlanned) {
+          if (!cityMode && (visited || hasPlanned)) {
             layer.on("click", event => {
               L.DomEvent.stopPropagation(event);
               focusMapSelection("country", key);
@@ -3294,8 +3316,8 @@ function renderMapLayer(preserveViewport = false) {
           }
           layer.on("mouseover", () => {
             layer.setStyle({
-              fillColor: MAP_COLORS.hover,
-              fillOpacity: 0.7,
+              fillColor: !cityMode && (visited || hasPlanned) ? MAP_COLORS.hover : MAP_COLORS.touch,
+              fillOpacity: 1,
               opacity: 1
             });
           });
@@ -3303,7 +3325,7 @@ function renderMapLayer(preserveViewport = false) {
             if (worldLayer) worldLayer.resetStyle(layer);
           });
           if (visited || hasPlanned) {
-            if (state.mapDetail === "countries") {
+            if (state.mapDetail === "countries" && !turn) {
               // A whole country fits, unless its territory circles half the world.
               if (bounds && bounds.isValid() && bounds.getEast() - bounds.getWest() < 60) viewportPoints.push(bounds.getSouthWest(), bounds.getNorthEast());
               else addCoverageCenter(layer);
@@ -3313,13 +3335,15 @@ function renderMapLayer(preserveViewport = false) {
       });
       // Each level shows only itself: the states are Brazil alone.
       if (state.mapDetail !== "states") worldLayer.addTo(baseLayer);
+      });
 
       if (brazilChoroplethActive && cityMode) {
         const brazilFrame = {
           type: "FeatureCollection",
           features: state.geoData.world.features.filter(feature => getWorldFeatureKey(feature) === "brazil")
         };
-        L.geoJSON(brazilFrame, {
+        turns.forEach(turn => L.geoJSON(brazilFrame, {
+          coordsToLatLng: turned(turn), renderer: state.mapRenderer,
           pane: "coveragePane",
           style: {
             color: "rgba(255,255,255,0.92)",
@@ -3327,7 +3351,7 @@ function renderMapLayer(preserveViewport = false) {
             fillOpacity: 0,
             opacity: 0.95
           }
-        }).addTo(baseLayer);
+        }).addTo(baseLayer));
       }
     }
   } catch (error) {
@@ -3335,11 +3359,11 @@ function renderMapLayer(preserveViewport = false) {
   }
 
   try {
-    if (hasBrazilStateLayer) {
+    if (hasBrazilStateLayer && state.mapDetail !== "countries") turns.forEach(turn => {
       let brazilLayer;
       brazilLayer = L.geoJSON(state.geoData.brazil, {
+        coordsToLatLng: turned(turn), renderer: state.mapRenderer,
         pane: "coveragePane",
-        interactive: !cityMode,
         style: feature => {
           const key = getBrazilFeatureKey(feature);
           const item = collections.regions.get(key);
@@ -3379,24 +3403,23 @@ function renderMapLayer(preserveViewport = false) {
             const bounds = layer.getBounds();
             if (bounds.isValid()) viewportPoints.push(bounds.getSouthWest(), bounds.getNorthEast());
           }
-          if (cityMode || !(tripsCount || hasPlanned)) return;
           layer.bindTooltip(
             tripsCount || hasPlanned
               ? `<b>${escapeHtml(stateName(regionLabel))}</b><br>${(tripsCount ? formatCountLabel(getJourneyCount(item?.trips || []), "viagem", "viagens") : "")}${hasPlanned ? `${tripsCount ? "<br>" : ""}${formatCountLabel(plannedCount, "planejada", "planejadas")}` : ""}`
-              : "",
+              : `<b>${escapeHtml(stateName(regionLabel))}</b>`,
             { sticky: true }
           );
           layer.on("mouseover", () => {
             layer.setStyle({
-              fillColor: MAP_COLORS.hover,
-              fillOpacity: 0.68,
-              opacity: 0.95
+              fillColor: !cityMode && (tripsCount || hasPlanned) ? MAP_COLORS.hover : MAP_COLORS.touch,
+              fillOpacity: 1,
+              opacity: 1
             });
           });
           layer.on("mouseout", () => {
             if (brazilLayer) brazilLayer.resetStyle(layer);
           });
-          if (tripsCount || hasPlanned) {
+          if (!cityMode && (tripsCount || hasPlanned)) {
             layer.on("click", event => {
               L.DomEvent.stopPropagation(event);
               focusMapSelection("region", key);
@@ -3404,8 +3427,8 @@ function renderMapLayer(preserveViewport = false) {
           }
         }
       });
-      if (state.mapDetail !== "countries") brazilLayer.addTo(baseLayer);
-    }
+      brazilLayer.addTo(baseLayer);
+    });
   } catch (error) {
     state.errors.geo = "A camada de UFs não renderizou, mas as cidades continuam disponíveis.";
   }
@@ -3433,14 +3456,14 @@ function renderMapLayer(preserveViewport = false) {
         if (!coords) return;
         viewportPoints.push(coords);
         const markerSize = getAtlasMarkerSize(group.trips.length, maxCity, "city");
-        L.marker([coords.lat, coords.lng], {
+        turns.forEach(turn => L.marker([coords.lat, coords.lng + turn], {
           pane: "cityPane",
           title: group.label,
           zIndexOffset: -10 * markerSize,
           icon: createAtlasMarkerIcon(group.trips.length > 1 ? group.trips.length : "", "city", markerSize)
         }).bindTooltip(`<b>${escapeHtml(group.label)}</b><br>${formatCountLabel(getJourneyCount(group.trips), "viagem", "viagens")}`)
           .on("click", () => focusMapSelection("city", group.key))
-          .addTo(cityMarkerLayer);
+          .addTo(cityMarkerLayer));
       });
   }
 
@@ -3449,19 +3472,21 @@ function renderMapLayer(preserveViewport = false) {
         const coords = getMapCoordinates(item);
         if (!coords) return;
         viewportPoints.push(coords);
-        L.marker([coords.lat, coords.lng], {
+        turns.forEach(turn => L.marker([coords.lat, coords.lng + turn], {
           pane: "cityPane",
           title: item.label,
           icon: createAtlasMarkerIcon("", "plan", getAtlasMarkerSize(1, 1, "plan"))
         }).bindTooltip(`<b>${escapeHtml(item.label)}</b><br>${escapeHtml(item.plans.map(plan => plan.name).join(", "))}`)
           .on("click", () => item.plans.length === 1 && !collections.cities.has(key) ? openPlanDetailModal(item.plans[0].id) : focusMapSelection("city", key))
-          .addTo(planLayer);
+          .addTo(planLayer));
       });
   }
+  };
+  draw([0]);
 
   renderCoverageSidebar(collections);
   document.getElementById("map-legend").innerHTML = cityMode
-    ? '<span><i class="many"></i>Já fui (o número é de viagens)</span><span><i class="planned"></i>Vou</span>'
+    ? '<span><i class="many"></i>Já fui</span><span><i class="planned"></i>Vou</span>'
     : '<span><i class="many"></i>Mais viagens</span><span><i class="few"></i>Menos viagens</span><span><i class="planned"></i>Vou</span>';
   els["map-side-copy"].hidden = !state.errors.geo;
   els["map-side-copy"].textContent = state.errors.geo ? "Parte do mapa não carregou." : "";
@@ -3474,6 +3499,9 @@ function renderMapLayer(preserveViewport = false) {
   if (showPlannedCoverage) planLayer.addTo(state.mapLayer);
 
   state.mapLayer.addTo(state.map);
+  // The same world once more on each side, so it never ends. It comes after the first paint, to open fast.
+  const shown = state.mapLayer;
+  if (state.mapDetail !== "states") setTimeout(() => { if (state.mapLayer === shown) draw([-360, 360]); }, 120);
   if (!preserveViewport) updateMapViewport(viewportPoints);
 }
 
@@ -4556,15 +4584,17 @@ function escapeHtml(value) {
 <script defer src="assets/cities-pt.js?v=1"></script>
 <script defer src="assets/city-search.js?v=1"></script>
 <script defer src="assets/journey-route.js?v=1"></script>
-<script defer src="assets/icons.js?v=1"></script>
+<script defer src="assets/icons.js?v=2"></script>
 <script defer src="assets/brazil-map.js?v=1"></script>
-<script defer src="assets/home.js?v=2"></script>
-<script defer src="assets/pages.js?v=1"></script>
-<script defer src="assets/pickers.js?v=3"></script>
+<script defer src="assets/home.js?v=3"></script>
+<script defer src="assets/holidays.js?v=1"></script>
+<script defer src="assets/calendar.js?v=1"></script>
+<script defer src="assets/pages.js?v=2"></script>
+<script defer src="assets/pickers.js?v=4"></script>
 <script defer src="assets/route-editor.js?v=4"></script>
 <script defer src="assets/journey-source.js?v=6"></script>
 <script defer src="assets/journey-period.js?v=3"></script>
-<script defer src="assets/journeys.js?v=19"></script>
+<script defer src="assets/journeys.js?v=20"></script>
 <script defer src="assets/bootstrap.js?v=6"></script>
 </body>
 </html>
