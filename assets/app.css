@@ -199,7 +199,7 @@ select { -webkit-appearance: none; appearance: none; background-image: url("data
 
 /* ---- Map ---- */
 .map-page { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr); gap: var(--gap); align-items: start; }
-.map-stage { display: grid; gap: 14px; position: sticky; top: 0; }
+.map-stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; position: sticky; top: 0; }
 #map { z-index: 0; height: calc(100dvh - 270px); min-height: 340px; background: var(--white); font-family: inherit; }
 .map-stage .legend { padding: 0; }
 .back-link { margin: -8px 0 4px; }
@@ -406,6 +406,7 @@ dialog::backdrop { background: rgba(10, 47, 76, .55); }
   .nav-new svg { width: 44px; padding: 3px 0; border-radius: 8px; background: var(--action); color: var(--white); stroke-width: 2.8; }
 
   .panel { padding: 16px; }
+  .segmented button { gap: 6px; padding-inline: 6px; }
   .row-end { flex-direction: column-reverse; align-items: flex-end; gap: 4px; }
   .home, .trips-page, .map-page, .plan-form-grid, #journey-editor-basics, .trip { grid-template-columns: minmax(0, 1fr); }
   .sign > div { padding: 12px 14px; }
@@ -471,7 +472,9 @@ dialog::backdrop { background: rgba(10, 47, 76, .55); }
 @media (max-width: 360px) {
   :root { --pad: 12px; }
   .panel { padding: 14px 12px; }
-  .segmented button { gap: 5px; padding-inline: 4px; }
+  .segmented button { padding-inline: 4px; }
+  .segmented button svg { display: none; }
+  .trip-actions > * { padding: 0 8px; }
   .stepper button { width: 34px; }
   .stop-tools { column-gap: 6px; }
   .stop-tools button { min-width: 26px; }
