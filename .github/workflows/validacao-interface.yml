@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   editor:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
@@ -19,10 +19,8 @@ jobs:
         run: |
           node --test tests/*.test.cjs
           node --check assets/journeys.js
-      - name: Instalar Chromium para teste
-        run: |
-          npm install --no-save playwright
-          npx playwright install --with-deps chromium
+      - name: Preparar testes com o Chrome do ambiente
+        run: npm install --no-save playwright
       - name: Validar o editor e registrar prévias com viagens fictícias
         run: |
           cat > /tmp/travelhub-ui-fixtures.json <<'JSON'
@@ -38,7 +36,7 @@ jobs:
           node --input-type=module <<'NODE'
           import assert from 'node:assert/strict';
           import { chromium } from 'playwright';
-          const browser = await chromium.launch();
+          const browser = await chromium.launch({ channel: 'chrome' });
           const address = 'http://localhost:8765';
           const recorded = [];
           
