@@ -1,5 +1,5 @@
-/* Holidays of who works in the city of São Paulo, for any year: national, state (9 July) and municipal (25 January, Corpus Christi).
-   The movable ones follow Easter. Carnival is not a holiday by law; it appears as optional. */
+/* Days off of who works in the city of São Paulo, for any year: national holidays, the state's (9 July) and the city's (25 January, Corpus Christi).
+   The movable ones follow Easter. Carnival is a day off by custom, not by law. */
 const Holidays = (() => {
   const iso = date => date.toISOString().slice(0, 10);
   const shift = (day, count) => { const date = new Date(`${day}T00:00:00Z`); date.setUTCDate(date.getUTCDate() + count); return iso(date); };
@@ -13,33 +13,13 @@ const Holidays = (() => {
   const cache = new Map();
   function of(year) {
     if (cache.has(year)) return cache.get(year);
-    const sunday = easter(year), at = text => `${year}-${text}`;
-    const list = [
-      [at('01-01'), 'Ano-Novo', 'Nacional'], [at('01-25'), 'Aniversário de São Paulo', 'Cidade de SP'],
-      [shift(sunday, -48), 'Carnaval', 'Facultativo'], [shift(sunday, -47), 'Carnaval', 'Facultativo'], [shift(sunday, -46), 'Quarta de Cinzas', 'Facultativo'],
-      [shift(sunday, -2), 'Sexta-feira Santa', 'Nacional'], [at('04-21'), 'Tiradentes', 'Nacional'], [at('05-01'), 'Dia do Trabalho', 'Nacional'],
-      [shift(sunday, 60), 'Corpus Christi', 'Cidade de SP'], [at('07-09'), 'Revolução de 1932', 'Estado de SP'], [at('09-07'), 'Independência', 'Nacional'],
-      [at('10-12'), 'Nossa Senhora Aparecida', 'Nacional'], [at('11-02'), 'Finados', 'Nacional'], [at('11-15'), 'Proclamação da República', 'Nacional'],
-      [at('11-20'), 'Consciência Negra', year < 2024 ? 'Cidade de SP' : 'Nacional'], [at('12-25'), 'Natal', 'Nacional']
-    ].map(([date, name, level]) => ({ date, name, level })).sort((a, b) => a.date.localeCompare(b.date));
+    const sunday = easter(year), on = (text, name) => ({ date: `${year}-${text}`, end: `${year}-${text}`, name }), around = (from, to, name) => ({ date: shift(sunday, from), end: shift(sunday, to), name });
+    const list = [on('01-01', 'Ano-Novo'), on('01-25', 'Aniversário de São Paulo'), around(-48, -46, 'Carnaval'), around(-2, -2, 'Sexta-feira Santa'), on('04-21', 'Tiradentes'), on('05-01', 'Dia do Trabalho'),
+      around(60, 60, 'Corpus Christi'), on('07-09', 'Revolução de 1932'), on('09-07', 'Independência'), on('10-12', 'Nossa Senhora Aparecida'), on('11-02', 'Finados'), on('11-15', 'Proclamação da República'),
+      on('11-20', 'Consciência Negra'), on('12-25', 'Natal')].sort((a, b) => a.date.localeCompare(b.date));
     cache.set(year, list);
     return list;
   }
-  const on = day => of(Number(day.slice(0, 4))).find(item => item.date === day);
-  const free = day => [0, 6].includes(weekday(day)) || Boolean(on(day));
-  /* The days off around a holiday; one working day in the middle counts as a bridge. */
-  function stretch(day) {
-    let start = day, end = day, bridge = '';
-    const grow = () => { while (free(shift(start, -1))) start = shift(start, -1); while (free(shift(end, 1))) end = shift(end, 1); };
-    grow();
-    if (![start, end].some(edge => [0, 6].includes(weekday(edge)))) {
-      if (weekday(shift(end, 2)) === 6) { bridge = shift(end, 1); end = shift(end, 2); }
-      else if (weekday(shift(start, -2)) === 0) { bridge = shift(start, -1); start = shift(start, -2); }
-      if (bridge) grow();
-    }
-    const days = Math.round((Date.parse(end) - Date.parse(start)) / 864e5) + 1;
-    return { start, end, days, bridge };
-  }
-  return { of, on, stretch, shift, weekday, easter };
+  return { of, shift, weekday };
 })();
 if (typeof module !== 'undefined') module.exports = Holidays;

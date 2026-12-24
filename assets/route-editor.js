@@ -21,7 +21,7 @@ const RouteEditor = (() => {
     const dates = whole ? '' : range(stop.stopStart, stop.stopEnd);
     const where = [isBrazilCountry(stop.country) ? stop.region : stop.country, dates].filter(Boolean).join(', ');
     const count = stop.destinationDays || (stop.stopStart && !whole ? JourneyRoute.daysOf(stop) : '');
-    const placeholder = whole ? JourneyRoute.span(start, end) : '–';
+    const placeholder = whole ? JourneyRoute.span(start, end) : '0';
     const isOpen = opened === String(stop.id);
     const tool = (action, label, icon = '', disabled = false) => `<button type="button" data-route="${action}" data-id="${id}"${disabled ? ' disabled' : ''}${icon ? ` aria-label="${label} ${escapeHtml(stop.city)}"` : ''}>${icon ? `<i data-lucide="${icon}" aria-hidden="true"></i>` : `<span>${label}</span>`}</button>`;
     return `<li class="stop">
@@ -35,7 +35,7 @@ const RouteEditor = (() => {
     if (!start || !stops.length) return '';
     if (stops.length === 1) {
       const whole = JourneyRoute.span(start, end), extra = (JourneyRoute.daysOf(stops[0]) || 0) - whole;
-      return extra > 0 ? `<p class="notice over" role="status"><span>A viagem tem ${days(whole)}</span><button type="button" data-route="fit">Usar ${days(whole)}</button></p>` : '';
+      return extra > 0 ? `<p class="notice over" role="status"><span>O período tem ${days(whole)}</span><button type="button" data-route="fit">Usar ${days(whole)}</button></p>` : '';
     }
     const { open, left, over, last } = JourneyRoute.summary(stops, start, end);
     if (over) return `<p class="notice over" role="status"><span>Passa ${days(over)}</span><button type="button" data-route="extend" data-id="${last}">Voltar em ${dayMonth(last)}</button></p>`;
