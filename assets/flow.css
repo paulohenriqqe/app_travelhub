@@ -106,6 +106,11 @@ html.th-sheet-open, body:has(dialog[open]) { overflow: hidden; }
 .modal-close:hover { transform: none; }
 
 /* Home filters and map */
+.compact-toggle { flex-wrap: nowrap; }
+.compact-chart-heading { height: auto; min-height: 0; }
+.destination-chart-container { margin-top: 0; }
+/* Without the chart library the ranking is a plain list and needs its own height. */
+.destination-chart-container:has(> canvas[style*="none"]) { height: auto; padding-top: 12px; }
 .upcoming-carousel { display: flex; align-items: center; gap: 8px; }
 .upcoming-track { flex: 1; min-width: 0; }
 .upcoming-nav { flex: 0 0 40px; width: 40px; height: 40px; }
@@ -172,7 +177,8 @@ html.th-sheet-open, body:has(dialog[open]) { overflow: hidden; }
   .rt-tools { flex-wrap: nowrap; padding-left: 0; }
   .rt-tools button { padding: 0 8px; font-size: 12px; }
   .rt-tools button:not([aria-label]) { flex: 1; }
-  .chart-toggle-stack { flex-wrap: nowrap; justify-content: space-between; }
+  .compact-chart-heading > :has(> .compact-toggle), .chart-toggle-stack { flex: 1 1 100%; }
+  .chart-toggle-stack { flex-wrap: wrap; justify-content: space-between; }
   .compact-toggle button { min-height: 36px; padding: 5px 9px; font-size: 12px; }
 
   /* Map first, numbers in one line */
