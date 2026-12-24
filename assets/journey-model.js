@@ -27,9 +27,24 @@ var TravelHubModel = (() => {
     const n = Number(String(value).replace(',', '.'));
     return Number.isFinite(n) ? n : null;
   }
+  // Names whose comma belongs to the name itself.
+  const COMMA_NAMES = ['Tyler, The Creator', 'Earth, Wind & Fire', 'Crosby, Stills & Nash', 'Emerson, Lake & Palmer', 'Peter, Paul and Mary'];
+  /* The sheet has "Ana;Bia" and also "Ana,Bia,Caio" in one cell. Both are lists of names. */
   function list(value) {
-    return [...new Set((Array.isArray(value) ? value : String(value || '').split(';')).map(v => String(v).trim()).filter(Boolean))];
+    const unique = new Map();
+    (Array.isArray(value) ? value : [value ?? '']).forEach(entry => {
+      let text = String(entry ?? '');
+      COMMA_NAMES.forEach((name, i) => { text = text.replace(new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/, /g, ',\\s*'), 'gi'), `\u0001${i}\u0001`); });
+      text.split(/[;,\n]+/).forEach(part => {
+        const name = part.replace(/\u0001(\d+)\u0001/g, (_, i) => COMMA_NAMES[i]).replace(/\s+/g, ' ').trim();
+        // "joao" and "João" are one person; keep the spelling with accents.
+        const id = key(name) || name;
+        if (name && (!unique.has(id) || accents(name) > accents(unique.get(id)))) unique.set(id, name);
+      });
+    });
+    return [...unique.values()];
   }
+  function accents(text) { return text.normalize('NFD').length - text.normalize('NFC').length; }
   function situation(journey, today) {
     if (journey.status !== 'planejada') return '';
     if (journey.endDate && journey.endDate < today) return 'Aguardando conclusão';

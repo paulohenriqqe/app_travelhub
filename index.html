@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>TravelHub</title>
 <link rel="icon" type="image/svg+xml" href="assets/travelhub-favicon.svg">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
@@ -5070,7 +5070,7 @@ const COUNTRY_CANONICAL_LABELS = Object.freeze({
   emiradosrabesunidos: "Emirados Árabes Unidos"
 });
 
-const APP_VERSION = "2026-06-26-city-autocomplete-01";
+const APP_VERSION = "2026-12-24-rota-01";
 
 const state = {
   trips: [],
@@ -5139,7 +5139,7 @@ const TAXONOMY_FIELD_META = {
 
 function repairMojibake(value) {
   const text = String(value || "").trim();
-  if (!text || !/[ÃÂ\uFFFD]/.test(text)) return text;
+  if (!text || !/[ÃÂ][\u0080-\u00BF]/.test(text)) return text;
   try {
     const bytes = Uint8Array.from(text.split("").map(char => char.charCodeAt(0) & 255));
     const decoded = new TextDecoder("utf-8").decode(bytes).trim();
@@ -5172,13 +5172,16 @@ function resolveLegacyTextFix(value) {
   return candidates.length === 1 ? candidates[0] : "";
 }
 
+const LOWERCASE_WORDS = new Set(["a", "e", "o", "as", "os", "da", "de", "do", "das", "dos", "em", "na", "no", "del", "di", "du", "la", "y"]);
+
 function titleCaseLabel(value) {
-  return String(value || "")
-    .toLowerCase()
-    .split(/\s+/)
-    .filter(Boolean)
-    .map(part => part.length <= 3 && /^[A-Z0-9]+$/.test(part) ? part : part.charAt(0).toUpperCase() + part.slice(1))
-    .join(" ");
+  const words = String(value || "").trim().split(/\s+/).filter(Boolean);
+  return words.map((word, index) => {
+    if (word.length <= 3 && /^[A-Z0-9]+$/.test(word)) return word;
+    const lower = word.toLowerCase();
+    if (index && LOWERCASE_WORDS.has(lower)) return lower;
+    return lower.replace(/(^|[-'’(])(\p{L})/gu, (_, before, letter) => before + letter.toUpperCase());
+  }).join(" ");
 }
 
 function cleanTextValue(value) {
@@ -5328,7 +5331,7 @@ async function loadCountryCities(country) {
   if (!iso2) return null;
   if (state.places.countryData[iso2]) return state.places.countryData[iso2];
   if (!state.places.loading[iso2]) {
-    state.places.loading[iso2] = fetch(withCacheBust(`assets/data/places/${iso2}.json`), { cache: "no-store" })
+    state.places.loading[iso2] = fetch(withCacheBust(`assets/data/places/${iso2}.json`))
       .then(response => {
         if (!response.ok) throw new Error(`Falha ao carregar cidades de ${iso2}.`);
         return response.json();
@@ -5394,7 +5397,9 @@ function formatTripLocation(trip) {
 function formatLocationLabel(entity) {
   const country = normalizeCountryValue(entity.country || "Brasil");
   const region = cleanTextValue(entity.region || entity.uf || "");
-  const bits = [cleanTextValue(entity.city), region].filter(Boolean);
+  // "Madrid, Madrid, Espanha" says the same thing twice.
+  const sameName = !isBrazilCountry(country) && normalizeLookupKey(region) === normalizeLookupKey(entity.city);
+  const bits = [cleanTextValue(entity.city), sameName ? "" : region].filter(Boolean);
   if (!isBrazilCountry(country)) bits.push(country);
   return bits.join(", ");
 }
@@ -5405,7 +5410,7 @@ function getTripLocationLabel(trip) {
 
 function cleanAndDedupeLists() {
   Object.keys(state.lists).forEach(key => {
-    state.lists[key] = dedupeValues(state.lists[key], key);
+    state.lists[key] = dedupeValues(TravelHubModel.list(state.lists[key]), key);
   });
 }
 
@@ -5415,7 +5420,6 @@ function initializeTravelHub() {
   cacheElements();
   bindEvents();
   refreshIcons();
-  loadMapGeoData();
   loadPlacesIndex();
   renderListasView();
   addCityBlock();
@@ -6506,17 +6510,23 @@ function getDecodedTextScore(text) {
   return text.length - replacementPenalty - mojibakePenalty + accentBonus + headerBonus;
 }
 
+let mapGeoRequest;
+function ensureMapGeoData() {
+  if (!state.geoData.world) mapGeoRequest ??= loadMapGeoData().finally(() => { mapGeoRequest = null; });
+}
+
 async function loadMapGeoData() {
   try {
     const [worldResponse, brazilResponse] = await Promise.all([
-      fetch(withCacheBust("assets/geo/world-countries.geojson"), { cache: "no-store" }),
-      fetch(withCacheBust("assets/geo/brazil-states.geojson"), { cache: "no-store" })
+      fetch(withCacheBust("assets/geo/world-countries.geojson")),
+      fetch(withCacheBust("assets/geo/brazil-states.geojson"))
     ]);
 
     if (!worldResponse.ok || !brazilResponse.ok) throw new Error("Falha ao carregar os arquivos geográficos.");
 
     const [world, brazil] = await Promise.all([worldResponse.json(), brazilResponse.json()]);
     state.geoData = { world, brazil };
+    world.features.forEach(feature => { geoKeyByIso[feature.properties?.iso2] ??= getWorldFeatureKey(feature); });
     state.errors.geo = "";
     if (state.map) renderMapLayer();
   } catch (error) {
@@ -6528,7 +6538,7 @@ async function loadMapGeoData() {
 
 async function loadGlobalRegionData() {
   try {
-    const response = await fetch(withCacheBust("assets/data/global-regions.json"), { cache: "no-store" });
+    const response = await fetch(withCacheBust("assets/data/global-regions.json"));
     if (!response.ok) throw new Error("Falha ao carregar países e regiões globais.");
     const data = await response.json();
     state.globalGeo.countries = dedupeValues([...(data.countries || []).map(item => normalizeCountryValue(item)), ...DEFAULT_GLOBAL_COUNTRIES]);
@@ -6547,7 +6557,7 @@ async function loadGlobalRegionData() {
 
 async function loadPlacesIndex() {
   try {
-    const response = await fetch(withCacheBust("assets/data/places/index.json"), { cache: "no-store" });
+    const response = await fetch(withCacheBust("assets/data/places/index.json"));
     if (!response.ok) throw new Error("Falha ao carregar base offline de lugares.");
     const data = await response.json();
     state.places.countries = (data.countries || []).map(country => ({
@@ -6866,14 +6876,17 @@ function getJourneyGroups(trips) {
     .sort((a, b) => (b.startDate || "").localeCompare(a.startDate || ""));
 }
 
+const geoKeyByIso = {};
+
 function getGeoCountryKey(country) {
   const key = normalizeLookupKey(country || "Brasil");
-  return COUNTRY_GEO_KEYS[key] || key;
+  return COUNTRY_GEO_KEYS[key] || geoKeyByIso[getPlaceCountryCode(country) || countryIso(country)] || key;
 }
 
 function getWorldFeatureKey(feature) {
   const props = feature?.properties || {};
-  return getGeoCountryKey(props.name || props.iso3 || props.iso2);
+  const key = normalizeLookupKey(props.name || props.iso3 || props.iso2);
+  return COUNTRY_GEO_KEYS[key] || key;
 }
 
 function getBrazilFeatureKey(feature) {
@@ -7075,33 +7088,20 @@ function buildPlannedCoverageCollections() {
   const cities = new Map();
   const linkedPlanIds = getLinkedPlanIds();
   const plans = state.plans.filter(plan => isPlanOpenForPlanning(plan, linkedPlanIds) && !!getMapCoordinates(plan));
+  const addPlan = (map, key, item, plan) => {
+    if (!map.has(key)) map.set(key, { ...item, plans: [] });
+    if (!map.get(key).plans.includes(plan)) map.get(key).plans.push(plan);
+  };
 
-  plans.forEach(plan => {
-    const country = normalizeCountryValue(plan.country || "Brasil");
-    const countryKey = getGeoCountryKey(country);
-    if (!countries.has(countryKey)) countries.set(countryKey, { label: country, plans: [] });
-    countries.get(countryKey).plans.push(plan);
-
-    if (isBrazilCountry(country) && (plan.region || plan.uf)) {
-      const regionKey = normalizeLookupKey(plan.region || plan.uf);
-      if (!regions.has(regionKey)) regions.set(regionKey, { label: plan.region || plan.uf, plans: [] });
-      regions.get(regionKey).plans.push(plan);
-    }
-
-    if (plan.city) {
-      const cityKey = `${countryKey}|${normalizeLookupKey(plan.region || plan.uf)}|${normalizeLookupKey(plan.city)}`;
-      if (!cities.has(cityKey)) {
-        cities.set(cityKey, {
-          label: getPlanLocationLabel(plan),
-          city: plan.city,
-          region: plan.region || plan.uf,
-          country,
-          plans: []
-        });
-      }
-      cities.get(cityKey).plans.push(plan);
-    }
-  });
+  plans.forEach(plan => (plan.locations?.length ? plan.locations : [plan]).forEach(stop => {
+    const country = normalizeCountryValue(stop.country || "Brasil");
+    const countryKey = getGeoCountryKey(country), region = stop.region || stop.uf;
+    addPlan(countries, countryKey, { label: country }, plan);
+    if (isBrazilCountry(country) && region) addPlan(regions, normalizeLookupKey(region), { label: region }, plan);
+    if (stop.city) addPlan(cities, `${countryKey}|${normalizeLookupKey(region)}|${normalizeLookupKey(stop.city)}`, {
+      label: formatLocationLabel(stop) || stop.city, city: stop.city, region, country, lat: stop.lat, lng: stop.lng
+    }, plan);
+  }));
 
   return { countries, regions, cities, plans };
 }
@@ -7398,7 +7398,7 @@ function renderMapMetaStrip() {
     {
       label: "Planos",
       value: mappablePlanCount,
-      action: `switchView('planejar')`
+      action: `Journeys.showPlanned()`
     }
   ];
 
@@ -7788,11 +7788,11 @@ async function onPlanBrazilRegionChangeBlock(blockId, region, preserveCity) {
 function populateFilters() {
   const fill = (id, label, mapFn) => {
     const unique = [...new Set(state.trips.flatMap(mapFn).filter(Boolean))].sort();
-    els[id].innerHTML = `<option value="">${label}</option>` + unique.map(value => `<option value="${value}">${value}</option>`).join("");
+    els[id].innerHTML = `<option value="">${label}</option>` + unique.map(value => `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`).join("");
   };
-  fill("filter-year", "Todos os anos", trip => trip.year);
-  fill("filter-uf", "Todas as regiões", trip => trip.region || trip.uf);
-  fill("filter-tag", "Todos os motivos", trip => trip.tags);
+  fill("filter-year", "Todos", trip => trip.year);
+  fill("filter-uf", "Todas", trip => trip.region || trip.uf);
+  fill("filter-tag", "Todas", trip => trip.tags);
 }
 
 function createEmptyFilters() {
@@ -8103,15 +8103,20 @@ function renderTripCard(trip) {
 function initMap() {
   if (!window.L || !document.getElementById("map")) {
     state.errors.geo = "Mapa parcial: a biblioteca do mapa não carregou agora.";
-    updateSyncStatus();
+    updateSyncPill();
     return;
   }
+  ensureMapGeoData();
   if (state.map) {
     state.map.invalidateSize();
     renderMapLayer();
     return;
   }
-  state.map = L.map("map", { zoomControl: false, minZoom: 2, worldCopyJump: true, scrollWheelZoom: false, maxBounds: [[-80, -180], [85, 180]] }).setView([-15.5, -52], 3);
+  state.map = L.map("map", {
+    zoomControl: false, minZoom: 1, worldCopyJump: false, scrollWheelZoom: false,
+    // One finger scrolls the page; two fingers move and zoom the map.
+    dragging: !window.matchMedia("(pointer: coarse)").matches,
+    renderer: L.canvas({ padding: 0.5 }), maxBounds: [[-80, -180], [85, 180]] }).setView([-15.5, -52], 3);
   state.map.createPane("coveragePane");
   state.map.createPane("cityPane");
   state.map.getPane("coveragePane").style.zIndex = 420;
@@ -8120,8 +8125,12 @@ function initMap() {
   state.map.on("click", () => {
     clearMapSelection();
   });
+  // Only the city markers change with the zoom; the countries stay as they are.
+  let compact = state.map.getZoom() <= 3;
   state.map.on("zoomend", () => {
-    renderMapLayer(true);
+    const next = state.map.getZoom() <= 3;
+    if (next !== compact && state.mapDetail === "cities") renderMapLayer(true);
+    compact = next;
   });
   renderMapLayer();
 }
@@ -8179,7 +8188,7 @@ function renderCoverageSidebar(collections) {
         <div class="selection-card-header">
           <div>
             <h3 class="selection-card-title">${escapeHtml(selected.title)}</h3>
-            <p class="selection-card-subtitle">${selectedJourneyGroups.length} viagens · ${selectedTotalDays} dias${selectedPlans.length ? ` · ${selectedPlans.length} planejado${selectedPlans.length > 1 ? "s" : ""}` : ""}</p>
+            <p class="selection-card-subtitle">${[selectedJourneyGroups.length ? `${formatCountLabel(selectedJourneyGroups.length, "viagem", "viagens")} · ${formatCountLabel(selectedTotalDays, "dia", "dias")}` : "", selectedPlans.length ? formatCountLabel(selectedPlans.length, "planejada", "planejadas") : ""].filter(Boolean).join(" · ")}</p>
           </div>
           <button type="button" class="small-action" onclick="clearMapSelection()"><i data-lucide="x"></i> Limpar</button>
         </div>
@@ -8209,7 +8218,7 @@ function renderCoverageSidebar(collections) {
       ${items.length ? items.map(item => `
         <button type="button" class="atlas-entry" onclick="focusMapSelection('${kind}', decodeURIComponent('${encodeURIComponent(item.key)}'))">
           <strong>${escapeHtml(item.label)}</strong>
-          <div class="atlas-entry-badge">${item.trips.length}${item.plans?.length ? `<span> + ${item.plans.length} planejado${item.plans.length > 1 ? "s" : ""}</span>` : ""}</div>
+          <div class="atlas-entry-badge">${item.trips.length || ""}${item.plans?.length ? `<em>${item.trips.length ? "+ " : ""}${formatCountLabel(item.plans.length, "planejada", "planejadas")}</em>` : ""}</div>
         </button>
       `).join("") : `<div class="inline-note">${emptyText}</div>`}
     </section>
@@ -8318,7 +8327,7 @@ function renderMapLayer(preserveViewport = false) {
                       : "rgba(255,255,255,0.42)",
             weight: selected ? 2 : showPlannedCoverage && hasPlanned ? 1.35 : highlightBrazilShape ? 2.6 : isBrazil ? 1.1 : 0.62,
             fillColor,
-            fillOpacity: selected ? 0.62 : dimmed ? 0.2 : isFirstPlanned ? 0.28 : 0.96,
+            fillOpacity: selected ? 0.62 : dimmed ? 0.2 : isFirstPlanned ? 0.6 : 0.96,
             opacity: dimmed ? 0.36 : 1,
             dashArray: showPlannedCoverage && hasPlanned ? (isFirstPlanned ? "5 6" : "8 6") : null
           };
@@ -8411,7 +8420,7 @@ function renderMapLayer(preserveViewport = false) {
                 : (visited ? "rgba(255,255,255,0.72)" : "rgba(255,255,255,0.34)"),
             weight: selected ? 0.7 : showPlannedCoverage && hasPlanned ? 0.7 : 0.45,
             fillColor,
-            fillOpacity: dimmed ? 0.2 : selected ? 0.78 : isFirstPlanned ? 0.34 : 0.96,
+            fillOpacity: dimmed ? 0.2 : selected ? 0.78 : isFirstPlanned ? 0.6 : 0.96,
             opacity: dimmed ? 0.34 : 0.84,
             dashArray: showPlannedCoverage && hasPlanned ? (isFirstPlanned ? "5 6" : "8 6") : null
           };
@@ -8488,21 +8497,18 @@ function renderMapLayer(preserveViewport = false) {
   }
 
   if (showPlannedCoverage && cityMode) {
-      const linkedPlanIds = getLinkedPlanIds();
-      state.plans
-        .filter(plan => isPlanOpenForPlanning(plan, linkedPlanIds) && !!getMapCoordinates(plan))
-        .forEach(plan => {
-          const coords = getMapCoordinates(plan);
-          if (!coords) return;
-          viewportPoints.push(coords);
-          L.marker([coords.lat, coords.lng], {
-            pane: "cityPane",
-            title: plan.destination,
-            icon: createAtlasMarkerIcon("", "plan", getAtlasMarkerSize(1, 1, "plan"))
-          }).bindTooltip(`<b>${escapeHtml(plan.destination)}</b><br><span>Planejado</span> · ${escapeHtml(getPlanLocationLabel(plan))}`)
-            .on("click", () => openPlanDetailModal(plan.id))
-            .addTo(planLayer);
-        });
+      plannedCollections.cities.forEach((item, key) => {
+        const coords = getMapCoordinates(item);
+        if (!coords) return;
+        viewportPoints.push(coords);
+        L.marker([coords.lat, coords.lng], {
+          pane: "cityPane",
+          title: item.label,
+          icon: createAtlasMarkerIcon("", "plan", getAtlasMarkerSize(1, 1, "plan"))
+        }).bindTooltip(`<b>${escapeHtml(item.label)}</b><br>${escapeHtml(item.plans.map(plan => plan.name).join(", "))}`)
+          .on("click", () => item.plans.length === 1 && !collections.cities.has(key) ? openPlanDetailModal(item.plans[0].id) : focusMapSelection("city", key))
+          .addTo(planLayer);
+      });
   }
 
   renderCoverageSidebar(collections);
@@ -8979,14 +8985,12 @@ function applyDashboardChartFilter(type, value) {
   const sameYearFilter = type === "year" && state.filters.year === value && !state.filters.search && !state.filters.uf && !state.filters.tag && !state.filters.destinationLabel;
   if (sameYearFilter) {
     clearFilters();
-    showToast("Filtro removido.", "info", "Dashboard");
     return;
   }
   state.filters = createEmptyFilters();
   if (type === "year") state.filters.year = value;
   syncFilterControls();
   applyFilters();
-  showToast(`Filtro aplicado: ${value}.`, "info", "Dashboard");
 }
 
 function applyDestinationChartFilter(label) {
@@ -8999,7 +9003,6 @@ function applyDestinationChartFilter(label) {
     && !state.filters.tag;
   if (sameDestinationFilter) {
     clearFilters();
-    showToast("Filtro removido.", "info", "Top 5");
     return;
   }
   state.filters = createEmptyFilters();
@@ -9007,7 +9010,6 @@ function applyDestinationChartFilter(label) {
   state.filters.destinationLabel = label;
   syncFilterControls();
   applyFilters();
-  showToast(`Resultados filtrados por ${label}.`, "info", "Top 5");
 }
 
 function syncFilterControls(searchDisplayValue = "") {
@@ -10089,36 +10091,21 @@ function showMomentsByLocation(type, locationName) {
   openTripsCollectionModal(`Viagens em ${locationName}`, trips, type || "Cobertura");
 }
 
-function openTripsCollectionModal(title, trips, subtitle) {
-  els["modal-header"].innerHTML = `
-    <h2 style="font-family:'DM Serif Display',serif;font-size:32px;margin:0;color:var(--blue-dark);">${escapeHtml(title)}</h2>
-    <p style="margin:8px 0 0;color:var(--ink-3);font-size:15px;font-weight:500;">${escapeHtml(subtitle || "Cobertura")}</p>
-    <p style="margin:8px 0 0;color:var(--ink-3);font-size:15px;font-weight:500;">Total: ${formatCountLabel((trips || []).length, "registro", "registros")}</p>
-  `;
-  els["modal-body"].innerHTML = `<div class="gallery-grid">${(trips || []).map(renderTripCard).join("")}</div>`;
-  els["trip-modal"].classList.add("open");
-  refreshIcons();
+function openTripsCollectionModal(title, trips) {
+  openJourneyGroupsModal(title, getJourneyGroups(trips || []));
 }
 
 function openJourneyGroupsModal(title, journeyGroups) {
   const items = journeyGroups || [];
-  els["modal-header"].innerHTML = `
-    <h2 style="font-family:'DM Serif Display',serif;font-size:32px;margin:0;color:var(--blue-dark);">${escapeHtml(title)}</h2>
-    <p style="margin:8px 0 0;color:var(--ink-3);font-size:15px;font-weight:500;">Jornadas agrupadas por nome, datas e país.</p>
-    <p style="margin:8px 0 0;color:var(--ink-3);font-size:15px;font-weight:500;">Total: ${formatCountLabel(items.length, "viagem", "viagens")}</p>
-  `;
-  els["modal-body"].innerHTML = `
-    <div style="display:flex;flex-direction:column;gap:12px;">
-      ${items.map(group => `
-        <button type="button" class="summary-row" onclick="openTripsCollectionModal('Viagem: ${escapeHtml(group.name)}', getTripsForJourneyKey(decodeURIComponent('${encodeURIComponent(group.key)}')), 'Jornada com ${formatCountLabel(group.count, "registro", "registros")}')">
-          <div>
-            <strong>${escapeHtml(group.name)}</strong>
-          </div>
-        </button>
-      `).join("")}
-    </div>
-  `;
+  els["modal-header"].innerHTML = `<h2 class="trip-modal-title">${escapeHtml(title)}</h2><p>${formatCountLabel(items.length, "viagem", "viagens")}</p>`;
+  let year = "";
+  els["modal-body"].innerHTML = `<div class="th-trips">${items.map(group => {
+    const days = getTripTotalDays(group), heading = group.year !== year ? `<h3 class="th-year">${escapeHtml(group.year || "Sem data")}</h3>` : "";
+    year = group.year;
+    return `${heading}<button type="button" class="th-row" data-journey-action="detail" data-id="${escapeHtml(group.journeyId || group.id)}"><span class="th-row-text"><strong>${escapeHtml(group.name)}</strong><small>${escapeHtml([(group.cities || []).join(" · "), formatDateRange(group.startDate, group.endDate)].filter(Boolean).join(" · "))}</small></span><span class="th-row-side">${formatCountLabel(days, "dia", "dias")}</span></button>`;
+  }).join("")}</div>`;
   els["trip-modal"].classList.add("open");
+  els["modal-body"].scrollTop = 0;
   refreshIcons();
 }
 
@@ -10141,7 +10128,7 @@ function openTravelDaysModal() {
       ${items.map(group => {
         const location = [group.city || group.cities?.[0], group.region].filter(Boolean).join(", ") || group.country || "";
         return `
-          <button type="button" class="modal-list-item" style="--bar-width:${Math.max(8, (group.days / maxDays) * 100)}%;" onclick="openTripsCollectionModal('Viagem: ${escapeHtml(group.name)}', getTripsForJourneyKey(decodeURIComponent('${encodeURIComponent(group.key)}')), '${escapeHtml(formatDateRange(group.startDate, group.endDate))}')">
+          <button type="button" class="modal-list-item" style="--bar-width:${Math.max(8, (group.days / maxDays) * 100)}%;" data-journey-action="detail" data-id="${escapeHtml(group.journeyId || group.id)}">
             <span class="modal-list-bar"></span>
             <span class="modal-list-label">${escapeHtml(group.name)}<br><small>${escapeHtml([location, formatDateRange(group.startDate, group.endDate)].filter(Boolean).join(" · "))}</small></span>
             <span class="modal-list-badge">${escapeHtml(formatCountLabel(group.days, "dia", "dias"))}</span>
@@ -10417,9 +10404,10 @@ function normalizeDateValue(value) {
 }
 
 function formatDateRange(startDate, endDate) {
-  if (!startDate && !endDate) return "Sem período definido";
-  if (startDate && endDate) return `${formatDateShort(startDate)} -> ${formatDateShort(endDate)}`;
-  return formatDateShort(startDate || endDate);
+  if (!startDate) return "Datas a definir";
+  if (!endDate || endDate === startDate) return formatDateShort(startDate);
+  const start = formatDateShort(startDate);
+  return `${startDate.slice(0, 4) === endDate.slice(0, 4) ? start.slice(0, 5) : start} a ${formatDateShort(endDate)}`;
 }
 
 function formatDateShort(value) {
@@ -10476,12 +10464,18 @@ function escapeHtml(value) {
 }
 
 </script>
-<link rel="stylesheet" href="assets/journeys.css?v=19">
-<link rel="stylesheet" href="assets/layout.css?v=5">
-<script defer src="assets/journey-model.js?v=5"></script>
+<link rel="stylesheet" href="assets/journeys.css?v=20">
+<link rel="stylesheet" href="assets/layout.css?v=6">
+<link rel="stylesheet" href="assets/flow.css?v=2">
+<script defer src="assets/journey-model.js?v=6"></script>
+<script defer src="assets/cities-pt.js?v=1"></script>
+<script defer src="assets/city-search.js?v=1"></script>
+<script defer src="assets/journey-route.js?v=1"></script>
+<script defer src="assets/pickers.js?v=1"></script>
+<script defer src="assets/route-editor.js?v=1"></script>
 <script defer src="assets/journey-source.js?v=6"></script>
 <script defer src="assets/journey-period.js?v=1"></script>
-<script defer src="assets/journeys.js?v=16"></script>
+<script defer src="assets/journeys.js?v=17"></script>
 <script defer src="assets/bootstrap.js?v=5"></script>
 </body>
 </html>

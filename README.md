@@ -8,6 +8,22 @@ Se a resposta de gravação se perder, a confirmação alternativa exige que a p
 
 A interface abre antes das consultas. Os dados confirmados ficam em cache neste navegador por até sete dias, sem as linhas brutas de origem nem os recibos. As duas leituras da base são iniciadas em paralelo; dados mais antigos não substituem versões já salvas. O histórico do planejamento permanece preservado e é acessado nos detalhes em **Histórico da viagem**.
 
+## Cidades e nomes
+
+- A busca usa os nomes em português de `tools/city-names-pt.txt` e a base mundial em `assets/data/cities`. Para incluir ou corrigir uma cidade, edite o arquivo e execute `node tools/build-city-search.cjs`.
+- Cidades antigas gravadas em inglês, como "Florence", aparecem como "Florença" e são regravadas assim quando a viagem é editada.
+- `tools/simplify-geo.cjs` gera as versões leves dos mapas a partir dos arquivos originais.
+
+### Aba Cadastros
+
+`apps-script/cadastros.js` é independente do código publicado. No projeto do Apps Script, crie um arquivo novo, cole o conteúdo e execute:
+
+1. `criarCadastros`: cria a aba **Cadastros**, com um nome por linha e a quantidade de viagens. Pode ser executada de novo; as edições são mantidas.
+2. Revise a aba. Para juntar duas grafias, deixe o nome certo em **Nome**, escreva a outra em **Outros nomes** e apague a linha repetida.
+3. `corrigirNomesViagens`: cria uma cópia da planilha e aplica os nomes em todas as viagens.
+
+O app funciona sem essa aba. Para que ele também sugira os nomes dela, acrescente `catalog: listarCadastros_()` à resposta de `list_journeys` e publique uma nova versão da implantação.
+
 ## Validação
 
 ```sh

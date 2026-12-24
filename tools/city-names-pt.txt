@@ -1,0 +1,151 @@
+# Uma linha por país, em ordem de procura.
+# Nome na base=Nome em português/outros nomes. Cidade ausente da base: Nome@lat,lng,Região. Homônimas: Nome#Estado
+IT: Rome=Roma; Milan=Milão/Milano; Venice=Veneza/Venezia; Florence=Florença/Firenze; Naples=Nápoles/Napoli; Pisa; Verona; Bologna=Bolonha; Turin=Turim/Torino; Palermo; Sorrento; Positano; Amalfi; Capri; Siena; Genoa=Gênova/Genova; Bari; Catania=Catânia; Como; Rimini; Padova=Pádua/Padua; Cagliari; Taormina; Lucca; Perugia; Trieste; Bergamo=Bérgamo; Siracusa; Matera; Lecce; Assisi=Assis; Ravenna=Ravena; Pompei=Pompeia/Pompei; Olbia; Trento; Parma; Modena=Módena; Bellagio; Sirmione; Riomaggiore; Monterosso al Mare; Vernazza; San Gimignano; Polignano a Mare; Alberobello; Ostuni; Mantova=Mântua/Mantova
+ES: Madrid=Madrid/Madri; Barcelona; Sevilla=Sevilha/Seville; Valencia=Valência; Granada; Ibiza; Málaga; Bilbao; Palma=Palma de Maiorca/Palma de Mallorca; Toledo; Córdoba; Santiago de Compostela; Zaragoza=Saragoça/Zaragoza; Segovia=Segóvia; Salamanca; Alicante/Alacant=Alicante; Cadiz=Cádiz; Girona; Marbella; Ronda; Las Palmas de Gran Canaria; Santa Cruz de Tenerife; A Coruña=La Coruña/A Coruña/Corunha; Vigo; Benidorm; Sitges; Tarragona; Pamplona; Burgos; León; Ávila; Murcia=Múrcia; Santander; Oviedo; Gijón; Donostia-San Sebastián=San Sebastián/Donostia
+FR: Paris; Nice; Lyon; Marseille=Marselha/Marseille; Bordeaux=Bordeaux/Bordéus; Cannes; Strasbourg=Estrasburgo/Strasbourg; Toulouse; Montpellier; Avignon=Avignon/Avinhão; Saint-Tropez; Lille; Nantes; Colmar; Annecy; Chamonix-Mont-Blanc=Chamonix; Antibes; Versailles=Versalhes/Versailles; Lourdes; Reims; Rouen; Dijon; Grenoble; Aix-en-Provence; Biarritz; Ajaccio; Menton; Saint-Malo; Arles; Carcassonne; Mont-Saint-Michel=Mont Saint-Michel@48.636,-1.5115,Manche; Èze; Giverny@49.0757,1.5339,Eure; Grasse; Cassis
+PT: Lisbon=Lisboa; Porto=Porto/Oporto; Sintra; Faro; Lagos; Albufeira; Cascais; Coimbra; Braga; Évora; Funchal; Ponta Delgada; Óbidos; Nazaré; Fátima; Aveiro; Guimarães; Portimão; Tavira; Viana do Castelo; Setúbal; Leiria; Tomar; Peniche; Ericeira#Lisbon; Matosinhos; Vila Nova de Gaia; Estoril; Batalha; Alcobaça
+GB: London=Londres@51.5074,-0.1278,Inglaterra; Edinburgh=Edimburgo; Manchester; Liverpool; Oxford; Cambridge; Bath; Glasgow; Belfast; Brighton; Bristol; York; Cardiff; Birmingham; Leeds; Windsor; Inverness; Newcastle upon Tyne=Newcastle; Stratford-upon-Avon; Canterbury=Cantuária/Canterbury; Nottingham; Southampton; Portsmouth#Portsmouth; Dover; Salisbury
+DE: Berlin=Berlim; Munich=Munique/München; Frankfurt am Main=Frankfurt; Hamburg=Hamburgo; Köln=Colônia/Köln/Cologne; Dresden; Heidelberg; Düsseldorf; Stuttgart; Nürnberg=Nuremberg/Nürnberg/Nuremberga; Leipzig; Hannover; Bremen; Bonn; Füssen; Rothenburg ob der Tauber; Freiburg#Baden-Württemberg=Friburgo/Freiburg; Potsdam; Bamberg; Dortmund; Trier=Tréveris/Trier; Baden-Baden; Augsburg=Augsburgo/Augsburg; Mainz=Mainz/Mogúncia; Lübeck; Regensburg=Ratisbona/Regensburg; Würzburg
+NL: Amsterdam=Amsterdã/Amsterdam/Amesterdão; Rotterdam=Roterdã/Rotterdam; The Hague=Haia/Den Haag; Utrecht; Eindhoven; Maastricht; Delft; Haarlem; Leiden; Groningen; Giethoorn; Volendam; Lisse
+BE: Brussels=Bruxelas/Bruxelles; Brugge=Bruges/Brugge; Gent=Gante/Gent/Ghent; Antwerpen=Antuérpia/Antwerpen; Leuven=Lovaina/Leuven; Liège; Dinant
+CH: Zürich=Zurique/Zürich; Geneva=Genebra/Genève; Luzern=Lucerna/Luzern; Interlaken; Bern=Berna/Bern; Basel=Basileia/Basel; Lausanne=Lausana/Lausanne; Zermatt; Montreux; Lugano; Grindelwald; Lauterbrunnen; Davos; St. Moritz; Locarno; Vevey; Sankt Gallen=São Galo/Sankt Gallen; Chur
+AT: Vienna=Viena/Wien; Salzburg=Salzburgo/Salzburg; Innsbruck; Hallstatt@47.5622,13.6493,Upper Austria; Graz; Linz; Bregenz; Klagenfurt am Wörthersee=Klagenfurt; Bad Ischl; Zell am See
+CZ: Prague=Praga/Praha; Český Krumlov; Brno; Karlovy Vary; Pilsen=Pilsen/Plzeň; Olomouc; Kutná Hora
+HU: Budapest=Budapeste; Eger; Pécs; Debrecen; Szentendre; Győr
+PL: Kraków=Cracóvia/Kraków/Krakow; Warsaw=Varsóvia/Warszawa; Gdańsk; Wrocław=Breslávia/Wrocław; Poznań; Zakopane; Oświęcim=Auschwitz/Oświęcim; Łódź; Toruń; Lublin
+GR: Athens=Atenas; Mykonos=Míconos/Mykonos; Fira=Santorini/Fira; Oía=Oia; Thessaloníki=Tessalônica/Thessaloniki; Irákleion=Heraclião/Heraklion; Ródos=Rodes/Rhodes; Corfu; Chaniá=Chania; Náfplio; Kalabáka=Meteora/Kalambaka@39.7044,21.6266,Thessaly; Zakynthos=Zaquintos/Zakynthos; Náxos=Naxos; Páros=Paros; Pátra=Patras; Delphi=Delfos; Kos
+HR: Grad Dubrovnik=Dubrovnik; Split; Zagreb=Zagreb; Hvar; Zadar; Pula; Rovinj; Šibenik; Makarska; Trogir; Opatija; Korčula
+TR: Istanbul=Istambul/Istanbul; Göreme=Capadócia/Göreme/Cappadocia@38.6431,34.8289,Nevşehir; Antalya; Ankara=Ancara; İzmir=Esmirna/Izmir; Bodrum; Pamukkale; Fethiye; Selçuk=Éfeso/Selçuk; Marmaris; Alanya; Kaş; Bursa@40.1885,29.061,Bursa; Konya@37.8746,32.4932,Konya; Trabzon@41.0027,39.7168,Trabzon; Kuşadası
+IE: Dublin; Galway City=Galway; Cork; Killarney@52.0599,-9.5044,Munster; Limerick; Kilkenny
+DK: Copenhagen=Copenhague/København; Aarhus; Odense; Billund; Aalborg
+SE: Stockholm=Estocolmo/Stockholm; Göteborg=Gotemburgo/Göteborg; Malmö; Uppsala; Kiruna
+NO: Oslo; Bergen; Tromsø; Stavanger; Ålesund; Trondheim; Bodø
+FI: Helsinki=Helsinque/Helsinki; Rovaniemi; Turku; Tampere
+IS: Reykjavík=Reykjavik; Akureyri; Vík@63.4186,-19.006,Suðurland; Keflavík; Selfoss
+MT: Valletta=Valletta/Valeta; Sliema; San Ġiljan (St. Julian's)=St. Julian's/San Ġiljan/Saint Julian's; Imdina=Mdina; Rabat; Marsaxlokk; Mellieħa; Victoria; Buġibba=Bugibba; San Pawl il-Baħar=St. Paul's Bay
+MC: Monaco-Ville=Mônaco/Monaco; Monte-Carlo=Monte Carlo
+SM: San Marino
+LU: Luxembourg=Luxemburgo
+RO: Bucharest=Bucareste/București; Braşov=Brașov; Sibiu; Cluj-Napoca; Timişoara; Bran; Constanţa; Sinaia
+BG: Sofia; Plovdiv; Varna; Burgas
+RS: Belgrade=Belgrado/Beograd@44.8125,20.4612,Belgrado; Novi Sad; Niš
+SI: Ljubljana=Liubliana/Ljubljana; Bled; Piran; Maribor
+SK: Bratislava; Košice
+BA: Sarajevo; Mostar
+ME: Kotor; Budva; Podgorica; Tivat
+AL: Tirana; Sarandë; Durrës; Ksamil; Berat
+RU: Moscow=Moscou/Moskva; Saint Petersburg=São Petersburgo; Kazan; Sochi; Vladivostok
+UA: Kyiv=Kiev/Kyiv; Lviv; Odesa=Odessa
+EE: Tallinn=Tallinn/Talim
+LV: Riga
+LT: Vilnius=Vilnius/Vilna; Kaunas
+CY: Nicosia=Nicósia; Paphos=Pafos; Limassol; Larnaca; Ayia Napa
+US: New York City=Nova York/New York/Nova Iorque/NYC; Orlando; Miami#Florida; Las Vegas#Nevada; Los Angeles; San Francisco=São Francisco/San Francisco; Washington=Washington/Washington DC@38.9072,-77.0369,District of Columbia; Chicago; Boston#Massachusetts; Houston#Texas; San Diego#California; Honolulu=Honolulu/Havaí; New Orleans=Nova Orleans/New Orleans; Philadelphia#Pennsylvania=Filadélfia/Philadelphia; Seattle; Atlanta#Georgia; Dallas#Texas; Denver#Colorado; Tampa; Austin#Texas; Nashville#Tennessee; Key West; Fort Lauderdale; Miami Beach; Kissimmee; Phoenix#Arizona; Portland#Oregon; Detroit; Charlotte#North Carolina; Salt Lake City; San Antonio#Texas; Santa Monica; Savannah#Georgia; Memphis#Tennessee; Anchorage#Alaska; Santa Barbara#California; Palm Springs#California; Aspen; Niagara Falls; Brooklyn#New York; Manhattan#New York; Beverly Hills#California; Hollywood#California; Malibu; Anaheim; Moab; Page; Sedona; Minneapolis#Minnesota; Clearwater#Florida
+CA: Toronto; Vancouver; Montréal=Montreal; Québec=Quebec/Québec; Ottawa; Calgary; Banff; Niagara Falls=Niagara Falls/Cataratas do Niágara; Victoria; Whistler; Edmonton; Halifax; Winnipeg; Jasper@52.8737,-118.0814,Alberta
+MX: Mexico City=Cidade do México/Ciudad de México; Cancún; Playa del Carmen; Tulum; Guadalajara; Puebla#Puebla; Monterrey#Nuevo León; Oaxaca; Mérida#Yucatán; Puerto Vallarta; San Miguel de Allende; Guanajuato; Cozumel; Acapulco de Juárez=Acapulco; Cabo San Lucas; Bacalar; Valladolid#Yucatán; San Cristóbal de las Casas; Isla Mujeres; Teotihuacán; Tijuana; Querétaro#Querétaro
+AR: Buenos Aires@-34.6037,-58.3816,Buenos Aires; San Carlos de Bariloche=Bariloche; Mendoza; Ushuaia; El Calafate; Córdoba; Salta; Puerto Iguazú; Rosario=Rosário; El Chaltén@-49.3315,-72.8863,Santa Cruz; San Martín de los Andes; Mar del Plata@-38.0055,-57.5426,Buenos Aires; Puerto Madryn; Villa La Angostura; San Salvador de Jujuy; Purmamarca@-23.7447,-65.4997,Jujuy; Tilcara; La Plata; Tigre
+CL: Santiago; San Pedro de Atacama=San Pedro de Atacama/Atacama; Valparaíso; Viña del Mar; Natales=Puerto Natales; Pucón; Puerto Varas; Punta Arenas; Hanga Roa=Ilha de Páscoa/Hanga Roa@-27.15,-109.4333,Valparaíso; La Serena; Concepción; Iquique; Puerto Montt; Farellones@-33.3515,-70.314,Santiago
+UY: Montevideo=Montevidéu/Montevideo; Punta del Este; Colonia del Sacramento=Colônia do Sacramento/Colonia del Sacramento; Piriápolis; La Paloma#Rocha; Punta del Diablo; Carmelo; Rivera; Jose Ignacio=José Ignacio
+PY: Asunción=Assunção/Asunción@-25.2637,-57.5759,Asunción; Ciudad del Este; Encarnación=Encarnação; Pedro Juan Caballero; Salto del Guairá
+PE: Lima; Cusco=Cusco/Cuzco; Machupicchu=Machu Picchu/Aguas Calientes@-13.1547,-72.5254,Cusco; Arequipa; Puno; Ica; Paracas; Iquitos; Máncora; Trujillo; Huaraz; Ollantaytambo; Nazca; Urubamba
+BO: La Paz; Uyuni; Santa Cruz de la Sierra; Sucre; Copacabana@-16.1662,-69.0862,La Paz; Cochabamba; Potosí
+CO: Bogotá D.C.=Bogotá; Cartagena de Indias=Cartagena/Cartagena das Índias; Medellín; San Andrés#San Andrés, Providencia y Santa Catalina; Santa Marta; Cali; Barranquilla; Salento; Guatapé; Villa de Leyva
+EC: Quito; Guayaquil; Cuenca; Baños; Puerto Ayora=Galápagos/Puerto Ayora; Montañita@-1.8267,-80.7522,Santa Elena; Otavalo
+VE: Caracas; Mérida; Porlamar; Maracaibo
+PA: Panamá=Cidade do Panamá/Ciudad de Panamá; Bocas del Toro; Boquete
+CR: San José#San José; La Fortuna; Quepos; Tamarindo@10.2993,-85.8371,Guanacaste; Liberia
+CU: Havana=Havana/La Habana; Varadero; Trinidad; Santiago de Cuba; Viñales
+DO: Punta Cana; Santo Domingo; La Romana; Samaná; Puerto Plata
+PR: San Juan
+JM: Montego Bay; Kingston; Negril; Ocho Rios
+BS: Nassau
+AW: Oranjestad=Oranjestad/Aruba
+CW: Willemstad=Willemstad/Curaçao@12.1224,-68.8824,
+BB: Bridgetown
+GT: Guatemala City=Cidade da Guatemala/Ciudad de Guatemala; Antigua Guatemala; Flores
+JP: Tokyo=Tóquio/Tokyo; Kyoto=Quioto/Kyoto; Osaka; Hiroshima; Nara-shi=Nara; Hakone; Sapporo; Fukuoka; Nagoya; Yokohama; Kobe; Nikkō=Nikko; Kanazawa; Nagasaki; Naha=Okinawa/Naha; Takayama; Kamakura; Fujikawaguchiko=Monte Fuji/Fujikawaguchiko
+KR: Seoul=Seul/Seoul; Busan; Jeju City=Jeju; Incheon; Gyeongju; Daegu
+CN: Beijing=Pequim/Beijing; Shanghai=Xangai/Shanghai@31.2304,121.4737,Xangai; Guangzhou=Cantão/Guangzhou; Shenzhen; Xi’an=Xi'an; Chengdu; Hangzhou; Suzhou@31.2989,120.5853,Jiangsu; Guilin; Chongqing@29.563,106.5516,Chongqing; Zhangjiajie; Lhasa
+HK: Hong Kong@22.3193,114.1694,
+MO: Macau@22.1987,113.5439,
+TW: Taipei=Taipé/Taipei; Kaohsiung
+SG: Singapore=Singapura/Singapore
+TH: Bangkok=Bangkok/Banguecoque; Phuket=Phuket; Chiang Mai; Krabi; Ko Samui=Koh Samui; Pattaya; Chiang Rai; Ko Phi Phi=Koh Phi Phi@7.7407,98.7784,Krabi; Phra Nakhon Si Ayutthaya=Ayutthaya; Hua Hin; Ko Tao=Koh Tao@10.0956,99.8404,Surat Thani
+ID: Denpasar=Bali/Denpasar; Ubud; Jakarta=Jacarta/Jakarta@-6.2088,106.8456,DKI Jakarta; Kuta; Seminyak@-8.6913,115.1682,Bali; Yogyakarta; Lombok@-8.65,116.3249,Nusa Tenggara Barat; Canggu@-8.6478,115.1385,Bali; Uluwatu@-8.8291,115.0849,Bali; Labuan Bajo; Mataram
+VN: Hanoi=Hanói/Hanoi@21.0278,105.8342,Hanoi; Ho Chi Minh City=Ho Chi Minh/Saigon; Da Nang; Hội An=Hoi An; Huế=Hue; Nha Trang; Hạ Long=Ha Long; Sa Pa=Sapa
+KH: Siem Reap=Siem Reap/Angkor; Phnom Penh=Phnom Penh; Sihanoukville
+LA: Luang Prabang; Vientiane; Vangviang=Vang Vieng
+MY: Kuala Lumpur; George Town=George Town/Penang; Langkawi; Malacca=Malaca; Kota Kinabalu
+PH: Manila; Cebu City=Cebu; El Nido; Coron; Boracay@11.9674,121.9248,Aklan; Puerto Princesa
+IN: Delhi=Délhi/Nova Délhi/Delhi; New Delhi=Nova Délhi/New Delhi; Mumbai=Mumbai/Bombaim; Agra; Jaipur; Varanasi; Udaipur#Rajasthan; Rishikesh; Bengaluru=Bangalore/Bengaluru; Kolkata=Calcutá/Kolkata; Chennai; Amritsar; Jodhpur#Rajasthan; Panaji=Goa/Panaji
+NP: Kathmandu=Catmandu/Kathmandu; Pokhara@28.2096,83.9856,Gandaki
+LK: Colombo; Kandy; Galle; Sigiriya
+MV: Male=Malé/Maldivas
+AE: Dubai; Abu Dhabi; Sharjah; Ras Al Khaimah
+QA: Doha
+IL: Jerusalem=Jerusalém/Jerusalem; Tel Aviv; Haifa; Eilat; Nazareth=Nazaré/Nazareth; Tiberias=Tiberíades
+JO: Amman=Amã/Amman; Petra; Aqaba
+LB: Beirut=Beirute
+EG: Cairo; Luxor; Aswan=Assuã/Aswan; Hurghada; Sharm el-Sheikh=Sharm El Sheikh; Alexandria; Giza=Gizé; Dahab
+MA: Marrakesh=Marrakech/Marraquexe; Casablanca; Fes=Fez/Fès; Chefchaouene=Chefchaouen; Tangier=Tânger/Tanger; Rabat; Essaouira; Merzouga@31.0802,-4.0134,Drâa-Tafilalet; Agadir; Ouarzazate; Meknes
+TN: Tunis=Túnis/Tunis; Sousse
+ZA: Cape Town=Cidade do Cabo/Cape Town; Johannesburg=Joanesburgo/Johannesburg; Durban; Pretoria=Pretória; Stellenbosch; Knysna; Port Elizabeth; Franschhoek@-33.8975,19.1523,Western Cape; Hermanus
+KE: Nairobi; Mombasa=Mombaça/Mombasa
+TZ: Zanzibar; Arusha; Dar es Salaam; Moshi#Kilimanjaro; Dodoma
+NA: Windhoek; Swakopmund
+MZ: Maputo; Inhambane; Vilankulo@-21.9986,35.3131,Inhambane
+AO: Luanda; Benguela; Lubango
+CV: Praia; Mindelo; Santa Maria; Sal Rei
+ZW: Harare; Victoria Falls=Victoria Falls/Cataratas de Vitória
+MU: Port Louis
+SC: Victoria
+MG: Antananarivo@-18.8792,47.5079,Antananarivo; Nosy Be@-13.3205,48.2617,Diana
+SN: Dakar=Dacar/Dakar
+GH: Accra=Acra
+NG: Lagos; Abuja
+ET: Addis Ababa=Adis Abeba
+AU: Sydney=Sydney/Sidney; Melbourne; Brisbane; Perth#Western Australia; Gold Coast; Cairns; Adelaide; Canberra=Camberra; Hobart; Byron Bay; Darwin; Alice Springs; Yulara=Uluru/Yulara; Noosa Heads
+NZ: Auckland; Queenstown; Wellington; Christchurch; Rotorua; Wanaka; Te Anau; Taupo
+FJ: Nadi; Suva
+PF: Papeete=Papeete/Taiti; Vaitape=Bora Bora/Vaitape@-16.5069,-151.75,
+GE: Tbilisi=Tbilisi/Tiblíssi; Batumi
+AM: Yerevan=Erevan/Yerevan
+AZ: Baku
+UZ: Tashkent; Samarkand=Samarcanda; Bukhara=Bucara
+VA: Vatican City=Cidade do Vaticano/Vaticano@41.9022,12.4539,
+BR: São Paulo; Rio de Janeiro; Salvador; Belo Horizonte; Florianópolis=Florianópolis/Floripa; Porto Alegre; Recife; Fortaleza; Natal; Maceió; Brasília; Curitiba; Gramado; Foz do Iguaçu; Porto Seguro; Armação dos Búzios=Búzios/Armação dos Búzios; João Pessoa; Belém#Pará; Manaus; Vitória; Goiânia; São Luís; Aracaju; Campinas; Santos; Ouro Preto; Paraty=Paraty/Parati; Angra dos Reis; Fernando de Noronha; Bonito#Mato Grosso do Sul; Caldas Novas; Campos do Jordão; Balneário Camboriú; Cabo Frio; Arraial do Cabo; Ilhabela; Ubatuba; Guarujá; Petrópolis; Tiradentes; Ipojuca=Ipojuca/Porto de Galinhas; Maragogi; Jijoca de Jericoacoara=Jijoca de Jericoacoara/Jericoacoara; Lençóis; Itacaré; Tibau do Sul=Tibau do Sul/Praia da Pipa/Pipa; Barreirinhas=Barreirinhas/Lençóis Maranhenses; Cuiabá; Campo Grande#Mato Grosso do Sul; Teresina; Palmas#Tocantins; Porto Velho; Rio Branco#Acre; Macapá; Boa Vista#Roraima; Canela; Bento Gonçalves; Blumenau; Joinville; Penha=Penha/Beto Carrero; Vinhedo; Jaguariúna; Barretos; Aparecida#São Paulo; Olímpia; Ribeirão Preto; São José dos Campos; Sorocaba; Uberlândia; Juiz de Fora; Diamantina; Brumadinho=Brumadinho/Inhotim; Capitólio; Camanducaia=Camanducaia/Monte Verde; Alto Paraíso de Goiás=Alto Paraíso de Goiás/Chapada dos Veadeiros; Pirenópolis; Cairu=Cairu/Morro de São Paulo/Boipeba; Japaratinga; São Miguel dos Milagres; Londrina; Maringá; Monte Sião; Poços de Caldas; Holambra; São Roque; Niterói; Teresópolis; Penedo; Torres; Bombinhas; Garopaba; Imbituba; Olinda
+SX: Philipsburg=Philipsburg/St. Maarten@18.026,-63.0458,
+TC: Providenciales=Providenciales/Turks e Caicos@21.774,-72.265,
+GI: Gibraltar@36.1408,-5.3536,
+DZ: Algiers=Argel/Algiers
+IR: Tehran=Teerã/Tehran; Isfahan=Isfahan/Esfahan; Shiraz
+IQ: Baghdad=Bagdá/Baghdad
+SA: Riyadh=Riad/Riyadh; Mecca=Meca/Mecca; Medina; Jeddah=Jidá/Jeddah
+OM: Muscat=Mascate/Muscat
+SY: Damascus=Damasco
+BD: Dhaka=Daca/Dhaka
+MM: Yangon=Yangon/Rangum; Bagan@21.1717,94.8585,Mandalay
+BT: Thimphu=Timbu/Thimphu
+MN: Ulan Bator=Ulan Bator/Ulaanbaatar
+KZ: Almaty; Astana@51.1694,71.4491,
+MK: Skopje=Escópia/Skopje; Ohrid
+MD: Chisinau=Chisinau/Quixinau
+BY: Minsk
+AD: Andorra la Vella=Andorra-a-Velha/Andorra la Vella
+SV: San Salvador
+HN: Tegucigalpa; Roatán
+NI: Managua=Manágua; Granada; León
+BZ: Belize City=Cidade de Belize/Belize City; San Pedro; Caye Caulker@17.7425,-88.0249,Belize
+TT: Port of Spain=Porto de Espanha/Port of Spain
+SR: Paramaribo
+GY: Georgetown
+GF: Cayenne=Caiena/Cayenne
+GW: Bissau
+ST: São Tomé
+CI: Abidjan
+CD: Kinshasa
+CM: Yaoundé=Iaundé/Yaoundé
+UG: Kampala
+RW: Kigali
+ZM: Livingstone; Lusaka
+BW: Maun; Gaborone

@@ -14,9 +14,6 @@
 .j-status.planejada{color:var(--blue-med);background:var(--blue-pale)}
 .j-status.cancelada{color:var(--ink-2)}
 .j-notice{color:var(--warning);font-size:12px}
-.j-stops>div{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:12px 0}
-.j-stops>div span{font-size:13px;color:var(--ink-2)}
-.j-stops>div span:last-child{margin-left:auto}
 .j-original{margin-top:20px;padding-top:15px;border-top:1px solid var(--line)}
 .j-original summary{cursor:pointer;font-weight:600}
 /* The editor's controls stay outside its scrollable form. */
@@ -51,21 +48,6 @@ body.journey-editor-open .content { display: flex; overflow: hidden; padding-blo
 .j-editor-page #plan-editor-panel .add-city-btn:hover { border-color: var(--blue-med); background: var(--blue-pale); }
 
 .j-editor-page #plan-editor-panel .city-blocks { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; min-width: 0; max-height: none; margin: 0; padding: 0; overflow: visible; }
-.j-editor-page #plan-editor-panel .j-stop-tabs { display: flex; align-items: center; gap: 4px; min-width: 0; padding: 1px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
-.j-editor-page #plan-editor-panel .j-stop-tab { display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; padding: 0; border-radius: 8px; background: transparent; text-align: center; }
-.j-editor-page #plan-editor-panel .j-stop-ordinal { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 7px; background: var(--white); color: var(--ink-2); font-size: 12px; font-weight: 700; line-height: 1; }
-.j-editor-page #plan-editor-panel .j-stop-tab[aria-selected="true"] .j-stop-ordinal { border-color: #a8d7eb; background: var(--blue-pale); color: var(--blue-dark); }
-.j-editor-page #plan-editor-panel .j-stop-tab:focus-visible { outline-offset: -2px; }
-.j-editor-page #plan-editor-panel .j-stop-pool { display: none !important; }
-.j-editor-page #plan-editor-panel .city-block { min-width: 0; margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
-.j-editor-page #plan-editor-panel .city-block-header { display: flex; justify-content: flex-end; margin: 0 0 4px; }
-.j-editor-page #plan-editor-panel .city-block-header:empty { display: none; }
-.j-editor-page #plan-editor-panel .city-block .remove-city-btn { flex: 0 0 auto; width: 40px; height: 40px; margin: 0; }
-.j-editor-page #plan-editor-panel .city-block-grid,
-.j-editor-page #plan-editor-panel .city-block-grid.compact-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: end; gap: 10px; }
-.j-editor-page #plan-editor-panel .city-block-grid > .field { grid-column: auto; }
-.j-editor-page .j-stop-period { min-height: 42px; margin-top: 10px; padding-inline: 10px; font-size: 13px; }
-.j-editor-page .j-stop-period[hidden] { display: none; }
 .j-editor-page #plan-editor-panel :is(.form-input,.control,.tag-input-area) { width: 100%; min-width: 0; min-height: 42px; border-radius: 8px; }
 .j-editor-page #plan-editor-panel .j-notes textarea { min-height: 64px; resize: vertical; }
 
@@ -112,11 +94,9 @@ button:disabled{opacity:.6;cursor:wait}
   .j-editor-page #plan-editor-panel .tag-text-input { min-width: 0; }
   .j-editor-page #plan-editor-panel :is(.form-input,.control,.tag-input-area) { min-height: 44px; }
   #journey-editor-footer .draft-actions .icon-action-btn { flex: 0 0 44px; width: 44px; min-height: 44px; }
-  .j-editor-page #plan-editor-panel .add-city-btn, .j-editor-page #plan-editor-panel .city-block .remove-city-btn { min-height: 44px; }
+  .j-editor-page #plan-editor-panel .add-city-btn { min-height: 44px; }
   #journey-editor-footer .form-actions-row { width: 100%; }
   #journey-editor-footer #save-plan-btn { width: 100%; }
-  .j-stops>div{align-items:flex-start;flex-wrap:wrap;gap:5px 10px}
-  .j-stops>div span:last-child{width:100%;margin:0}
   .j-notice{max-width:120px;text-align:right;font-size:11px}
 }
 /* Date range shared by the trip and the optional stop periods. */
@@ -126,8 +106,6 @@ button:disabled{opacity:.6;cursor:wait}
 .j-period-trigger svg { width: 18px; height: 18px; color: var(--blue-med); }
 #j-period-label { display: block; color: var(--ink-2); font-size: 12px; font-weight: 600; }
 #j-period-value { display: block; margin-top: 3px; font-size: 14px; font-weight: 700; }
-.j-period-inheritance { display: block; margin-top: 5px; color: var(--ink-2); font-size: 12px; }
-.j-period-inheritance[hidden] { display: none; }
 .j-date-dialog { width: min(420px, calc(100% - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 14px; overflow: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--white); color: var(--ink); box-shadow: var(--shadow-md); }
 .j-date-dialog::backdrop { background: rgba(10, 47, 76, .52); }
 .j-date-header, .j-date-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
