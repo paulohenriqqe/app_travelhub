@@ -127,15 +127,21 @@ const Journeys = (() => {
     $('cancel-plan-edit-btn').style.display='none';
     $('j-editor-body').appendChild($('plan-editor-panel'));
     $('j-editor-notes').value=j.itinerary.notes || '';
-    $('plan-editor-panel').insertBefore($('j-editor-notes').closest('label'),$('plan-editor-panel').querySelector('.form-actions-row'));
+    const notesField=$('j-editor-notes').closest('label');
+    notesField.classList.add('journey-field-notes');
+    $('plan-editor-panel').querySelector('.plan-form-grid').appendChild(notesField);
     $('j-editor-title').textContent=status==='concluida' && existing?.status==='planejada'?'Concluir viagem':existing?'Editar viagem':'Nova viagem';
     switchView('journey-editor');
     $('plan-name').focus();
   }
+  function restoreJourneyNotes() {
+    const home=$('j-editor-notes-home'),field=$('j-editor-notes')?.closest('label');
+    if(home && field && field.parentElement!==home)home.appendChild(field);
+  }
   function closeEditor() {
     if(busy)return false;
     if(editor && editorDirty() && !confirm('Descartar as alterações desta viagem?'))return false;
-    restorePlanEditorPanel();editor=null;
+    restoreJourneyNotes();restorePlanEditorPanel();editor=null;
     if(deferredProject){deferredProject=false;project();}
     switchView(editorReturnView || 'dashboard');
     return true;
@@ -169,7 +175,7 @@ const Journeys = (() => {
       busy=true;$('save-plan-btn').disabled=true;$('j-editor-back').disabled=true;$('j-editor-body').inert=true;$('j-editor-mode').inert=true;$('j-editor-notes').disabled=true;$('plan-message').textContent='Salvando…';
       const persisted=await request({action:'save_journey',schemaVersion:2,requestId:editor.requestId,payload:{journey:j,expectedVersion:editor.journey.version || 0}});
       records=[...records.filter(r=>r.id!==persisted.id),M.normalize(persisted)];
-      busy=false;restorePlanEditorPanel();editor=null;project();switchView(editorReturnView || 'dashboard');detail(persisted.id);showToast('Viagem salva.','success');
+      busy=false;restoreJourneyNotes();restorePlanEditorPanel();editor=null;project();switchView(editorReturnView || 'dashboard');detail(persisted.id);showToast('Viagem salva.','success');
     } catch(e) {$('plan-message').textContent=e.message;showToast(e.message,'error');}
     finally {busy=false;$('save-plan-btn').disabled=false;$('j-editor-back').disabled=false;$('j-editor-body').inert=false;$('j-editor-mode').inert=false;$('j-editor-notes').disabled=false;}
   }
@@ -191,7 +197,8 @@ const Journeys = (() => {
     container.innerHTML=`<div class="j-toolbar"><div id="journeys-status" class="j-filters"></div>${button('Atualizar','refresh')}</div><div class="j-search"><input id="j-search" class="control" placeholder="Buscar viagem, cidade ou companhia" aria-label="Buscar viagens"><select id="j-year" class="control" aria-label="Ano"></select><select id="j-region" class="control" aria-label="Região"></select><select id="j-tag" class="control" aria-label="Tag"></select>${button('Limpar','clear')}</div><div id="j-error" role="alert"></div><p id="j-count"></p><div id="journeys-list"></div>`;
     document.querySelector('.content').appendChild(container);
     const editorPage=document.createElement('section');editorPage.id='view-journey-editor';editorPage.className='view j-editor-page';
-    editorPage.innerHTML=`<div class="j-editor-page-head"><button class="secondary-action" id="j-editor-back" type="button" data-journey-action="back"><i data-lucide="arrow-left"></i> Voltar</button><h2 id="j-editor-title">Nova viagem</h2></div><div id="j-editor-mode"></div><div id="j-editor-body"></div><label class="j-notes">Anotações<textarea id="j-editor-notes" class="control" rows="3"></textarea></label>`;
+    editorPage.innerHTML=`<div class="j-editor-page-head"><button class="secondary-action" id="j-editor-back" type="button" data-journey-action="back"><i data-lucide="arrow-left"></i> Voltar</button><h2 id="j-editor-title" class="j-editor-page-title">Nova viagem</h2><div id="j-editor-mode"></div></div><div id="j-editor-body"></div><div id="j-editor-notes-home"><label class="j-notes">Anotações<textarea id="j-editor-notes" class="control" rows="3"></textarea></label></div>`;
+    [['plan-name','journey-field-name'],['plan-city-blocks','journey-field-destinations'],['plan-start','journey-field-start'],['plan-end','journey-field-end'],['plan-tags-area','journey-field-tags'],['plan-companions-area','journey-field-companions'],['plan-artists-area','journey-field-artists'],['plan-status','journey-field-status']].forEach(([id,className])=>$(id)?.closest('.field')?.classList.add(className));
     document.querySelector('.content').appendChild(editorPage);
     $('j-search').addEventListener('input',e=>{query=e.target.value;render();});
     $('j-year').addEventListener('change',e=>{year=e.target.value;render();});$('j-region').addEventListener('change',e=>{region=e.target.value;render();});$('j-tag').addEventListener('change',e=>{tag=e.target.value;render();});
