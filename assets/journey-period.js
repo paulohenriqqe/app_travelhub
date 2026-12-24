@@ -8,13 +8,13 @@ function createJourneyPeriodPicker() {
   const dialog = document.createElement('dialog');
   dialog.className = 'j-date-dialog';
   dialog.setAttribute('aria-labelledby', 'j-date-title');
-  dialog.innerHTML = `<div class="j-date-header"><h2 id="j-date-title"></h2><button type="button" class="secondary-action" data-date-close aria-label="Fechar calendário">×</button></div>
-    <div class="j-date-edges"><button type="button" class="secondary-action" data-date-edge="start"></button><button type="button" class="secondary-action" data-date-edge="end"></button></div>
+  dialog.innerHTML = `<div class="j-date-header"><h2 id="j-date-title"></h2><button type="button" class="icon-button" data-date-close aria-label="Fechar calendário"><i data-lucide="x"></i></button></div>
+    <div class="j-date-edges segmented"><button type="button" data-date-edge="start"></button><button type="button" data-date-edge="end"></button></div>
     <p class="j-date-hint" role="status"></p>
-    <div class="j-date-nav"><button type="button" class="secondary-action" data-date-shift="-1" aria-label="Mês anterior">‹</button><select class="control" aria-label="Mês"></select><select class="control" aria-label="Ano"></select><button type="button" class="secondary-action" data-date-shift="1" aria-label="Próximo mês">›</button></div>
+    <div class="j-date-nav"><button type="button" class="icon-button" data-date-shift="-1" aria-label="Mês anterior"><i data-lucide="chevron-left"></i></button><select aria-label="Mês"></select><select aria-label="Ano"></select><button type="button" class="icon-button" data-date-shift="1" aria-label="Próximo mês"><i data-lucide="chevron-right"></i></button></div>
     <div class="j-date-week" aria-hidden="true"><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span></div>
     <div class="j-date-grid" role="group" aria-label="Dias do mês"></div>
-    <div class="j-date-actions"><button type="button" class="text-action" data-date-clear>Limpar datas</button><button type="button" class="primary-action" data-date-apply>Aplicar datas</button></div>`;
+    <div class="j-date-actions"><button type="button" class="link" data-date-clear>Limpar datas</button><button type="button" class="button" data-date-apply>Aplicar datas</button></div>`;
   document.body.appendChild(dialog);
   const months = new Intl.DateTimeFormat('pt-BR', { month: 'long', timeZone: 'UTC' });
   const spokenDate = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'full', timeZone: 'UTC' });
@@ -49,6 +49,7 @@ function createJourneyPeriodPicker() {
       const label = edge === 'start' ? config.startLabel : config.endLabel;
       control.textContent = range[edge] ? `${label} ${formatJourneyPeriod(range[edge])}` : label;
       control.setAttribute('aria-pressed', String(activeEdge === edge));
+      control.classList.toggle('active', activeEdge === edge);
       control.disabled = edge === 'end' && !range.start;
     }
     find('.j-date-hint').textContent = activeEdge === 'start' ? config.startHint : config.endHint;
@@ -120,6 +121,7 @@ function createJourneyPeriodPicker() {
       find('#j-date-title').textContent = options.title;
       move(parse(range.start || options.min || today));
       dialog.showModal();
+      refreshIcons();
       const firstDay = find('.j-date-grid button[tabindex="0"]');
       (firstDay || month).focus();
     }

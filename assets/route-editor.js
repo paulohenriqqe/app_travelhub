@@ -14,30 +14,32 @@ const RouteEditor = (() => {
     const [start, end] = period(), id = escapeHtml(String(stop.id)), single = stops.length === 1;
     const whole = single && start && !stop.stopDateOverride;
     const dates = whole ? '' : range(stop.stopStart, stop.stopEnd);
-    const where = [isBrazilCountry(stop.country) ? stop.region : stop.country, dates].filter(Boolean).join(' · ');
+    const where = [isBrazilCountry(stop.country) ? stop.region : stop.country, dates].filter(Boolean).join(', ');
     const count = stop.destinationDays || (stop.stopStart && !whole ? JourneyRoute.daysOf(stop) : '');
     const placeholder = whole ? JourneyRoute.span(start, end) : '–';
     const isOpen = opened === String(stop.id);
-    const tool = (action, icon, label, disabled) => `<button type="button" data-route="${action}" data-id="${id}"${disabled ? ' disabled' : ''}${label ? '' : ` aria-label="${action === 'up' ? 'Subir' : 'Descer'} ${escapeHtml(stop.city)}"`}><i data-lucide="${icon}" aria-hidden="true"></i>${label}</button>`;
-    return `<li class="rt-stop${isOpen ? ' is-open' : ''}">
-      <button type="button" class="rt-main" data-route="open" data-id="${id}" aria-expanded="${isOpen}"><span class="rt-num">${index + 1}</span><span class="rt-text"><strong>${escapeHtml(stop.city || 'Cidade a definir')}</strong><small>${escapeHtml(where)}</small></span></button>
-      <div class="rt-days" role="group" aria-label="Dias em ${escapeHtml(stop.city)}"><button type="button" data-route="less" data-id="${id}" aria-label="Menos um dia"${count > 1 ? '' : ' disabled'}><i data-lucide="minus"></i></button><label><input type="text" inputmode="numeric" maxlength="3" data-route-days="${id}" value="${count}" placeholder="${placeholder}" aria-label="Dias"><span>${Number(count || placeholder) === 1 ? 'dia' : 'dias'}</span></label><button type="button" data-route="more" data-id="${id}" aria-label="Mais um dia"><i data-lucide="plus"></i></button></div>
-      ${isOpen ? `<div class="rt-tools">${single ? '' : tool('up', 'arrow-up', '', !index) + tool('down', 'arrow-down', '', index === stops.length - 1)}${tool('dates', 'calendar-days', 'Datas')}${tool('swap', 'pencil', 'Trocar')}${tool('remove', 'trash-2', 'Remover')}</div>` : ''}
+    const tool = (action, label, icon = '', disabled = false) => `<button type="button" data-route="${action}" data-id="${id}"${disabled ? ' disabled' : ''}${icon ? ` aria-label="${label} ${escapeHtml(stop.city)}"` : ''}>${icon ? `<i data-lucide="${icon}" aria-hidden="true"></i>` : `<span>${label}</span>`}</button>`;
+    return `<li class="stop">
+      <button type="button" class="stop-line" data-route="open" data-id="${id}" aria-expanded="${isOpen}"><span class="row-text"><strong>${escapeHtml(stop.city || 'Cidade a definir')}</strong><small>${escapeHtml(where)}</small></span></button>
+      <div class="stepper" role="group" aria-label="Dias em ${escapeHtml(stop.city)}"><button type="button" data-route="less" data-id="${id}" aria-label="Menos um dia"${count > 1 ? '' : ' disabled'}><i data-lucide="minus"></i></button><input type="text" inputmode="numeric" maxlength="3" data-route-days="${id}" value="${count}" placeholder="${placeholder}" aria-label="Dias"><button type="button" data-route="more" data-id="${id}" aria-label="Mais um dia"><i data-lucide="plus"></i></button></div>
+      ${isOpen ? `<div class="stop-tools">${single ? '' : tool('up', 'Subir', 'arrow-up', !index) + tool('down', 'Descer', 'arrow-down', index === stops.length - 1)}${tool('dates', 'Datas')}${tool('swap', 'Trocar')}${tool('remove', 'Remover')}</div>` : ''}
     </li>`;
   }
   function balance(stops) {
     const [start, end] = period();
     if (!start || stops.length < 2) return '';
-    const { total, used, open, left, over, last } = JourneyRoute.summary(stops, start, end);
-    if (over) return `<p class="rt-balance is-over" role="status"><span>Passa ${days(over)} da volta</span><button type="button" class="text-action" data-route="extend" data-id="${last}">Voltar em ${dayMonth(last)}</button></p>`;
-    if (open && left >= open) return `<p class="rt-balance" role="status"><span>Faltam ${days(left)}</span><button type="button" class="text-action" data-route="share">Dividir entre ${open} ${open === 1 ? 'cidade' : 'cidades'}</button></p>`;
-    return `<p class="rt-balance" role="status"><span>${used === total ? `${days(total)} distribuídos` : `${used} de ${days(total)}`}</span></p>`;
+    const { open, left, over, last } = JourneyRoute.summary(stops, start, end);
+    if (over) return `<p class="notice over" role="status"><span>Passa ${days(over)} da volta</span><button type="button" data-route="extend" data-id="${last}">Voltar em ${dayMonth(last)}</button></p>`;
+    if (open && left >= open) return `<p class="notice" role="status"><span>${left === 1 ? 'Falta' : 'Faltam'} ${days(left)}</span><button type="button" data-route="share">Dividir entre ${open} ${open === 1 ? 'cidade' : 'cidades'}</button></p>`;
+    return '';
   }
   function render() {
     if (!root) return;
     const stops = state.formPlanCities, [start, end] = period(), several = stops.length > 1;
-    const cap = (icon, date, text) => `<li class="rt-cap"><i data-lucide="${icon}" aria-hidden="true"></i><span>${date ? `<b>${dayMonth(date)}</b> ` : ''}${escapeHtml(text)}</span></li>`;
-    root.innerHTML = stops.length ? `<ol class="rt-list">${several ? cap('plane-landing', start, `chega em ${stops[0].city}`) : ''}${stops.map(rowMarkup).join('')}${several ? cap('plane-takeoff', end, `volta de ${stops.at(-1).city}`) : ''}</ol>${balance(stops)}` : '';
+    const cap = (icon, date, text) => `<p class="road-end"><i data-lucide="${icon}" aria-hidden="true"></i><span>${date ? `<b>${dayMonth(date)}</b> ` : ''}${escapeHtml(text)}</span></p>`;
+    const total = document.getElementById('route-total');
+    if (total) total.textContent = several && start ? `${JourneyRoute.summary(stops, start, end).used} de ${days(JourneyRoute.span(start, end))}` : '';
+    root.innerHTML = stops.length ? `<div>${several ? cap('plane-landing', start, `chega em ${stops[0].city}`) : ''}<ol class="road">${stops.map(rowMarkup).join('')}</ol>${several ? cap('plane-takeoff', end, `volta de ${stops.at(-1).city}`) : ''}</div>${balance(stops)}` : '';
     refreshIcons();
   }
   function add(location = {}) {
@@ -49,7 +51,7 @@ const RouteEditor = (() => {
     setStops([...state.formPlanCities, { id, ...buildLocationDraft({ ...location, stopId: location.stopId || crypto.randomUUID() }) }]);
   }
   function openPicker(trigger) {
-    CityPicker.open({ title: 'Adicionar cidades', multiple: true, trigger, onPick: add, trail: () => { const names = state.formPlanCities.map(stop => stop.city); return names.length > 2 ? `${names.length} cidades · ${names.slice(-2).join(' → ')}` : names.join(' → '); } });
+    CityPicker.open({ title: 'Adicionar cidades', multiple: true, trigger, onPick: add, trail: () => { const names = state.formPlanCities.map(stop => stop.city); return names.length > 2 ? `${names.length} cidades, a última é ${names.at(-1)}` : names.join(' e '); } });
   }
   function changeDays(stop, value) {
     const count = Math.min(Math.max(Number.parseInt(value, 10) || 0, 0), 999) || null;
