@@ -1,7 +1,8 @@
 /* One canonical collection; legacy map/chart renderers receive read-only stop projections. */
 const Journeys = (() => {
+  let periodPicker;
   const M=TravelHubModel, labels={planejada:'Planejada',concluida:'Concluída',cancelada:'Cancelada'};
-  let records=[], facetRecords=null, filter='', query='', year='', region='', tag='', order='recent', editor=null, editorReturnView='dashboard', busy=false, error='', loaded=false, itineraryReturn=false, readOnly=false, loading=false, deferredProject=false, revision=0;
+  let records=[], facetRecords=null, filter='', query='', year='', region='', tag='', order='recent', editor=null, editorReturnView='dashboard', busy=false, error='', loaded=false, itineraryReturn=false, writeSchema=null, loading=false, deferredProject=false, revision=0;
   const $=id=>document.getElementById(id), esc=value=>escapeHtml(value);
   const uuid=()=>crypto.randomUUID();
   const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -21,40 +22,63 @@ const Journeys = (() => {
     applyFilters(); render(); updateSyncPill();
     if(persist)writeCachedJourneys({journeys:records});
   }
-  async function request(body) {
-    if(readOnly)throw new Error('Gravação indisponível. A integração precisa ser publicada no Google. Seus dados continuam no formulário.');
+  async function request(command) {
+    if(!writeSchema){
+      try { acceptData(await loadApiJourneyData()); }
+      catch { throw new Error('Não foi possível conectar à gravação. Seus dados continuam no formulário.'); }
+    }
+    if(!writeSchema)throw new Error('A integração está em modo de leitura. Seus dados continuam no formulário.');
+    const body={...command,schemaVersion:writeSchema};
     try {return await send(body);}
     catch(error) {
-      // A lost HTTP response is confirmed only by this exact persisted request and content.
-      try {const saved=confirmedJourneyFromReceipt(await loadPublishedJourneyData(),body,M);if(saved)return saved;}catch {}
+      // Only an exact persisted receipt can confirm a save with a lost response.
+      try {
+        const data=body.schemaVersion===3 ? await loadApiJourneyData() : await loadPublishedJourneyData();
+        const saved=confirmedJourneyFromReceipt(data,body,M);
+        if(saved)return saved;
+      }catch {}
       throw error;
     }
   }
   async function send(body) {
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
-    let response;
-    try {response=await fetch(`${GOOGLE_SCRIPT_URL}?t=${Date.now()}`, {method:'POST',cache:'no-store',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),signal:controller.signal});}
-    catch {throw new Error('Sem confirmação de gravação. Seus dados continuam no formulário; tente novamente.');}
-    finally {clearTimeout(timer);}
-    let data;
-    try { data=await response.json(); } catch { throw new Error('Resposta inválida. A gravação não foi confirmada; tente novamente.'); }
-    if(!response.ok || data.ok!==true) throw new Error(data.message || 'Não foi possível confirmar a gravação.');
-    if(data.schemaVersion!==2 || data.requestId!==body.requestId || data.journey?.id!==body.payload.journey.id || !Number.isInteger(data.version) || data.journey.version!==data.version) throw new Error('A confirmação recebida está incompleta. Tente novamente.');
-    return data.journey;
+    const url=new URL(GOOGLE_SCRIPT_URL);
+    url.searchParams.set('schemaVersion',String(body.schemaVersion));
+    url.searchParams.set('t',String(Date.now()));
+    try {
+      let response;
+      try {response=await fetch(url.href,{method:'POST',cache:'no-store',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),signal:controller.signal});}
+      catch {throw new Error('Sem confirmação de gravação. Seus dados continuam no formulário. Tente novamente.');}
+      let data;
+      try {data=await response.json();} catch {throw new Error('Resposta inválida. A gravação não foi confirmada. Tente novamente.');}
+      if(response.ok && data.ok===false){
+        if(/atualize.*nova base/i.test(data.message || ''))writeSchema=null;
+        throw new Error(data.message || 'A integração recusou a gravação.');
+      }
+      if(!response.ok || data.ok!==true || data.schemaVersion!==body.schemaVersion || data.requestId!==body.requestId || data.journey?.id!==body.payload.journey.id || !Number.isInteger(data.version) || data.journey.version!==data.version){
+        throw new Error('A gravação não foi confirmada. Seus dados continuam no formulário. Tente novamente.');
+      }
+      return data.journey;
+    } finally {clearTimeout(timer);}
   }
   function acceptData(data) {
-    if(data.ok!==true || data.schemaVersion!==2 || !Array.isArray(data.journeys))throw new Error('Não foi possível carregar as viagens.');
+    if(data.ok!==true || ![2,3].includes(data.schemaVersion) || !Array.isArray(data.journeys))throw new Error('Não foi possível carregar as viagens.');
     const ids=new Set();
     const incoming=data.journeys.map(raw=>{
-      const {requests,sourceRefs,...value}=raw,j=M.normalize(value);
+      const {requests,lastRequestId,sourceRefs,...value}=raw,j=M.normalize(value);
       if(ids.has(j.id))throw new Error('A base contém identificadores duplicados.');
       ids.add(j.id);return j;
     });
     const next=mergeJourneyVersions(records,incoming),changed=!loaded || JSON.stringify(next)!==JSON.stringify(records);
-    records=next;readOnly=data.readOnly===true;loaded=true;error='';
+    records=next;loaded=true;error='';
+    if(data.source==='api')writeSchema=data.readOnly ? null : data.schemaVersion;
     document.body.classList.remove('journeys-loading');
     if(changed){if(editor || busy){deferredProject=true;}else project(!data.cached);}
-    if(!data.cached){writeCachedJourneys({journeys:records});$('sync-text').textContent='Atualizado';$('sync-pill').className='sync-pill online';}
+    if(!data.cached){
+      writeCachedJourneys({journeys:records});
+      $('sync-text').textContent=writeSchema ? 'Atualizado' : 'Dados em leitura';
+      $('sync-pill').className=writeSchema ? 'sync-pill online' : 'sync-pill warning';
+    }
   }
   async function load() {
     if(loading)return;
@@ -219,7 +243,13 @@ const Journeys = (() => {
     state.formPlanTags=[...j.tags];state.formPlanArtists=[...j.artists];state.formPlanCompanions=[...j.travelers];
     state.currentPlanDraftItinerary=M.clone(j.itinerary);
     state.formPlanCities=[];planCityBlockCounter=0;$('plan-city-blocks').innerHTML='';
-    (j.locations.length?j.locations:[{}]).forEach(l=>addPlanCityBlock({...l,stopId:l.id || uuid(),stopStart:l.startDate||'',stopEnd:l.endDate||'',stopMetadata:{tags:l.tags,artists:l.artists,travelers:l.travelers}}));
+    (j.locations.length?j.locations:[{}]).forEach(location=>{
+      const stopStart=location.startDate || '',stopEnd=location.endDate || '';
+      const matchesTrip=j.locations.length===1 && stopStart===j.startDate && (stopEnd || stopStart)===(j.endDate || j.startDate);
+      addPlanCityBlock({...location,stopId:location.id || uuid(),stopStart,stopEnd,
+        stopDateOverride:Boolean(stopStart || stopEnd) && !matchesTrip,
+        stopMetadata:{tags:location.tags,artists:location.artists,travelers:location.travelers}});
+    });
     renderPlanTaxonomies();
     $('j-editor-title').textContent=status==='concluida' && existing?.status==='planejada'?'Concluir viagem':existing?'Editar viagem':'Nova viagem';
     $('j-editor-mode').innerHTML=existing?`<span class="j-status ${j.status}">${labels[j.status]}</span>`:`<label>Situação <select id="j-create-status"><option value="planejada" ${j.status==='planejada'?'selected':''}>Planejar viagem</option><option value="concluida" ${j.status==='concluida'?'selected':''}>Já realizada</option></select></label>`;
@@ -233,7 +263,14 @@ const Journeys = (() => {
     const grid=$('plan-editor-panel').querySelector('.plan-form-grid');
     const basics=document.createElement('div');
     basics.id='journey-editor-basics';
-    ['plan-name','plan-start','plan-end'].forEach(id=>basics.appendChild($(id).closest('.field')));
+    basics.appendChild($('plan-name').closest('.field'));
+    const period=document.createElement('div');
+    period.className='j-journey-period';
+    period.innerHTML=`<button type="button" class="j-period-trigger" data-journey-action="trip-period" aria-haspopup="dialog" aria-labelledby="j-period-label" aria-describedby="j-period-value"><i data-lucide="calendar-days" aria-hidden="true"></i><span><strong id="j-period-label">Período da viagem</strong><span id="j-period-value"></span></span><span aria-hidden="true">›</span></button><span id="j-period-inheritance" class="j-period-inheritance" hidden>Este período vale para o destino.</span>`;
+    basics.appendChild(period);
+    ['plan-start','plan-end'].forEach(id=>{
+      const field=$(id).closest('.field');field.hidden=true;basics.appendChild(field);
+    });
     grid.prepend(basics);
 
     const side=document.createElement('div');
@@ -250,6 +287,8 @@ const Journeys = (() => {
     footer.append(panel.querySelector('.draft-actions'),panel.querySelector('.form-actions-row'));
     planGrid.after(footer);
     $('j-editor-title').textContent=status==='concluida' && existing?.status==='planejada'?'Concluir viagem':existing?'Editar viagem':'Nova viagem';
+    updatePeriodSummary();
+    refreshIcons();
     switchView('journey-editor');
     $('j-editor-body').scrollTop=0;
     const desktopPointer=window.matchMedia('(min-width: 769px) and (pointer: fine)').matches;
@@ -262,7 +301,9 @@ const Journeys = (() => {
     const basics=$('journey-editor-basics'),side=$('journey-editor-side');
     if(grid && basics && side){
       grid.prepend($('plan-name').closest('.field'));
-      grid.append(...basics.children,...side.querySelectorAll(':scope > .field'));
+      const dates=['plan-start','plan-end'].map(id=>$(id).closest('.field'));
+      dates.forEach(field=>{field.hidden=false;});
+      grid.append(...dates,...side.querySelectorAll(':scope > .field'));
       basics.remove();side.remove();
     }
     const statusField=$('plan-status')?.closest('.field');if(statusField)statusField.hidden=false;
@@ -277,14 +318,37 @@ const Journeys = (() => {
     switchView(editorReturnView || 'dashboard');
     return true;
   }
-  function draft() {
+  function showTripPeriod(trigger) {
+    periodPicker.open({trigger,title:'Período da viagem',startLabel:'Ida',endLabel:'Volta',
+      startHint:'Escolha o dia da ida.',endHint:'Escolha o dia da volta. Para uma viagem de um dia, selecione a mesma data.',
+      start:$('plan-start').value,end:$('plan-end').value,
+      apply:({start,end})=>{
+        $('plan-start').value=start;$('plan-end').value=end;
+        $('plan-message').textContent='';updatePeriodSummary();
+      }});
+  }
+  function editStopPeriod(id,trigger) {
+    const stop=state.formPlanCities.find(item=>String(item.id)===String(id));
+    if(!editor || !stop)return;
+    periodPicker.open({trigger,title:'Datas do destino',startLabel:'Chegada',endLabel:'Saída',
+      startHint:'Escolha o dia da chegada.',endHint:'Escolha o dia da saída.',
+      start:stop.stopStart,end:stop.stopEnd,min:$('plan-start').value,max:$('plan-end').value,
+      apply:({start,end})=>{
+        stop.stopStart=start;stop.stopEnd=end;stop.stopDateOverride=Boolean(start || end);
+        $('plan-message').textContent='';updatePeriodSummary();
+      }});
+  }
+  function draft(applyInheritedDates=false) {
     const j=M.clone(editor.journey);
     j.name=$('plan-name').value;j.startDate=$('plan-start').value;j.endDate=$('plan-end').value;
     j.status=$('j-create-status')?.value || j.status;
     j.tags=[...state.formPlanTags];j.artists=[...state.formPlanArtists];j.travelers=[...state.formPlanCompanions];
     j.locations=state.formPlanCities.filter(l=>l.city || l.region || l.stopStart || l.stopEnd).map(l=>{
-      const result={...l.stopMetadata,...buildLocationDraft(l),id:l.stopId,startDate:l.stopStart||'',endDate:l.stopEnd||''};
-      ['stopId','stopStart','stopEnd','stopMetadata'].forEach(field=>delete result[field]);
+      const inherited=applyInheritedDates && state.formPlanCities.length===1 && !l.stopDateOverride;
+      const result={...l.stopMetadata,...buildLocationDraft(l),id:l.stopId,
+        startDate:inherited ? j.startDate : l.stopStart || '',
+        endDate:inherited ? j.endDate || j.startDate : l.stopEnd || ''};
+      ['stopId','stopStart','stopEnd','stopDateOverride','stopMetadata'].forEach(field=>delete result[field]);
       ['tags','artists','travelers'].forEach(field=>{if(JSON.stringify(j[field])!==JSON.stringify(editor.journey[field]))result[field]=[...j[field]];});
       return result;
     });
@@ -299,12 +363,12 @@ const Journeys = (() => {
   async function save() {
     if(!editor || busy)return;
     try {
-      const j=M.normalize(draft()),serial=JSON.stringify(j);
+      const j=M.normalize(draft(true)),serial=JSON.stringify(j);
       // Reuse exactly the same request after an uncertain response, but not after editing it.
       if(editor.payload && editor.payload!==serial)editor.requestId=uuid();
       editor.payload=serial;
       busy=true;$('save-plan-btn').disabled=true;$('j-editor-back').disabled=true;$('j-editor-body').inert=true;$('j-editor-mode').inert=true;$('j-editor-notes').disabled=true;$('plan-message').textContent='Salvando…';
-      const persisted=await request({action:'save_journey',schemaVersion:2,requestId:editor.requestId,payload:{journey:j,expectedVersion:editor.journey.version || 0}});
+      const persisted=await request({action:'save_journey',requestId:editor.requestId,payload:{journey:j,expectedVersion:editor.journey.version || 0}});
       records=[...records.filter(r=>r.id!==persisted.id),M.normalize(persisted)];
       busy=false;restoreJourneyFormLayout();restorePlanEditorPanel();editor=null;project();switchView(editorReturnView || 'dashboard');detail(persisted.id);showToast('Viagem salva.','success');
     } catch(e) {$('plan-message').textContent=e.message;showToast(e.message,'error');}
@@ -316,7 +380,7 @@ const Journeys = (() => {
     if(!confirm(text))return;
     busy=true;
     try {
-      const saved=await request({action:'save_journey',schemaVersion:2,requestId:uuid(),payload:{journey:{...j,status},expectedVersion:j.version}});
+      const saved=await request({action:'save_journey',requestId:uuid(),payload:{journey:{...j,status},expectedVersion:j.version}});
       records=records.map(r=>r.id===saved.id?saved:r);project();detail(saved.id);showToast('Situação atualizada.','success');
     }catch(e){showToast(e.message,'error');}finally{busy=false;}
   }
@@ -331,6 +395,7 @@ const Journeys = (() => {
     editorPage.innerHTML=`<div class="j-editor-page-head"><button class="secondary-action" id="j-editor-back" type="button" data-journey-action="back"><i data-lucide="arrow-left"></i> Voltar</button><h2 id="j-editor-title" class="j-editor-page-title" tabindex="-1">Nova viagem</h2><div id="j-editor-mode"></div></div><div id="j-editor-body"></div><div id="j-editor-notes-home"><label class="j-notes">Anotações<textarea id="j-editor-notes" class="control" rows="3"></textarea></label></div>`;
     [['plan-name','journey-field-name'],['plan-city-blocks','journey-field-destinations'],['plan-start','journey-field-start'],['plan-end','journey-field-end'],['plan-tags-area','journey-field-tags'],['plan-companions-area','journey-field-companions'],['plan-artists-area','journey-field-artists'],['plan-status','journey-field-status']].forEach(([id,className])=>$(id)?.closest('.field')?.classList.add(className));
     document.querySelector('.content').appendChild(editorPage);
+    periodPicker=createJourneyPeriodPicker();
     ['plan-name','plan-start','plan-end','plan-tags-input','plan-companions-input','plan-artists-input'].forEach(id=>{
       $(id).closest('.field').querySelector('label').htmlFor=id;
     });
@@ -355,6 +420,7 @@ const Journeys = (() => {
       const target=e.target.closest('[data-journey-action]');if(!target)return;
       const {journeyAction:action,id}=target.dataset;
       if(action==='back'){closeEditor();return;}
+      if(action==='trip-period' && editor){showTripPeriod(target);return;}
       if(action==='detail')detail(id);if(action==='history')history(id);if(action==='all')switchView('journeys');if(action==='edit')open(id);if(action==='complete')open(id,'concluida');if(action==='cancel')change(id,'cancelada');if(action==='reopen')change(id,'planejada');if(action==='refresh')load();
       if(action==='clear'){
         filter='';query='';year='';region='';tag='';
@@ -365,7 +431,7 @@ const Journeys = (() => {
     window.addEventListener('beforeunload',e=>{if(editorDirty() || busy){e.preventDefault();e.returnValue='';}});
     render();refreshIcons();
   }
-  return {install,load,render,open,detail,save,find,records:()=>records,beginItinerary:()=>{itineraryReturn=true;},returnItinerary:()=>{if(itineraryReturn)itineraryReturn=false;},isEditing:()=>!!editor,closeEditor};
+  return {install,load,render,open,detail,save,find,editStopPeriod,records:()=>records,beginItinerary:()=>{itineraryReturn=true;},returnItinerary:()=>{if(itineraryReturn)itineraryReturn=false;},isEditing:()=>!!editor,closeEditor};
 })();
 
 // Route all visible entry points to the unified lifecycle before existing events bind.
@@ -377,7 +443,7 @@ handleTopbarPrimaryAction=()=>Journeys.open();
 beginPlanEdit=id=>Journeys.open(id);beginTripEdit=id=>Journeys.open(id);
 openPlanDetailModal=id=>Journeys.detail(id);openTripModal=id=>Journeys.detail(id);
 startPlanConversion=id=>Journeys.open(id,'concluida');
-postToAppsScript=async()=>{throw new Error('Atualize o aplicativo para usar a base unificada.');};
+postToAppsScript=async()=>{throw new Error('Abra o editor de viagens para salvar na planilha.');};
 renderPlanningExperience=()=>Journeys.render();
 const legacySwitchView=switchView;
 switchView=view=>{
@@ -407,7 +473,7 @@ renderDashboardResults=()=>{
   els['dashboard-results'].innerHTML=visible.length?`<div class="home-journeys">${visible.map(j=>`<button class="home-trip" data-journey-action="detail" data-id="${escapeHtml(j.id)}"><span class="home-trip-date">${escapeHtml(formatDateShort(j.startDate))}</span><span class="home-trip-main"><strong>${escapeHtml(j.name)}</strong><span>${escapeHtml(formatTripLocation(j))}</span></span><span class="home-trip-days">${getTripTotalDays(j)} ${getTripTotalDays(j)===1?'dia':'dias'}</span><span class="home-trip-arrow" aria-hidden="true">›</span></button>`).join('')}</div>`:`<div class="empty-state compact-empty">Nenhuma viagem nesse filtro.</div>`;
 };
 const oldBuildLocationDraft=buildLocationDraft;
-buildLocationDraft=l=>({...oldBuildLocationDraft(l),lat:TravelHubModel.number(l?.lat),lng:TravelHubModel.number(l?.lng),stopId:l?.stopId || l?.id,stopStart:l?.stopStart || l?.startDate || '',stopEnd:l?.stopEnd || l?.endDate || '',stopMetadata:l?.stopMetadata});
+buildLocationDraft=l=>({...oldBuildLocationDraft(l),lat:TravelHubModel.number(l?.lat),lng:TravelHubModel.number(l?.lng),stopId:l?.stopId || l?.id,stopStart:l?.stopStart || l?.startDate || '',stopEnd:l?.stopEnd || l?.endDate || '',stopDateOverride:l?.stopDateOverride===true,stopMetadata:l?.stopMetadata});
 const planCityAccordionRoot=document.getElementById('plan-city-blocks');
 function getPlanCityWorkspace() {
   const root=planCityAccordionRoot;if(!root)return null;
@@ -459,9 +525,25 @@ function syncPlanCityAccordion(selectedId,reveal=false) {
 function refreshPlanCitySummary(id) {
   refreshPlanCityTab(id);
 }
+function updatePeriodSummary() {
+  const start=document.getElementById('plan-start').value,end=document.getElementById('plan-end').value;
+  const display=document.getElementById('j-period-value'),note=document.getElementById('j-period-inheritance');
+  if(display)display.textContent=formatJourneyPeriod(start,end);
+  const single=state.formPlanCities.length===1;
+  if(note)note.hidden=!start || !single || state.formPlanCities[0].stopDateOverride;
+  state.formPlanCities.forEach(stop=>{
+    const button=document.querySelector(`[data-stop-period="${stop.id}"]`);
+    if(!button)return;
+    button.hidden=single && !stop.stopDateOverride;
+    button.textContent=stop.stopStart ? formatJourneyPeriod(stop.stopStart,stop.stopEnd) : 'Datas do destino (opcional)';
+    button.setAttribute('aria-label',stop.stopStart ? `Datas do destino: ${button.textContent}` : button.textContent);
+  });
+}
 if(planCityAccordionRoot && !planCityAccordionRoot.dataset.workspaceBound){
   planCityAccordionRoot.dataset.workspaceBound='true';
   planCityAccordionRoot.addEventListener('click',event=>{
+    const period=event.target.closest('[data-stop-period]');
+    if(period){Journeys.editStopPeriod(period.dataset.stopPeriod,period);return;}
     const remove=event.target.closest('[data-stop-remove]');if(remove){removePlanCityBlock(Number(remove.dataset.stopRemove));return;}
     const tab=event.target.closest('[data-stop-tab]');if(!tab)return;
     syncPlanCityAccordion(tab.dataset.stopTab,true);
@@ -493,6 +575,7 @@ addPlanCityBlock=l=>{
   oldAddPlanCityBlock({...l,stopId:l?.stopId || crypto.randomUUID()});
   ensurePlanCityRemoveButtons();
   const added=state.formPlanCities.at(-1);if(added)syncPlanCityAccordion(added.id,true);
+  updatePeriodSummary();
 };
 const oldRemovePlanCityBlock=removePlanCityBlock;
 removePlanCityBlock=id=>{
@@ -502,15 +585,17 @@ removePlanCityBlock=id=>{
   ensurePlanCityRemoveButtons();
   state.formPlanCities.forEach(city=>refreshPlanCityTab(city.id));
   if(wasSelected)syncPlanCityAccordion(state.formPlanCities[0]?.id || '',true);else syncPlanCityAccordion();
+  updatePeriodSummary();
 };
 const oldRenderPlanCityBlock=renderPlanCityBlock;
 renderPlanCityBlock=id=>{
   oldRenderPlanCityBlock(id);
   const l=state.formPlanCities.find(l=>l.id===id),block=document.getElementById(`plan-city-block-${id}`);if(!l || !block)return;
-  block.insertAdjacentHTML('beforeend',`<div class="j-stop-dates"><label>Chegada <input class="control" type="date" data-stop-start value="${escapeHtml(l.stopStart||'')}"></label><label>Saída <input class="control" type="date" data-stop-end value="${escapeHtml(l.stopEnd||'')}"></label></div>`);
-  block.querySelector('[data-stop-start]').onchange=e=>l.stopStart=e.target.value;block.querySelector('[data-stop-end]').onchange=e=>l.stopEnd=e.target.value;
-  const header=block.querySelector('.city-block-header'),label=header?.querySelector('.city-block-label'),remove=header?.querySelector('.remove-city-btn'),grid=block.querySelector('.city-block-grid'),dates=block.querySelector('.j-stop-dates');
-  if(header && label && grid && dates){
+  const header=block.querySelector('.city-block-header'),label=header?.querySelector('.city-block-label'),remove=header?.querySelector('.remove-city-btn'),grid=block.querySelector('.city-block-grid');
+  if(header && label && grid){
+    const period=document.createElement('button');
+    period.type='button';period.className='secondary-action j-stop-period';
+    period.dataset.stopPeriod=String(id);period.setAttribute('aria-haspopup','dialog');
     const number=label.textContent.replace(/\D/g,'') || '1';
     header.replaceChildren(...(remove ? [remove] : []));
     if(remove){remove.onclick=null;remove.dataset.stopRemove=String(id);remove.setAttribute('aria-label',`Remover destino (${number})`);}
@@ -518,7 +603,7 @@ renderPlanCityBlock=id=>{
       const control=field.querySelector('input,select'),fieldLabel=field.querySelector('label');
       if(control?.id && fieldLabel)fieldLabel.htmlFor=control.id;
     });
-    const fields=document.createElement('div');fields.className='j-stop-fields';fields.id=`plan-city-fields-${id}`;grid.before(fields);fields.append(grid,dates);
+    const fields=document.createElement('div');fields.className='j-stop-fields';fields.id=`plan-city-fields-${id}`;grid.before(fields);fields.append(grid,period);
     const updateSummary=()=>refreshPlanCitySummary(id);
     [block.querySelector(`#plan-country-${id}`),block.querySelector(`#plan-region-${id}`),block.querySelector(`#plan-city-${id}`)].filter(Boolean).forEach(input=>{
       input.addEventListener('input',updateSummary);input.addEventListener('change',updateSummary);
@@ -526,7 +611,7 @@ renderPlanCityBlock=id=>{
     updateSummary();
   }
   getPlanCityWorkspace();refreshPlanCityTab(id);
-  syncPlanCityAccordion();
+  syncPlanCityAccordion();updatePeriodSummary();
   refreshIcons();
 };
 const oldJourneyOpen=Journeys.open;
