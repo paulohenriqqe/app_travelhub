@@ -449,7 +449,7 @@ const COUNTRY_CANONICAL_LABELS = Object.freeze({
   emiradosrabesunidos: "Emirados Árabes Unidos"
 });
 
-const APP_VERSION = "2026-12-24-calendario-01";
+const APP_VERSION = "2026-12-24-calendario-02";
 
 const state = {
   trips: [],
@@ -2744,16 +2744,12 @@ function getSelectedMapFeatureData(collections, plannedCollections = buildPlanne
 
 /* The map never shows an empty area: Brazil stays in place, and the world has no end sideways and no gap above or below. */
 function limitMap() {
-  const map = state.map, states = state.mapDetail === "states";
-  map.setMinZoom(0);
-  if (states) {
-    const brazil = L.latLngBounds([-34, -74], [5.5, -34.5]);
-    map.setMaxBounds(brazil.pad(0.25));
-    map.setMinZoom(map.getBoundsZoom(brazil.pad(0.02)));
-    return;
-  }
-  map.setMaxBounds([[-60, -36000], [80, 36000]]);
-  map.setMinZoom(Math.ceil(Math.log2(Math.max(map.getSize().y, 200) / 152) * 4) / 4);
+  const map = state.map, brazil = L.latLngBounds([-34, -74], [5.5, -34.5]), states = state.mapDetail === "states";
+  // Straight on the options: the setters start an animation that would swallow the framing that comes next.
+  map.options.minZoom = 0;
+  map.options.maxBounds = L.latLngBounds(states ? brazil.pad(0.25) : [[-60, -36000], [80, 36000]]);
+  map.options.minZoom = states ? map.getBoundsZoom(brazil.pad(0.02)) : Math.ceil(Math.log2(Math.max(map.getSize().y, 200) / 152) * 4) / 4;
+  map.fire("zoomlevelschange");
 }
 function updateMapViewport(points) {
   if (!state.map || !points.length) return;
@@ -2766,7 +2762,8 @@ function updateMapViewport(points) {
     }
   };
   fit();
-  setTimeout(fit, 120);
+  clearTimeout(state.mapFitTimer);
+  state.mapFitTimer = setTimeout(fit, 120);
 }
 
 function renderFormTaxonomies() {
