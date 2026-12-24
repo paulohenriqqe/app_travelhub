@@ -1,4 +1,4 @@
-name: Validação visual e funcional do editor TravelHub
+name: Validação do período e da gravação do TravelHub
 on:
   push:
     branches: [validacao-interface-responsiva]
@@ -13,51 +13,71 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: editor-viagens-responsivo
-      - name: Atualizar só as duas referências de recursos
+          ref: periodo-e-gravacao-viagens
+      - name: Ligar o calendário e atualizar as versões dos arquivos
         run: |
-          node <<'NODE'
-          const assert = require('node:assert/strict');
+          node <<'VERSIONS'
           const fs = require('node:fs');
-          const source = fs.readFileSync('index.html', 'utf8');
-          const changes = [['assets/journeys.css?v=17', 'assets/journeys.css?v=18'], ['assets/journeys.js?v=14', 'assets/journeys.js?v=15']];
-          let updated = source;
-          for (const [oldUrl, newUrl] of changes) {
-            if (updated.includes(newUrl)) continue;
-            assert.equal(updated.split(oldUrl).length, 2);
-            updated = updated.replace(oldUrl, newUrl);
+          const assert = require('node:assert/strict');
+          const source = fs.readFileSync('index.html','utf8');
+          let next = source;
+          const replacements = [['assets/journeys.css?v=18','assets/journeys.css?v=19'],['assets/journey-source.js?v=5','assets/journey-source.js?v=6'],['assets/journeys.js?v=15','assets/journeys.js?v=16']];
+          for (const [before,after] of replacements) {
+            if (next.includes(after)) continue;
+            assert.equal(next.split(before).length,2);
+            next = next.replace(before,after);
           }
-          if (updated !== source) fs.writeFileSync('index.html', updated);
-          NODE
+          const calendar = '<script defer src="assets/journey-period.js?v=1"></script>';
+          const anchor = '<script defer src="assets/journeys.js?v=16"></script>';
+          if (!next.includes(calendar)) {
+            assert.equal(next.split(anchor).length,2);
+            const afterAnchor = next.slice(next.indexOf(anchor)+anchor.length);
+            const eol = afterAnchor.startsWith('\r\n') ? '\r\n' : '\n';
+            next = next.replace(anchor,calendar+eol+anchor);
+          }
+          if(next!==source)fs.writeFileSync('index.html',next);
+          VERSIONS
           if git diff --quiet; then exit 0; fi
           git diff --check -- index.html
-          test "$(git diff --name-only)" = 'index.html'
-          test "$(git diff --numstat -- index.html)" = "$(printf '2\t2\tindex.html')"
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Atualiza as versões dos recursos do editor' -- index.html
-          git push origin HEAD:refs/heads/editor-viagens-responsivo
-  editor:
+          test "$(git diff --name-only)" = index.html
+          test "$(git diff --numstat -- index.html)" = "$(printf '4\t3\tindex.html')"
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Carrega o calendário e atualiza os recursos de gravação' -- index.html
+          git push origin HEAD:refs/heads/periodo-e-gravacao-viagens
+  periodo:
     needs: recursos
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: editor-viagens-responsivo
+          ref: periodo-e-gravacao-viagens
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Suíte existente e sintaxe
         run: |
           node --test tests/*.test.cjs
+          node --check assets/journey-period.js
           node --check assets/journeys.js
-      - name: Preparar testes com o Chrome do ambiente
+          node --check assets/journey-source.js
+      - name: Preparar o Chrome de teste
         run: npm install --no-save playwright
-      - name: Validar o editor e registrar prévias com viagens fictícias
+      - name: Testar período e gravação v3 com dados fictícios
         run: |
-          cat > /tmp/travelhub-ui-fixtures.json <<'JSON'
-          {"ok":true,"schemaVersion":2,"journeys":[{"id":"a","name":"São João 10","startDate":"2025-06-01","status":"concluida","tags":["Festa típica"],"travelers":["Érica"],"artists":[],"locations":[{"city":"Campinas","region":"SP","country":"Brasil","id":"a-stop"}],"version":1},{"id":"b","name":"São João 2","startDate":"2026-06-01","status":"planejada","tags":[],"travelers":["Erica"],"artists":[],"locations":[{"city":"São Paulo","region":"SP","country":"Brasil","id":"b-stop"}],"version":1},{"id":"c","name":"Costa Azul","startDate":"2024-02-10","status":"cancelada","tags":[],"travelers":[],"artists":[],"locations":[{"city":"Recife","region":"PE","country":"Brasil","id":"c-stop"}],"version":1},{"id":"d","name":"Roteiro aberto","startDate":"","status":"planejada","tags":[],"travelers":[],"artists":[],"locations":[{"city":"Salvador","region":"BA","country":"Brasil","id":"d-stop"}],"version":1}]}
+          node <<'PATCH_SERVER'
+          const fs = require('node:fs');
+          const path = 'tools/dev-server.cjs';
+          let source = fs.readFileSync(path, 'utf8');
+          source = source.replace("const b=JSON.parse(text),j=b.payload.journey,current=data.journeys.find(r=>r.id===j.id);", "const b=JSON.parse(text); if(b.schemaVersion!==3 || b.action!=='save_journey')throw new Error('Atualize o TravelHub para usar a nova base.'); const j=b.payload.journey,current=data.journeys.find(r=>r.id===j.id);");
+          source = source.replace('data.journeys=[...data.journeys.filter(r=>r.id!==j.id),saved];', 'saved.lastRequestId=b.requestId; data.journeys=[...data.journeys.filter(r=>r.id!==j.id),saved];');
+          source = source.replace('ok:true,schemaVersion:2,journey:saved', 'ok:true,schemaVersion:3,journey:saved');
+          if(!source.includes('lastRequestId=b.requestId') || !source.includes('b.schemaVersion!==3') || !source.includes('schemaVersion:3,journey:saved'))throw new Error('A simulação da versão 3 não foi aplicada.');
+          fs.writeFileSync(path,source);
+          PATCH_SERVER
+          cat > /tmp/travelhub-period-fixtures.json <<'JSON'
+          {"ok":true,"schemaVersion":3,"journeys":[{"id":"a","name":"São João 10","startDate":"2025-06-01","status":"concluida","tags":["Festa típica"],"travelers":["Érica"],"artists":[],"locations":[{"city":"Campinas","region":"SP","country":"Brasil","id":"a-stop"}],"version":1},{"id":"b","name":"São João 2","startDate":"2026-06-01","status":"planejada","tags":[],"travelers":["Erica"],"artists":[],"locations":[{"city":"São Paulo","region":"SP","country":"Brasil","id":"b-stop"}],"version":1},{"id":"c","name":"Costa Azul","startDate":"2024-02-10","status":"cancelada","tags":[],"travelers":[],"artists":[],"locations":[{"city":"Recife","region":"PE","country":"Brasil","id":"c-stop"}],"version":1},{"id":"d","name":"Roteiro aberto","startDate":"","status":"planejada","tags":[],"travelers":[],"artists":[],"locations":[{"city":"Salvador","region":"BA","country":"Brasil","id":"d-stop"}],"version":1}],"readOnly":false}
           JSON
-          node tools/dev-server.cjs /tmp/travelhub-ui-fixtures.json &
+          node tools/dev-server.cjs /tmp/travelhub-period-fixtures.json &
           server=$!
           trap 'kill "$server"' EXIT
           for attempt in {1..30}; do
@@ -67,138 +87,114 @@ jobs:
           node --input-type=module <<'NODE'
           import assert from 'node:assert/strict';
           import { chromium } from 'playwright';
-          const browser = await chromium.launch({ channel: 'chrome' });
-          const address = 'http://localhost:8765';
-          const recorded = [];
+          const browser=await chromium.launch({channel:'chrome'});
+          const address='http://localhost:8765';
           
-          async function openEditor(width, height) {
-            const page = await browser.newPage({ viewport: { width, height }, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
-            const errors = [];
-            page.on('pageerror', error => errors.push(error.message));
-            await page.route('**/*', route => {
-            const host = new URL(route.request().url()).hostname;
-            if (['localhost', '127.0.0.1'].includes(host)) return route.continue();
-            const cdn = ['cdnjs.cloudflare.com', 'unpkg.com', 'cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
-            return cdn.includes(host) && route.request().method() === 'GET' ? route.continue() : route.abort();
-          });
-            await page.goto(address, { waitUntil: 'domcontentloaded' });
-            await page.waitForFunction(() => document.querySelector('#sync-text')?.textContent === 'Atualizado');
+          async function newEditor(width) {
+            const page=await browser.newPage({viewport:{width,height:810},locale:'pt-BR',timezoneId:'America/Sao_Paulo'});
+            const errors=[],writes=[],reads=[];
+            page.on('pageerror',error=>errors.push(error.message));
+            page.on('request',request=>{
+              const url=new URL(request.url());
+              if(url.pathname==='/api' && request.method()==='POST')writes.push(JSON.parse(request.postData()));
+              if(url.pathname==='/api' && request.method()==='GET')reads.push(url.searchParams.get('schemaVersion'));
+            });
+            await page.route('**/*', route=>{
+              const host=new URL(route.request().url()).hostname;
+              if(['localhost','127.0.0.1'].includes(host))return route.continue();
+              const cdn=['cdnjs.cloudflare.com','unpkg.com','cdn.jsdelivr.net','fonts.googleapis.com','fonts.gstatic.com'];
+              return cdn.includes(host)&&route.request().method()==='GET' ? route.continue() : route.abort();
+            });
+            await page.goto(address,{waitUntil:'domcontentloaded'});
+            await page.waitForFunction(()=>document.querySelector('#sync-text')?.textContent==='Atualizado');
             await page.locator('.nav-item[data-view="editor"]:visible').click();
-            await page.locator('#view-journey-editor.active').waitFor();
-            return { page, errors };
+            return {page,errors,writes,reads};
           }
           
-          async function chooseCity(page, region, city) {
-            const stop = page.getByRole('tabpanel');
-            await stop.getByRole('combobox', { name: 'UF *', exact: true }).selectOption(region);
-            await stop.getByRole('textbox', { name: 'Cidade *', exact: true }).fill(city);
-            await stop.getByRole('option', { name: city, exact: true }).click();
+          async function pickTrip(page) {
+            await page.getByRole('button',{name:'Período da viagem',exact:true}).click();
+            const calendar=page.getByRole('dialog',{name:'Período da viagem'});
+            await calendar.getByRole('combobox',{name:'Ano'}).selectOption('2027');
+            await calendar.getByRole('combobox',{name:'Mês',exact:true}).selectOption('2');
+            await calendar.locator('[data-date="2027-03-12"]').click();
+            assert.equal(await calendar.locator('[data-date="2027-03-11"]').isDisabled(),true);
+            const apply=calendar.getByRole('button',{name:'Aplicar datas'});
+            assert.equal(await apply.isDisabled(),true);
+            await calendar.locator('[data-date="2027-03-15"]').click();
+            let geometry=await calendar.evaluate(e=>({left:e.getBoundingClientRect().left,right:e.getBoundingClientRect().right,width:innerWidth,overflow:e.scrollWidth-e.clientWidth,dayCount:e.querySelectorAll('[data-date]').length}));
+            assert.ok(geometry.left>=0 && geometry.right<=geometry.width && geometry.overflow<=1);
+            assert.equal(geometry.dayCount,31);
+            if(geometry.width===390){const pic=await page.screenshot({type:'jpeg',quality:48,animations:'disabled'});for(const [i,piece] of pic.toString('base64').match(/.{1,5000}/g).entries())console.log('PERIOD_PREVIEW '+i+' '+piece);}
+            await apply.click();
+            assert.equal(await page.locator('#j-period-value').innerText(),'12/03/2027 a 15/03/2027');
+            assert.equal(await page.locator('#plan-start').isVisible(),false);
+            assert.equal(await page.locator('#plan-end').isVisible(),false);
           }
           
-          async function showPreview(page, name) {
-            const jpeg = await page.screenshot({ type: 'jpeg', quality: 50, animations: 'disabled' });
-            const pieces = jpeg.toString('base64').match(/.{1,5000}/g);
-            for (const [index, piece] of pieces.entries()) console.log('EDITOR_PREVIEW ' + name + ' ' + index + '/' + pieces.length + ' ' + piece);
+          async function chooseCity(page,region,city) {
+            const stop=page.getByRole('tabpanel');
+            await stop.getByRole('combobox',{name:'UF *',exact:true}).selectOption(region);
+            await stop.getByRole('textbox',{name:'Cidade *',exact:true}).fill(city);
+            await stop.getByRole('option',{name:city,exact:true}).click();
           }
           
           try {
-            for (const [width, height] of [[1440, 900], [1280, 850], [1024, 620], [820, 760], [768, 760], [390, 844], [320, 610]]) {
-              const { page, errors } = await openEditor(width, height);
-              const initial = await page.locator('#j-editor-body').evaluate(body => {
-                const box = el => el.getBoundingClientRect();
-                const inputs = [...body.querySelectorAll('.j-stop-editor .city-block-grid input,.j-stop-editor .city-block-grid select')];
-                const collisions = inputs.flatMap((input, i) => inputs.slice(i + 1).filter(second => {
-                  const a = box(input), b = box(second);
-                  return Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
-                }).map(second => [input.id, second.id]));
-                const country = box(inputs[0]), region = box(inputs[1]);
-                return { width: innerWidth, fields: inputs.length, collisions, overflow: body.scrollWidth - body.clientWidth,
-                  sameRow: Math.abs(country.top - region.top) <= 2,
-                  hasGapUnderTabs: box(inputs[0]).top - box(body.querySelector('.j-stop-tabs')).bottom > 36,
-                  toolbarInsideForm: box(document.querySelector('.j-editor-page-head')).bottom > box(body).top + 1,
-                  focus: document.activeElement?.id };
-              });
-              assert.equal(initial.width, width);
-              assert.equal(initial.fields, 4);
-              assert.deepEqual(initial.collisions, [], 'Campos sobrepostos em ' + width + ' px');
-              assert.ok(initial.overflow <= 1, 'Rolagem horizontal em ' + width + ' px');
-              assert.equal(initial.sameRow, true);
-              if (width === 390) {
-                const pairs = await page.locator('#j-editor-body').evaluate(body => {
-                  const y = selector => body.querySelector(selector).getBoundingClientRect().top;
-                  return {dates: Math.abs(y('#plan-start') - y('#plan-end')), actions: Math.abs(y('#generate-plan-grid-btn') - y('[aria-label="Ajuda sobre roteiro diário"]'))};
-                });
-                console.log('Alinhamento em 390 px: ' + JSON.stringify(pairs));
-                assert.ok(pairs.dates <= 2 && pairs.actions <= 2, 'Datas ou ações quebraram a linha no celular');
+            for(const width of [1280,390,320]){
+              const {page,errors,writes,reads}=await newEditor(width);
+              const name='Viagem de teste '+width;
+              await page.getByRole('textbox',{name:'Nome da viagem',exact:true}).fill(name);
+              await pickTrip(page);
+              assert.ok(reads.some(version=>version==='3'));
+              await chooseCity(page,'MG','Ouro Preto');
+              assert.equal(await page.getByRole('button',{name:'Datas do destino (opcional)'}).count(),0);
+              assert.equal(await page.getByText('Este período vale para o destino.',{exact:true}).isVisible(),true);
+              if(width!==320){
+                await page.getByRole('button',{name:'Roteiro diário',exact:true}).click();
+                await page.locator('#draft-manha-0').fill('Passeio fictício');
+                await page.getByRole('button',{name:'Aplicar roteiro',exact:true}).click();
+                await page.request.get(address+'/test-mode?mode=invalid');
+                await page.getByRole('button',{name:'Salvar viagem',exact:true}).click();
+                await page.locator('#plan-message').getByText(/Resposta inválida/i).waitFor();
+                assert.equal(await page.getByRole('textbox',{name:'Nome da viagem',exact:true}).inputValue(),name);
+                await page.request.get(address+'/test-mode?mode=lost');
+                await page.getByRole('button',{name:'Salvar viagem',exact:true}).click();
+                await page.locator('#trip-modal.open').getByRole('heading',{name,exact:true}).waitFor();
+                const data=await (await page.request.get(address+'/api')).json();
+                const records=data.journeys.filter(j=>j.name===name);
+                assert.equal(records.length,1);
+                const saved=records[0];
+                assert.equal(saved.startDate,'2027-03-12');
+                assert.equal(saved.endDate,'2027-03-15');
+                assert.equal(saved.locations[0].startDate,'2027-03-12');
+                assert.equal(saved.locations[0].endDate,'2027-03-15');
+                assert.equal(saved.itinerary.slots['2027-03-12'].manha,'Passeio fictício');
+                assert.equal(writes.length,2);
+                assert.ok(writes.every(w=>w.schemaVersion===3));
+                assert.equal(writes[0].requestId,writes[1].requestId);
+                assert.equal(saved.lastRequestId,writes[0].requestId);
               }
-              assert.equal(initial.hasGapUnderTabs, false);
-              assert.equal(initial.toolbarInsideForm, false);
-              assert.equal(await page.locator('.j-stop-editor .city-block-header').isVisible(), false);
-              if (width <= 768) {
-                assert.equal(initial.focus, 'j-editor-title');
-                assert.equal(await page.locator('.mobile-nav').isVisible(), false);
-              }
-              if (width === 1280 || width === 390) {
-                await page.getByRole('textbox', { name: 'Nome da viagem', exact: true }).fill('Fim de semana em Ouro Preto');
-                await page.locator('#plan-start').fill('2027-06-10');
-                await page.locator('#plan-end').fill('2027-06-12');
-                await chooseCity(page, 'MG', 'Ouro Preto');
-                await page.locator('#plan-name').focus();
-                await showPreview(page, 'inicio-' + width);
-              }
-              await page.locator('#save-plan-btn').scrollIntoViewIfNeeded();
-              const after = await page.locator('#j-editor-body').evaluate(body => {
-                const save = body.querySelector('#save-plan-btn').getBoundingClientRect();
-                const header = document.querySelector('.j-editor-page-head').getBoundingClientRect();
-                return { saveInView: save.top >= header.bottom - 1 && save.bottom <= innerHeight + 1, bodyScroll: body.scrollTop, contentScroll: document.querySelector('.content').scrollTop };
-              });
-              assert.equal(after.saveInView, true, 'Botão Salvar coberto em ' + width + ' px');
-              assert.equal(after.contentScroll, 0);
-              if (width === 390) await showPreview(page, 'acoes-' + width);
-              assert.deepEqual(errors, []);
-              console.log('PASS ' + width + 'x' + height + ': sem sobreposição, rolagem correta, ações visíveis');
+              assert.deepEqual(errors,[]);
+              console.log('PASS período '+width+' px: calendário, volta válida, sem campos duplicados'+(width!==320?', gravação v3 e confirmação após perda da resposta':''));
               await page.close();
             }
-          
-            for (const width of [1280, 390]) {
-              const { page, errors } = await openEditor(width, 850);
-              const name = 'Viagem fictícia ' + width;
-              await page.getByRole('textbox', { name: 'Nome da viagem', exact: true }).fill(name);
-              await page.locator('#plan-start').fill('2027-06-10');
-              await page.locator('#plan-end').fill('2027-06-12');
-              await chooseCity(page, 'MG', 'Ouro Preto');
-              await page.getByRole('button', { name: 'Adicionar destino', exact: true }).click();
-              await chooseCity(page, 'MG', 'Belo Horizonte');
-              const second = page.getByRole('tab', { name: /Destino 2: Belo Horizonte/ });
-              await second.press('ArrowLeft');
-              assert.equal(await page.getByRole('tab', { name: /Destino 1: Ouro Preto/ }).getAttribute('aria-selected'), 'true');
-              await page.getByRole('tab', { name: /Destino 1: Ouro Preto/ }).press('End');
-              assert.equal(await second.getAttribute('aria-selected'), 'true');
-              await page.getByRole('button', { name: 'Adicionar destino', exact: true }).click();
-              await page.getByRole('button', { name: 'Remover destino (3)', exact: true }).click();
-              assert.equal(await page.getByRole('tab').count(), 2);
-              await page.getByRole('button', { name: 'Roteiro diário', exact: true }).click();
-              await page.locator('#draft-manha-0').fill('Passeio fictício pela manhã');
-              await page.getByRole('button', { name: 'Aplicar roteiro', exact: true }).click();
-              await page.getByRole('button', { name: 'Roteiro diário', exact: true }).click();
-              assert.equal(await page.locator('#draft-manha-0').inputValue(), 'Passeio fictício pela manhã');
-              await page.getByRole('button', { name: 'Aplicar roteiro', exact: true }).click();
-              await page.request.get(address + '/test-mode?mode=invalid');
-              await page.getByRole('button', { name: 'Salvar viagem', exact: true }).click();
-              await page.locator('#plan-message').getByText(/resposta inválida/i).waitFor();
-              assert.equal(await page.getByRole('textbox', { name: 'Nome da viagem', exact: true }).inputValue(), name);
-              await page.getByRole('button', { name: 'Salvar viagem', exact: true }).click();
-              await page.locator('#trip-modal.open').getByRole('heading', { name, exact: true }).waitFor();
-              const stored = (await (await page.request.get(address + '/api')).json()).journeys.find(j => j.name === name);
-              assert.deepEqual(stored.locations.map(stop => stop.city), ['Ouro Preto', 'Belo Horizonte']);
-              assert.equal(stored.itinerary.slots['2027-06-10'].manha, 'Passeio fictício pela manhã');
-              assert.equal(stored.version, 1);
-              assert.deepEqual(errors, []);
-              recorded.push(width);
-              console.log('PASS fluxo ' + width + ' px: autocomplete, dois destinos, teclado, roteiro, erro de gravação e salvamento com dados fictícios');
-              await page.close();
-            }
-          } finally {
-            await browser.close();
-          }
+            const {page,errors,writes}=await newEditor(390);
+            await page.getByRole('textbox',{name:'Nome da viagem',exact:true}).fill('Viagem fictícia com duas paradas');
+            await pickTrip(page);
+            await chooseCity(page,'MG','Ouro Preto');
+            await page.getByRole('button',{name:'Adicionar destino',exact:true}).click();
+            await chooseCity(page,'SP','Campinas');
+            await page.getByRole('tabpanel').getByRole('button',{name:'Datas do destino (opcional)',exact:true}).click();
+            const stop=page.getByRole('dialog',{name:'Datas do destino'});
+            assert.equal(await stop.locator('[data-date="2027-03-11"]').isDisabled(),true);
+            assert.equal(await stop.locator('[data-date="2027-03-16"]').isDisabled(),true);
+            await stop.locator('[data-date="2027-03-14"]').click();
+            await stop.locator('[data-date="2027-03-15"]').click();
+            await stop.getByRole('button',{name:'Aplicar datas'}).click();
+            await page.getByRole('button',{name:'Salvar viagem',exact:true}).click();
+            await page.locator('#trip-modal.open').getByRole('heading',{name:'Viagem fictícia com duas paradas'}).waitFor();
+            assert.deepEqual(writes[0].payload.journey.locations.map(v=>[v.city,v.startDate,v.endDate]),[['Ouro Preto','',''],['Campinas','2027-03-14','2027-03-15']]);
+            assert.deepEqual(errors,[]);
+            console.log('PASS várias paradas: período geral separado, datas individuais opcionais e restritas à viagem');
+            await page.close();
+          }finally{await browser.close();}
           NODE
