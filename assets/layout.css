@@ -95,9 +95,6 @@ body, .app-shell, .main { height: 100dvh; }
 .j-detail-meta { display: grid; gap: 10px; padding: 18px 0 6px; }
 .j-detail-meta p { display: grid; grid-template-columns: 110px 1fr; gap: 16px; margin: 0; font-size: 13px; line-height: 1.6; }
 .j-detail-meta strong { color: var(--ink-2); font-size: 12px; font-weight: 500; }
-.j-stops > div { padding: 14px 0; }
-.j-stops strong { font-size: 14px; }
-.j-stops > div span { font-size: 12px; }
 .j-section-title { font-size: 15px; margin-top: 22px; }
 .j-detail-notes { white-space: pre-wrap; font-size: 13px; line-height: 1.7; }
 .j-history-link { margin-top: 20px; padding-top: 12px; border-top: 1px solid var(--line); }
@@ -197,8 +194,6 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--blue-med)
   .j-editor .control, .j-editor textarea, .j-editor select, .j-editor input { font-size: 16px; }
   .j-editor .form-actions-row { bottom: -14px; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); }
   .j-detail-meta p { grid-template-columns: 90px minmax(0,1fr); gap: 10px; font-size: 12px; }
-  .j-stops > div { gap: 5px 8px; }
-  .j-stops > div span:last-child { color: var(--ink-2); font-size: 11px; }
 }
 @media (max-width: 360px) {
   .j-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
