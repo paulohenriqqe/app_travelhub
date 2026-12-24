@@ -269,14 +269,85 @@ renderDashboardResults=()=>{
 };
 const oldBuildLocationDraft=buildLocationDraft;
 buildLocationDraft=l=>({...oldBuildLocationDraft(l),lat:TravelHubModel.number(l?.lat),lng:TravelHubModel.number(l?.lng),stopId:l?.stopId || l?.id,stopStart:l?.stopStart || l?.startDate || '',stopEnd:l?.stopEnd || l?.endDate || '',stopMetadata:l?.stopMetadata});
+const planCityAccordionRoot=document.getElementById('plan-city-blocks');
+function syncPlanCityAccordion(expandedId,reveal=false) {
+  const root=planCityAccordionRoot;if(!root)return;
+  const blocks=[...root.querySelectorAll('.city-block')];
+  if(expandedId===undefined)expandedId=root.dataset.expandedCityId || blocks[0]?.id?.replace('plan-city-block-','') || '';
+  root.dataset.expandedCityId=String(expandedId || '');
+  blocks.forEach(block=>{
+    const expanded=Boolean(expandedId) && block.id===`plan-city-block-${expandedId}`;
+    block.classList.toggle('is-expanded',expanded);
+    const toggle=block.querySelector('[data-stop-toggle]'),fields=block.querySelector('.j-stop-fields');
+    if(toggle)toggle.setAttribute('aria-expanded',String(expanded));
+    if(fields)fields.hidden=!expanded;
+  });
+  if(reveal && expandedId){
+    const active=blocks.find(block=>block.id===`plan-city-block-${expandedId}`);
+    if(active){const rootRect=root.getBoundingClientRect(),activeRect=active.getBoundingClientRect();if(activeRect.top<rootRect.top)root.scrollTop-=rootRect.top-activeRect.top;else if(activeRect.bottom>rootRect.bottom)root.scrollTop+=activeRect.bottom-rootRect.bottom;}
+  }
+}
+function refreshPlanCitySummary(id) {
+  const block=document.getElementById(`plan-city-block-${id}`),cityObj=state.formPlanCities.find(city=>city.id===id);
+  if(!block || !cityObj)return;
+  const country=normalizeCountryValue(block.querySelector(`#plan-country-${id}`)?.value || cityObj.country || 'Brasil');
+  const region=block.querySelector(`#plan-region-${id}`)?.value || cityObj.region || '';
+  const city=block.querySelector(`#plan-city-${id}`)?.value || cityObj.city || '';
+  const summary=block.querySelector('.j-stop-summary');
+  if(!summary)return;
+  const parts=[city,region,country==='Brasil'?'':country].filter(Boolean);
+  summary.textContent=parts.join(', ') || (country==='Brasil'?'Brasil · defina UF e cidade':`${country} · defina a cidade`);
+}
+if(planCityAccordionRoot && !planCityAccordionRoot.dataset.accordionBound){
+  planCityAccordionRoot.dataset.accordionBound='true';
+  planCityAccordionRoot.addEventListener('click',event=>{
+    const toggle=event.target.closest('[data-stop-toggle]');if(!toggle)return;
+    const block=toggle.closest('.city-block'),id=block?.id?.replace('plan-city-block-','');if(!id)return;
+    syncPlanCityAccordion(planCityAccordionRoot.dataset.expandedCityId===id?'':id,true);
+  });
+}
 const oldAddPlanCityBlock=addPlanCityBlock;
-addPlanCityBlock=l=>oldAddPlanCityBlock({...l,stopId:l?.stopId || crypto.randomUUID()});
+addPlanCityBlock=l=>{
+  oldAddPlanCityBlock({...l,stopId:l?.stopId || crypto.randomUUID()});
+  const added=state.formPlanCities.at(-1);if(added)syncPlanCityAccordion(added.id,true);
+};
+const oldRemovePlanCityBlock=removePlanCityBlock;
+removePlanCityBlock=id=>{
+  const wasExpanded=planCityAccordionRoot?.dataset.expandedCityId===String(id);
+  oldRemovePlanCityBlock(id);
+  planCityAccordionRoot?.querySelectorAll('.city-block').forEach((block,index)=>{
+    const number=block.querySelector('.j-stop-number'),remove=block.querySelector('.remove-city-btn');
+    if(number)number.textContent=`Destino ${index+1}`;
+    if(remove)remove.setAttribute('aria-label',`Remover destino ${index+1}`);
+  });
+  if(wasExpanded)syncPlanCityAccordion(state.formPlanCities[0]?.id || '',true);else syncPlanCityAccordion();
+};
 const oldRenderPlanCityBlock=renderPlanCityBlock;
 renderPlanCityBlock=id=>{
   oldRenderPlanCityBlock(id);
   const l=state.formPlanCities.find(l=>l.id===id),block=document.getElementById(`plan-city-block-${id}`);if(!l || !block)return;
   block.insertAdjacentHTML('beforeend',`<div class="j-stop-dates"><label>Chegada <input class="control" type="date" data-stop-start value="${escapeHtml(l.stopStart||'')}"></label><label>Saída <input class="control" type="date" data-stop-end value="${escapeHtml(l.stopEnd||'')}"></label></div>`);
   block.querySelector('[data-stop-start]').onchange=e=>l.stopStart=e.target.value;block.querySelector('[data-stop-end]').onchange=e=>l.stopEnd=e.target.value;
+  const header=block.querySelector('.city-block-header'),label=header?.querySelector('.city-block-label'),remove=header?.querySelector('.remove-city-btn'),grid=block.querySelector('.city-block-grid'),dates=block.querySelector('.j-stop-dates');
+  if(header && label && grid && dates){
+    const number=label.textContent.replace(/\D/g,'') || '1';
+    const toggle=document.createElement('button');toggle.type='button';toggle.className='j-stop-toggle';toggle.dataset.stopToggle='';toggle.setAttribute('aria-controls',`plan-city-fields-${id}`);toggle.innerHTML=`<span class="j-stop-number">Destino ${number}</span><span class="j-stop-summary"></span><i data-lucide="chevron-down" aria-hidden="true"></i>`;
+    label.replaceWith(toggle);if(remove){remove.setAttribute('aria-label',`Remover destino ${number}`);header.appendChild(remove);}
+    const fields=document.createElement('div');fields.className='j-stop-fields';fields.id=`plan-city-fields-${id}`;grid.before(fields);fields.append(grid,dates);
+    const updateSummary=()=>refreshPlanCitySummary(id);
+    [block.querySelector(`#plan-country-${id}`),block.querySelector(`#plan-region-${id}`),block.querySelector(`#plan-city-${id}`)].filter(Boolean).forEach(input=>{
+      input.addEventListener('input',updateSummary);input.addEventListener('change',updateSummary);
+    });
+    updateSummary();
+  }
+  syncPlanCityAccordion();
+  refreshIcons();
+};
+const oldJourneyOpen=Journeys.open;
+Journeys.open=(...args)=>{
+  const result=oldJourneyOpen(...args);
+  syncPlanCityAccordion(state.formPlanCities[0]?.id || '',true);
+  return result;
 };
 const oldItineraryModal=openPlanItineraryDraftModal;
 openPlanItineraryDraftModal=(...args)=>{if(Journeys.isEditing())Journeys.beginItinerary();oldItineraryModal(...args);};

@@ -43,11 +43,20 @@
 .j-editor-page #journey-editor-side .journey-field-notes{grid-area:notes;width:100%;min-width:0;margin:0;display:flex;flex-direction:column;gap:5px;color:var(--ink-2);font-size:12px}
 .j-editor-page #plan-editor-panel .journey-field-status{display:none!important}
 .j-editor-page #plan-editor-panel .plan-form-grid .field label{display:block;margin:0 0 5px;color:var(--ink-2);font-size:12px;font-weight:600;letter-spacing:0;text-transform:none}
-.j-editor-page #plan-editor-panel .city-block{margin:0;box-shadow:none;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:7px 0 9px}
-.j-editor-page #plan-editor-panel .city-block-header{margin-bottom:5px}
-.j-editor-page #plan-editor-panel .city-block-title{font-size:12px;letter-spacing:0;text-transform:none}
+.j-editor-page #plan-editor-panel .city-blocks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;row-gap:0;margin-top:0;max-height:220px;overflow-y:auto;overflow-x:hidden;padding-right:5px;scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
+.j-editor-page #plan-editor-panel .city-block{min-width:0;margin:0;box-shadow:none;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:3px 0}
+.j-editor-page #plan-editor-panel .city-block.is-expanded{grid-column:1/-1;padding:5px 0 8px}
+.j-editor-page #plan-editor-panel .city-block-header{display:flex;align-items:center;gap:8px;margin:0;min-height:34px}
+.j-editor-page #plan-editor-panel .j-stop-toggle{display:flex;align-items:center;gap:9px;min-width:0;flex:1;padding:5px 0;border:0;background:transparent;color:var(--ink);text-align:left}
+.j-editor-page #plan-editor-panel .j-stop-number{flex:0 0 auto;color:var(--blue-dark);font-size:11px;font-weight:700}
+.j-editor-page #plan-editor-panel .j-stop-summary{overflow:hidden;color:var(--ink-2);font-size:12px;text-overflow:ellipsis;white-space:nowrap}
+.j-editor-page #plan-editor-panel .j-stop-toggle svg{width:15px;height:15px;flex:0 0 auto;color:var(--ink-3);transition:transform .18s ease}
+.j-editor-page #plan-editor-panel .city-block.is-expanded .j-stop-toggle svg{transform:rotate(180deg)}
+.j-editor-page #plan-editor-panel .j-stop-toggle:focus-visible{outline:2px solid var(--blue-med);outline-offset:2px;border-radius:5px}
+.j-editor-page #plan-editor-panel .city-block .remove-city-btn{flex:0 0 auto;width:28px;height:28px;margin:0}
+.j-editor-page #plan-editor-panel .j-stop-fields{padding:4px 0 1px}
 .j-editor-page #plan-editor-panel .city-block-grid{gap:6px}
-.j-editor-page #plan-editor-panel .add-city-btn{width:100%;min-height:32px;margin-top:7px!important;padding:6px 10px;border-style:dashed;border-radius:8px}
+.j-editor-page #plan-editor-panel .add-city-btn{width:100%;min-height:32px;margin-top:7px!important;padding:6px 10px;border-style:dashed;border-radius:8px;grid-column:1/-1}
 .j-editor-page #plan-editor-panel .form-input,.j-editor-page #plan-editor-panel .control{min-height:34px}
 .j-editor-page #plan-editor-panel .tag-input-area{min-height:34px}
 .j-editor-page #plan-editor-panel .j-stop-dates{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:6px}
@@ -83,6 +92,8 @@ button:disabled{opacity:.6;cursor:wait}
   .j-editor-page #j-create-status{min-height:34px;padding:6px 8px}
   .j-editor-page #plan-editor-panel{padding:12px}
   .j-editor-page #plan-editor-panel .plan-form-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"name" "destinations" "details";gap:12px;margin-top:0}
+  .j-editor-page #plan-editor-panel .city-blocks{grid-template-columns:minmax(0,1fr);column-gap:0;max-height:none;overflow:visible;padding-right:0}
+  .j-editor-page #plan-editor-panel .city-block.is-expanded{grid-column:1}
   .j-editor-page #journey-editor-side{grid-template-columns:minmax(0,1fr);grid-template-areas:"start" "end" "tags" "companions" "artists" "notes";gap:11px}
   .j-editor-page #plan-editor-panel .city-block-grid{grid-template-columns:1fr 1fr;gap:8px}
   .j-editor-page #journey-editor-footer{flex-direction:column;align-items:stretch;margin-top:12px;padding-top:12px}
