@@ -1,17 +1,17 @@
-name: Validação temporária do TravelHub
+name: Validação visual e funcional do editor TravelHub
 on:
   push:
     branches: [validacao-interface-responsiva]
 permissions:
   contents: read
 jobs:
-  interface:
+  editor:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: f0bf78021590c38f53778bbc8843ce27d472e944
+          ref: editor-viagens-responsivo
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -19,11 +19,11 @@ jobs:
         run: |
           node --test tests/*.test.cjs
           node --check assets/journeys.js
-      - name: Instalar navegador de teste
+      - name: Instalar Chromium para teste
         run: |
           npm install --no-save playwright
           npx playwright install --with-deps chromium
-      - name: Testar desktop e celular com dados fictícios
+      - name: Validar o editor e registrar prévias com viagens fictícias
         run: |
           cat > /tmp/travelhub-ui-fixtures.json <<'JSON'
           {"ok":true,"schemaVersion":2,"journeys":[{"id":"a","name":"São João 10","startDate":"2025-06-01","status":"concluida","tags":["Festa típica"],"travelers":["Érica"],"artists":[],"locations":[{"city":"Campinas","region":"SP","country":"Brasil","id":"a-stop"}],"version":1},{"id":"b","name":"São João 2","startDate":"2026-06-01","status":"planejada","tags":[],"travelers":["Erica"],"artists":[],"locations":[{"city":"São Paulo","region":"SP","country":"Brasil","id":"b-stop"}],"version":1},{"id":"c","name":"Costa Azul","startDate":"2024-02-10","status":"cancelada","tags":[],"travelers":[],"artists":[],"locations":[{"city":"Recife","region":"PE","country":"Brasil","id":"c-stop"}],"version":1},{"id":"d","name":"Roteiro aberto","startDate":"","status":"planejada","tags":[],"travelers":[],"artists":[],"locations":[{"city":"Salvador","region":"BA","country":"Brasil","id":"d-stop"}],"version":1}]}
@@ -39,105 +39,126 @@ jobs:
           import assert from 'node:assert/strict';
           import { chromium } from 'playwright';
           const browser = await chromium.launch();
+          const address = 'http://localhost:8765';
+          const recorded = [];
+          
+          async function openEditor(width, height) {
+            const page = await browser.newPage({ viewport: { width, height } });
+            const errors = [];
+            page.on('pageerror', error => errors.push(error.message));
+            await page.route('**/*', route => {
+            const host = new URL(route.request().url()).hostname;
+            if (['localhost', '127.0.0.1'].includes(host)) return route.continue();
+            const cdn = ['cdnjs.cloudflare.com', 'unpkg.com', 'cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
+            return cdn.includes(host) && route.request().method() === 'GET' ? route.continue() : route.abort();
+          });
+            await page.goto(address, { waitUntil: 'domcontentloaded' });
+            await page.waitForFunction(() => document.querySelector('#sync-text')?.textContent === 'Atualizado');
+            await page.locator('.nav-item[data-view="editor"]:visible').click();
+            await page.locator('#view-journey-editor.active').waitFor();
+            return { page, errors };
+          }
+          
+          async function chooseCity(page, region, city) {
+            const stop = page.getByRole('tabpanel');
+            await stop.getByRole('combobox', { name: 'UF *', exact: true }).selectOption(region);
+            await stop.getByRole('textbox', { name: 'Cidade *', exact: true }).fill(city);
+            await stop.getByRole('option', { name: city, exact: true }).click();
+          }
+          
+          async function showPreview(page, name) {
+            const jpeg = await page.screenshot({ type: 'jpeg', quality: 50, animations: 'disabled' });
+            const pieces = jpeg.toString('base64').match(/.{1,5000}/g);
+            for (const [index, piece] of pieces.entries()) console.log('EDITOR_PREVIEW ' + name + ' ' + index + '/' + pieces.length + ' ' + piece);
+          }
+          
           try {
-            for (const width of [1280, 390, 320]) {
-              const page = await browser.newPage({ viewport: { width, height: 820 } });
-              const errors = [];
-              page.on('pageerror', error => errors.push(error.message));
-              await page.route('**/*', route => {
-                const { hostname } = new URL(route.request().url());
-                return ['localhost', '127.0.0.1'].includes(hostname) ? route.continue() : route.abort();
+            for (const [width, height] of [[1440, 900], [1280, 850], [1024, 620], [820, 760], [768, 760], [390, 844], [320, 610]]) {
+              const { page, errors } = await openEditor(width, height);
+              const initial = await page.locator('#j-editor-body').evaluate(body => {
+                const box = el => el.getBoundingClientRect();
+                const inputs = [...body.querySelectorAll('.j-stop-editor .city-block-grid input,.j-stop-editor .city-block-grid select')];
+                const collisions = inputs.flatMap((input, i) => inputs.slice(i + 1).filter(second => {
+                  const a = box(input), b = box(second);
+                  return Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+                }).map(second => [input.id, second.id]));
+                const country = box(inputs[0]), region = box(inputs[1]);
+                return { width: innerWidth, fields: inputs.length, collisions, overflow: body.scrollWidth - body.clientWidth,
+                  sameRow: Math.abs(country.top - region.top) <= 2,
+                  hasGapUnderTabs: box(inputs[0]).top - box(body.querySelector('.j-stop-tabs')).bottom > 36,
+                  toolbarInsideForm: box(document.querySelector('.j-editor-page-head')).bottom > box(body).top + 1,
+                  focus: document.activeElement?.id };
               });
-              await page.goto('http://localhost:8765');
-              await page.locator('.nav-item[data-view="journeys"]:visible').click();
-              await page.waitForFunction(() => document.querySelector('#j-count')?.textContent === '4 viagens');
-              const search = page.getByRole('searchbox', { name: 'Buscar viagens' });
-              const sort = page.getByRole('combobox', { name: 'Ordenar viagens' });
-              const filters = page.getByRole('button', { name: 'Filtros', exact: true });
-              const names = () => page.locator('#journeys-list .j-open strong').allTextContents();
-              assert.deepEqual(await names(), ['São João 2', 'São João 10', 'Costa Azul', 'Roteiro aberto']);
-              await sort.selectOption('oldest');
-              assert.deepEqual(await names(), ['Costa Azul', 'São João 10', 'São João 2', 'Roteiro aberto']);
-              await sort.selectOption('name');
-              assert.deepEqual(await names(), ['Costa Azul', 'Roteiro aberto', 'São João 2', 'São João 10']);
-              await search.fill('erica sao-joao');
-              assert.deepEqual(await names(), ['São João 2', 'São João 10']);
+              assert.equal(initial.width, width);
+              assert.equal(initial.fields, 4);
+              assert.deepEqual(initial.collisions, [], 'Campos sobrepostos em ' + width + ' px');
+              assert.ok(initial.overflow <= 1, 'Rolagem horizontal em ' + width + ' px');
+              assert.equal(initial.sameRow, true);
+              assert.equal(initial.hasGapUnderTabs, false);
+              assert.equal(initial.toolbarInsideForm, false);
+              assert.equal(await page.locator('.j-stop-editor .city-block-header').isVisible(), false);
               if (width <= 768) {
-                assert.equal(await page.getByRole('combobox', { name: 'Ano' }).isVisible(), false);
-                await filters.click();
-                assert.equal(await filters.getAttribute('aria-expanded'), 'true');
-              } else {
-                assert.equal(await filters.isVisible(), false);
+                assert.equal(initial.focus, 'j-editor-title');
+                assert.equal(await page.locator('.mobile-nav').isVisible(), false);
               }
-              await page.getByRole('combobox', { name: 'Ano' }).selectOption('2025');
-              await page.getByRole('combobox', { name: 'Região' }).selectOption('SP');
-              await page.getByRole('combobox', { name: 'Tag' }).selectOption('Festa típica');
-              assert.deepEqual(await names(), ['São João 10']);
-              const planned = page.getByRole('button', { name: /^Planejadas 2$/ });
-              await planned.click();
-              assert.equal(await planned.getAttribute('aria-pressed'), 'true');
-              assert.equal(await page.getByText('Nenhuma viagem com esses filtros.').isVisible(), true);
-              await page.getByRole('button', { name: 'Limpar filtros' }).click();
-              assert.equal(await page.getByRole('button', { name: /^Todas 4$/ }).getAttribute('aria-pressed'), 'true');
-              assert.equal(await search.inputValue(), '');
-              assert.equal(await search.evaluate(el => el === document.activeElement), true);
-              assert.equal((await names()).length, 4);
-              assert.equal(await sort.inputValue(), 'name');
-              const overflow = await page.locator('#view-journeys').evaluate(view => [...view.querySelectorAll('.j-list-controls, .j-filters, .j-search, .j-filter-fields, .j-results-bar, .j-row')].filter(el => el.clientWidth && el.scrollWidth > el.clientWidth + 2).map(el => el.className));
-              assert.deepEqual(overflow, []);
-              await page.locator('#journeys-list .j-open').filter({ hasText: 'São João 10' }).click();
-              await page.locator('#trip-modal.open').getByRole('heading', { name: 'São João 10', exact: true }).waitFor();
+              if (width === 1280 || width === 390) {
+                await page.getByRole('textbox', { name: 'Nome da viagem', exact: true }).fill('Fim de semana em Ouro Preto');
+                await page.locator('#plan-start').fill('2027-06-10');
+                await page.locator('#plan-end').fill('2027-06-12');
+                await chooseCity(page, 'MG', 'Ouro Preto');
+                await page.locator('#plan-name').focus();
+                await showPreview(page, 'inicio-' + width);
+              }
+              await page.locator('#save-plan-btn').scrollIntoViewIfNeeded();
+              const after = await page.locator('#j-editor-body').evaluate(body => {
+                const save = body.querySelector('#save-plan-btn').getBoundingClientRect();
+                const header = document.querySelector('.j-editor-page-head').getBoundingClientRect();
+                return { saveInView: save.top >= header.bottom - 1 && save.bottom <= innerHeight + 1, bodyScroll: body.scrollTop, contentScroll: document.querySelector('.content').scrollTop };
+              });
+              assert.equal(after.saveInView, true, 'Botão Salvar coberto em ' + width + ' px');
+              assert.equal(after.contentScroll, 0);
+              if (width === 390) await showPreview(page, 'acoes-' + width);
               assert.deepEqual(errors, []);
-              console.log('PASS: ' + width + ' px — busca, ordenação, filtros, foco, detalhes e largura da lista');
+              console.log('PASS ' + width + 'x' + height + ': sem sobreposição, rolagem correta, ações visíveis');
               await page.close();
             }
-          } finally {
-            await browser.close();
-          }
-          NODE
-      - name: Conferir o endereço público do GitHub Pages
-        run: |
-          node --input-type=module <<'NODE'
-          import assert from 'node:assert/strict';
-          import { chromium } from 'playwright';
-          const browser = await chromium.launch();
-          const address = 'https://paulohenriqqe.github.io/app_travelhub/';
-          try {
-            for (const width of [1280, 390, 320]) {
-              const page = await browser.newPage({ viewport: { width, height: 844 } });
-              for (let attempt = 1; attempt <= 6; attempt++) {
-                await page.goto(address, { waitUntil: 'domcontentloaded' });
-                await page.locator('.nav-item[data-view="journeys"]:visible').click();
-                if (await page.locator('#j-sort').count()) break;
-                console.log('Aguardando os arquivos atualizados no Pages (' + attempt + '/6)');
-                await new Promise(resolve => setTimeout(resolve, 20000));
-              }
-              await page.getByRole('combobox', { name: 'Ordenar viagens' }).waitFor({ timeout: 10000 });
-              await page.waitForFunction(() => /^\d+ viagens?$/.test(document.querySelector('#j-count')?.textContent || ''));
-              const search = page.getByRole('searchbox', { name: 'Buscar viagens' });
-              const count = page.locator('#j-count');
-              const total = await count.innerText();
-              await search.fill('São Paulo');
-              const withAccent = await count.innerText();
-              await search.fill('paulo sao');
-              assert.equal(await count.innerText(), withAccent);
-              assert.ok(parseInt(withAccent, 10) > 0);
-              const region = page.getByRole('combobox', { name: 'Região' });
-              const toggle = page.locator('#j-filter-toggle');
-              assert.equal(await region.isVisible(), width > 768);
-              if (width <= 768) await toggle.click();
-              assert.equal(await region.isVisible(), true);
-              await region.selectOption('SP');
-              await page.getByRole('button', { name: 'Limpar filtros' }).click();
-              assert.equal(await count.innerText(), total);
-              const sort = page.getByRole('combobox', { name: 'Ordenar viagens' });
-              const first = page.locator('#journeys-list .j-open').first();
-              const before = await first.getAttribute('data-id');
-              await sort.selectOption('oldest');
-              assert.notEqual(await first.getAttribute('data-id'), before);
-              const isWide = await page.locator('.content').evaluate(el => el.scrollWidth > el.clientWidth + 2);
-              assert.equal(isWide, false);
-              console.log('PASS ' + width + ' px: busca, filtro, limpeza, ordem por data e largura sem rolagem lateral');
+          
+            for (const width of [1280, 390]) {
+              const { page, errors } = await openEditor(width, 850);
+              const name = 'Viagem fictícia ' + width;
+              await page.getByRole('textbox', { name: 'Nome da viagem', exact: true }).fill(name);
+              await page.locator('#plan-start').fill('2027-06-10');
+              await page.locator('#plan-end').fill('2027-06-12');
+              await chooseCity(page, 'MG', 'Ouro Preto');
+              await page.getByRole('button', { name: 'Adicionar destino', exact: true }).click();
+              await chooseCity(page, 'MG', 'Belo Horizonte');
+              const second = page.getByRole('tab', { name: /Destino 2: Belo Horizonte/ });
+              await second.press('ArrowLeft');
+              assert.equal(await page.getByRole('tab', { name: /Destino 1: Ouro Preto/ }).getAttribute('aria-selected'), 'true');
+              await page.getByRole('tab', { name: /Destino 1: Ouro Preto/ }).press('End');
+              assert.equal(await second.getAttribute('aria-selected'), 'true');
+              await page.getByRole('button', { name: 'Adicionar destino', exact: true }).click();
+              await page.getByRole('button', { name: 'Remover destino (3)', exact: true }).click();
+              assert.equal(await page.getByRole('tab').count(), 2);
+              await page.getByRole('button', { name: 'Roteiro diário', exact: true }).click();
+              await page.locator('#draft-manha-0').fill('Passeio fictício pela manhã');
+              await page.getByRole('button', { name: 'Aplicar roteiro', exact: true }).click();
+              await page.getByRole('button', { name: 'Roteiro diário', exact: true }).click();
+              assert.equal(await page.locator('#draft-manha-0').inputValue(), 'Passeio fictício pela manhã');
+              await page.getByRole('button', { name: 'Aplicar roteiro', exact: true }).click();
+              await page.request.get(address + '/test-mode?mode=invalid');
+              await page.getByRole('button', { name: 'Salvar viagem', exact: true }).click();
+              await page.locator('#plan-message').getByText(/resposta inválida/i).waitFor();
+              assert.equal(await page.getByRole('textbox', { name: 'Nome da viagem', exact: true }).inputValue(), name);
+              await page.getByRole('button', { name: 'Salvar viagem', exact: true }).click();
+              await page.locator('#trip-modal.open').getByRole('heading', { name, exact: true }).waitFor();
+              const stored = (await (await page.request.get(address + '/api')).json()).journeys.find(j => j.name === name);
+              assert.deepEqual(stored.locations.map(stop => stop.city), ['Ouro Preto', 'Belo Horizonte']);
+              assert.equal(stored.itinerary.slots['2027-06-10'].manha, 'Passeio fictício pela manhã');
+              assert.equal(stored.version, 1);
+              assert.deepEqual(errors, []);
+              recorded.push(width);
+              console.log('PASS fluxo ' + width + ' px: autocomplete, dois destinos, teclado, roteiro, erro de gravação e salvamento com dados fictícios');
               await page.close();
             }
           } finally {
