@@ -8,7 +8,7 @@ Use these rules for every TravelHub edit. The rules keep every screen the same.
 - Navy is the frame (side menu, phone header). Blue means where you have been and what you can open. Orange means where you are going, plus the one main button of the screen. Red means cancel, remove or an error.
 - The chosen tab always carries the orange curve on its corner: side menu, phone bar and every `.segmented`.
 - Page background is pale blue; each subject sits in one white `.panel` with a serif heading and its icon. No shadows, gradients or panels inside panels.
-- The cover (`.cover`, `assets/cover.js`) is the picture of a moment: its own route over a dark map, its name, and one big number (`momentCount`: days to go, the day it is on, or the days it took). Only for the next moment on the Home and the top of a moment. Its light map comes from `node tools/build-cover-map.cjs`.
+- The cover (`.cover`, `assets/cover.js`) is the picture of a moment: its own route over a dark map, its name, and one big number (`countOf`: days to go, the day it is on, or the days it took). Only on the top of the page of a moment. Its light map comes from `node tools/build-cover-map.cjs`.
 
 ## Shared pieces (use them, do not draw new ones)
 - `heading`: title of a panel, always with an icon. `tile`: the small square before a name, with an icon or a state/country code.
@@ -27,7 +27,7 @@ Use these rules for every TravelHub edit. The rules keep every screen the same.
 
 ## Pages
 - Every screen is a page with its own address (`assets/pages.js`): Início, Momentos, Mapa, Calendário, a trip and the editor. The logo and the title of any page lead to Início. The back button of the browser and of the phone must keep working.
-- Home: the next moment on a cover, the two after it, the totals "Até hoje", days per year and the map of Brazil. It fits one screen on a computer. Recent moments live in Momentos and rankings in Mapa: do not bring copies of them to the Home.
+- Home fits one screen, without scrolling, from 1280x600 up and on a common phone: the next three moments along a road (`.ahead`), then the totals, days per year and the map of Brazil sharing the height left. On the phone the map stays in Mapa. Recent moments live in Momentos and rankings in Mapa: do not bring copies of them to the Home, and make room before adding anything.
 - Say each thing once. A number, a place or a status that is already on the screen is not written again; a list or a ranking lives in one page only.
 - Only finished trips count in totals and rankings. Planned days appear in orange beside the finished ones.
 - Search and filters live only in Momentos.

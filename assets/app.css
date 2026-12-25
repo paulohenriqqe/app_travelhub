@@ -146,10 +146,10 @@ select { -webkit-appearance: none; appearance: none; background-image: url("data
 .progress { height: 8px; margin: 0 0 10px; border-radius: 4px; background: #edf2f6; }
 .progress i { display: block; min-width: 8px; height: 100%; border-radius: 4px; background: var(--navy); }
 
-/* ---- Cover: the next moment on the Home and the top of a moment, over the map of its own route ---- */
+/* ---- Cover: the top of a moment, over the map of its own route ---- */
 .cover { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 28px; width: 100%; min-height: 250px; padding: 26px 32px; overflow: hidden; border-radius: 16px; background: var(--navy); color: var(--white); }
 /* The same orange corner of the chosen tab. */
-.cover::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 6px 0 0 var(--orange); pointer-events: none; }
+.cover::after, .ahead::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 6px 0 0 var(--orange); pointer-events: none; }
 .cover-map { position: absolute; inset: 0; }
 .cover-map svg { position: absolute; inset: 0; }
 .cover-map path { fill: #154a6e; stroke: var(--navy); stroke-width: 1; stroke-linejoin: round; }
@@ -158,26 +158,44 @@ select { -webkit-appearance: none; appearance: none; background-image: url("data
 .cover-map circle { fill: var(--white); stroke: var(--orange); stroke-width: 5; }
 .concluida .cover-map circle { stroke: var(--mist); }
 .cover-text { position: relative; display: grid; gap: 6px; justify-items: start; max-width: 56%; min-width: 0; }
-.cover-kicker { display: flex; align-items: center; gap: 8px; font-weight: 700; }
-.cover-kicker svg { color: var(--orange); }
-.cover strong, .cover h2 { color: var(--white); font-family: var(--serif); font-size: 46px; font-weight: 400; line-height: 1.05; overflow-wrap: anywhere; }
+.cover h2 { color: var(--white); font-family: var(--serif); font-size: 46px; font-weight: 400; line-height: 1.05; overflow-wrap: anywhere; }
 .cover-count { position: relative; display: grid; flex: none; justify-items: end; }
 .cover-count b { font-family: var(--serif); font-size: 60px; font-weight: 400; line-height: .95; font-variant-numeric: lining-nums; }
 .cover-count small { font-size: var(--text); }
-@media (hover: hover) { button.cover:hover strong { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; } }
-.cover :focus-visible, .cover:focus-visible { outline-color: var(--orange); }
-.cover-message { flex-direction: column; align-items: flex-start; justify-content: center; }
-.cover-message p { font-family: var(--serif); font-size: 32px; }
 
 /* ---- Home ---- */
 .home { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--gap); align-items: stretch; }
 #home-sign, .totals { grid-column: 1 / -1; min-width: 0; }
-.next { display: grid; grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); gap: var(--gap); }
-.next.alone { grid-template-columns: minmax(0, 1fr); }
-#home-sign > .notice { margin-top: var(--gap); }
+/* What is ahead, as stops along a road. */
+.ahead { position: relative; min-height: 152px; padding: 16px 28px 20px 32px; overflow: hidden; border-radius: 16px; background: var(--navy); color: var(--white); }
+.ahead :focus-visible { outline-color: var(--orange); }
+.ahead-head { display: flex; align-items: center; gap: 16px; min-height: 28px; }
+.ahead-head h2 { margin-right: auto; }
+/* A moment already past, waiting to be marked as lived. The touch area is taller than the label. */
+.ahead .tag { position: relative; min-height: 26px; }
+.ahead .tag::before { content: ''; position: absolute; inset: -9px -4px; }
+.ahead-head h2 { color: var(--white); font-size: 19px; }
+.ahead-head .link { flex: none; min-height: 28px; color: var(--white); }
+.ahead-road { display: grid; grid-template-columns: minmax(0, 1.3fr); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.ahead-stop { position: relative; display: flex; align-items: center; gap: 16px; min-width: 0; padding: 40px 24px 0 0; }
+.ahead-stop::before { content: ''; position: absolute; top: 22px; right: 0; left: 0; height: 3px; background: repeating-linear-gradient(to right, var(--mist) 0 10px, transparent 10px 18px); }
+.ahead-stop:last-child::before { display: none; }
+.ahead-stop::after { content: ''; position: absolute; top: 13px; left: 0; width: 21px; height: 21px; border: 5px solid var(--orange); border-radius: 50%; background: var(--white); box-shadow: 0 0 0 5px var(--navy); }
+.ahead-count { display: grid; flex: none; justify-items: center; }
+.ahead-count b { font-family: var(--serif); font-size: 40px; font-weight: 400; line-height: 1; font-variant-numeric: lining-nums; }
+.ahead-stop:first-child .ahead-count b { font-size: 54px; }
+.ahead-count small { font-size: var(--small); }
+.ahead-text { display: grid; gap: 4px; min-width: 0; }
+.ahead-text strong { font-family: var(--serif); font-size: 21px; font-weight: 400; line-height: 1.15; }
+.ahead-stop:first-child strong { font-size: 27px; }
+.ahead-text > span { display: flex; align-items: center; gap: 7px; font-size: var(--small); }
+.ahead-text svg { flex: none; width: 17px; height: 17px; color: var(--orange); }
+@media (hover: hover) { .ahead-stop:hover strong { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; } }
+.ahead-message { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.ahead-message p { font-family: var(--serif); font-size: 28px; }
 .totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 14px; background: var(--white); overflow: hidden; }
 .totals:empty { height: 122px; }
-#home-sign:has(.cover-message) + .totals:empty { display: none; }
+#home-sign:has(.ahead-message) + .totals:empty { display: none; }
 .totals section { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .totals section + section { border-left: 1px solid var(--line); }
 .totals h2 { grid-column: 1 / -1; padding: 14px 20px 0; font-size: 19px; }
@@ -282,6 +300,24 @@ select { -webkit-appearance: none; appearance: none; background-image: url("data
 .month-about .row-end { flex-direction: column-reverse; align-items: flex-end; gap: 4px; }
 .month-notes { display: flex; flex-wrap: wrap; gap: 2px 14px; padding-top: 8px; color: var(--muted); font-size: var(--small); }
 .month-notes b { color: var(--red); font-variant-numeric: tabular-nums; }
+
+/* On the computer the Home is one page: the road on top and three panels that share the height left. */
+@media (min-width: 1001px) {
+  body[data-page="dashboard"] .content { padding: 20px var(--pad); }
+  #view-dashboard.active { height: 100%; }
+  .home { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr); grid-template-rows: auto minmax(min-content, 1fr); gap: 18px; min-height: 100%; }
+  .home > .panel:not(:empty) { display: flex; flex-direction: column; padding: 18px 22px; }
+  .home .panel-head { min-height: 0; padding: 0; margin: 0 0 10px; }
+  .totals { grid-column: auto; grid-template-columns: minmax(0, 1fr); }
+  .totals section { align-content: center; }
+  .totals section + section { border-top: 1px solid var(--line); border-left: 0; }
+  .totals h2 { padding: 8px 22px 0; }
+  .totals button { min-height: 54px; padding: 4px 22px 8px; }
+  .years { flex: 1; align-content: space-evenly; }
+  .years button { min-height: 32px; }
+  .mini-map { position: relative; flex: 1; min-height: 150px; }
+  .mini-map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+}
 
 /* On the computer the map and the calendar stay still: only the list beside them scrolls. */
 @media (min-width: 769px) and (min-height: 560px) {
@@ -474,15 +510,12 @@ dialog::backdrop { background: rgba(10, 47, 76, .55); }
   :root { --side: 196px; --pad: 24px; }
   .trips-page { grid-template-columns: 248px minmax(0, 1fr); }
   .map-page { grid-template-columns: minmax(0, 1.2fr) minmax(280px, 1fr); }
-  .cover strong, .cover h2 { font-size: 38px; }
+  .cover h2 { font-size: 38px; }
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1200px) {
   .totals svg { display: none; }
   .totals button { grid-template-columns: 1fr; }
-}
-@media (max-width: 1200px) {
-  .next { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* ---- Phone ---- */
@@ -494,13 +527,26 @@ dialog::backdrop { background: rgba(10, 47, 76, .55); }
   .calendar-year header h2 { font-size: 21px; }
   /* On the phone the map is on top and the words are on a band below it. */
   .cover { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: end; align-items: stretch; gap: 0; min-height: 290px; padding: 0; }
-  .cover strong, .cover h2 { font-size: 30px; }
+  .cover h2 { font-size: 30px; }
   .cover-text { align-content: center; max-width: none; padding: 14px 12px 16px 22px; background: var(--navy); }
   .cover-text:last-child { grid-column: 1 / -1; }
   .cover-count { align-content: center; padding: 12px 18px 12px 8px; background: var(--navy); }
   .cover-count b { font-size: 40px; }
-  .cover-message { display: flex; align-items: flex-start; align-content: center; gap: 16px; min-height: 170px; padding: 22px; }
-  .cover-message p { font-size: 24px; }
+  /* The road goes down, like the route of a moment. */
+  .ahead { min-height: 0; padding: 12px 16px 8px 20px; }
+  .ahead-head { gap: 10px; }
+  .ahead-head h2 { font-size: 16px; }
+  .ahead-road { grid-template-columns: minmax(0, 1fr); grid-auto-flow: row; }
+  .ahead-stop { min-height: 58px; padding: 4px 0 4px 34px; }
+  .ahead-stop::before { top: 50%; right: auto; bottom: -50%; left: 9px; width: 3px; height: auto; background: repeating-linear-gradient(to bottom, var(--mist) 0 7px, transparent 7px 13px); }
+  .ahead-stop::after { top: 50%; width: 21px; transform: translateY(-50%); }
+  .ahead-text { flex: 1; gap: 2px; }
+  .ahead-text strong, .ahead-stop:first-child strong { font-size: 18px; }
+  .ahead-count { order: 2; min-width: 52px; justify-items: end; }
+  .ahead-count b, .ahead-stop:first-child .ahead-count b { font-size: 28px; }
+  .ahead-message { min-height: 120px; padding: 20px; }
+  .ahead-message p { font-size: 22px; }
+  .years button { min-height: 36px; }
   /* One line for each: the name, then its two numbers. */
   .totals { grid-template-columns: minmax(0, 1fr); }
   .totals:empty { height: 158px; }
@@ -593,6 +639,16 @@ dialog::backdrop { background: rgba(10, 47, 76, .55); }
   .th-sheet-foot { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
   .j-date-dialog { width: 100%; margin-bottom: 0; padding-bottom: calc(16px + env(safe-area-inset-bottom)); border-radius: 14px 14px 0 0; }
   .app-toast { bottom: calc(90px + env(safe-area-inset-bottom)); }
+}
+/* On the phone the map of Brazil is one touch away, in Mapa. */
+@media (max-width: 599px) {
+  #home-map { display: none; }
+  body[data-page="dashboard"] .content { padding: 12px var(--pad); }
+  .home { gap: 12px; }
+  #home-years { padding: 12px 16px 8px; }
+  #home-years .panel-head { min-height: 0; margin: 0 0 4px; }
+  .years button { min-height: 34px; }
+  .totals button { min-height: 44px; }
 }
 /* A tablet has the frame of the phone and room for two columns. */
 @media (min-width: 600px) and (max-width: 768px) {
