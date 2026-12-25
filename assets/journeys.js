@@ -64,7 +64,13 @@ const Journeys = (() => {
     } finally {clearTimeout(timer);}
   }
   const cityNames=createCityNames(CITIES_PT);
-  function localize(j) { return {...j,locations:j.locations.map(stop=>{const local=cityNames.localize(countryIso(stop.country),stop);return {...local,region:normalizeRegionValue(local.region,local.country)};})}; }
+  /* A stop saved without its position takes the one of the city list, never a guess inside the state. */
+  const cityPlaces=new Map(CITIES_PT.map(row=>[`${row[0]}|${cityKey(row[1])}|${row[0]==='BR'?row[2]:''}`,row]));
+  function localize(j) { return {...j,locations:j.locations.map(stop=>{
+    const iso=countryIso(stop.country),local=cityNames.localize(iso,stop),region=normalizeRegionValue(local.region,local.country);
+    const known=local.lat===null && cityPlaces.get(`${iso}|${cityKey(local.city)}|${iso==='BR'?region:''}`);
+    return {...local,region,...(known?{lat:known[3],lng:known[4]}:{})};
+  })}; }
   function acceptData(data) {
     if(data.ok!==true || ![2,3].includes(data.schemaVersion) || !Array.isArray(data.journeys))throw new Error('Não foi possível carregar os momentos.');
     const ids=new Set();
