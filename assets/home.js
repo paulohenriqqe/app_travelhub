@@ -55,19 +55,26 @@ function journeyRow(journey, { year = false } = {}) {
   const tone = { planejada: 'soon', cancelada: 'quiet' }[journey.status] || '';
   return listRow({ title: journey.name, detail: [when, journey.locations.length ? placeText(journey) : 'Destino a definir'].filter(Boolean).join(', '), side: days > 1 ? `${days} dias` : '', ...Journeys.tag(journey), mark: tile(icon(tripIcon(journey)), tone), attrs: `data-journey-action="detail" data-id="${escapeHtml(journey.id)}"` });
 }
-/* The number that matters: days to go, the day it is on, or how many days it took. */
+/* The day it is on, the days to go or the days it took: number and words. */
 function countOf(journey) {
   if (!journey.startDate || journey.status === 'cancelada') return null;
-  const today = Journeys.today(), total = TravelHubModel.travelDays(journey), start = journey.startDate, ahead = journey.status === 'planejada';
-  if (!ahead) return [total, total === 1 ? 'dia' : 'dias'];
-  if (start > today) { const left = JourneyRoute.span(today, start) - 1; return left === 1 ? [1, 'dia', 'falta'] : [left, 'dias', 'faltam']; }
-  return (journey.endDate || start) < today ? null : total === 1 ? ['é', 'hoje'] : [`${JourneyRoute.span(start, today)}º`, `dia de ${total}`];
+  const today = Journeys.today(), total = TravelHubModel.travelDays(journey), start = journey.startDate;
+  if (journey.status !== 'planejada') return [total, total === 1 ? 'dia' : 'dias'];
+  if (start > today) { const left = JourneyRoute.span(today, start) - 1; return left === 1 ? [1, 'dia até lá'] : [left, 'dias até lá']; }
+  return (journey.endDate || start) < today ? null : total === 1 ? ['Hoje', 'é o dia'] : [`${JourneyRoute.span(start, today)}º`, `dia de ${total}`];
 }
-function momentCount(journey) {
-  const [big, after, before] = countOf(journey) || [];
-  return big ? `<span class="cover-count">${before ? `<small>${before}</small>` : ''}<b>${big}</b><small>${after}</small></span>` : '';
+/* The label over the picture: only what is ahead or was cancelled has one. */
+function flagOf(journey) {
+  const { tag, tone = 'soon' } = Journeys.tag(journey), [day, of] = tag === 'agora' ? countOf(journey) || [] : [];
+  return tag ? `<span class="flag ${tone}">${escapeHtml(day && of !== 'é o dia' ? `${day} ${of}` : day ? 'é hoje' : tag)}</span>` : '';
 }
-const coverMap = journey => `<span class="cover-map" data-cover="${escapeHtml(journey.id)}" aria-hidden="true"></span>`;
+/* A moment as a card: the map of its own cities, then its name, where and when. */
+function momentCard(journey, { year = false } = {}) {
+  const when = !journey.startDate ? '' : year ? formatDateRange(journey.startDate, journey.endDate) : shortPeriod(journey.startDate, journey.endDate);
+  const days = journey.startDate && journey.status !== 'planejada' ? TravelHubModel.travelDays(journey) : 0, where = journey.locations.length ? placeText(journey) : 'Destino a definir';
+  const drawn = journey.locations.some(stop => stop.lat !== null && stop.lng !== null);
+  return `<button type="button" class="card ${journey.status}" data-journey-action="detail" data-id="${escapeHtml(journey.id)}"><span class="card-picture">${drawn ? `<span class="cover-map" data-cover="${escapeHtml(journey.id)}" aria-hidden="true"></span>` : ''}${flagOf(journey)}<span class="card-icon${drawn ? '' : ' alone'}">${icon(tripIcon(journey))}</span></span><span class="card-text"><strong>${escapeHtml(journey.name)}</strong>${days > 1 ? `<span class="card-side">${days} dias</span>` : ''}${where ? `<small>${escapeHtml(where)}</small>` : ''}${when ? `<small>${escapeHtml(when)}</small>` : ''}</span></button>`;
+}
 const heading = (iconName, text, link = '') => `<div class="panel-head"><h2>${icon(iconName)}${escapeHtml(text)}</h2>${link}</div>`;
 
 /* ---- Home: what comes next, what has been lived and where. Lists and rankings live in their own pages. ---- */
@@ -83,19 +90,15 @@ function renderHome() {
 }
 function renderHomeSign() {
   const root = document.getElementById('home-sign');
-  const message = (text, button) => { root.innerHTML = `<div class="ahead ahead-message"><p>${text}</p>${button}</div>`; refreshIcons(); };
+  const message = (text, button) => { root.innerHTML = `<div class="ahead-message"><p>${text}</p>${button}</div>`; refreshIcons(); };
   if (Journeys.failed()) { message('Seus momentos não carregaram', `<button type="button" class="button" data-journey-action="refresh">${icon('refresh-cw')}Tentar de novo</button>`); return; }
-  if (!state.loaded.plans) { root.innerHTML = '<div class="ahead" aria-hidden="true"></div>'; return; }
+  if (!state.loaded.plans) { root.innerHTML = `<div class="cards strip" aria-hidden="true">${'<span class="card"><span class="card-picture"></span><span class="card-text"></span></span>'.repeat(3)}</div>`; return; }
   const upcoming = getUpcomingPlans(Infinity).map(plan => Journeys.find(plan.id)), today = Journeys.today();
   const late = Journeys.records().filter(journey => journey.status === 'planejada' && journey.startDate && (journey.endDate || journey.startDate) < today);
   const pending = late.length ? `<button type="button" class="tag soon" ${late.length === 1 ? `data-journey-action="complete" data-id="${escapeHtml(late[0].id)}" title="${escapeHtml(late[0].name)}" aria-label="Concluir ${escapeHtml(late[0].name)}"` : 'data-home="planned"'}>${late.length} para concluir</button>` : '';
   if (!upcoming.length) { message('Para onde agora?', `<button type="button" class="button" onclick="Journeys.open()">${icon('plus')}Planejar momento</button>${pending}`); return; }
-  // The next three along a road, each one with the days left.
-  const stop = journey => {
-    const [big, after] = countOf(journey) || [], when = !journey.startDate ? 'Sem data' : farAhead(journey) ? formatDateRange(journey.startDate, journey.endDate) : shortPeriod(journey.startDate, journey.endDate);
-    return `<button type="button" class="ahead-stop" data-journey-action="detail" data-id="${escapeHtml(journey.id)}">${big ? `<span class="ahead-count"><b>${big}</b><small>${after}</small></span>` : ''}<span class="ahead-text"><strong>${escapeHtml(journey.name)}</strong><span>${icon(tripIcon(journey))}${escapeHtml([when, placeText(journey)].filter(Boolean).join(', '))}</span></span></button>`;
-  };
-  root.innerHTML = `<section class="ahead"><div class="ahead-head"><h2>${upcoming.length === 1 ? 'Próximo momento' : 'Próximos momentos'}</h2>${pending}${upcoming.length > 3 ? `<button type="button" class="link" data-home="planned">Ver os ${upcoming.length}</button>` : ''}</div><div class="ahead-road">${upcoming.slice(0, 3).map(stop).join('')}</div></section>`;
+  root.innerHTML = `<div class="strip-head"><h2>Vem aí</h2>${pending}${upcoming.length > 3 ? `<button type="button" class="link" data-home="planned">Ver os ${upcoming.length}${icon('arrow-right')}</button>` : ''}</div><div class="cards strip">${upcoming.slice(0, 3).map(journey => momentCard(journey, { year: farAhead(journey) })).join('')}</div>`;
+  Cover.paint();
 }
 /* Each number opens the page that explains it. */
 function renderHomeTotals(groups) {
@@ -122,10 +125,10 @@ function renderHomeMap() {
   getJourneyGroups(state.trips).forEach(group => new Set(group.trips.filter(trip => isBrazilCountry(trip.country)).map(trip => trip.region)).forEach(uf => { visited[uf] = (visited[uf] || 0) + (group.trips.some(trip => trip.region === uf && !trip.connection) ? 1 : 0); }));
   Journeys.records().filter(journey => journey.status === 'planejada').forEach(journey => journey.locations.filter(stop => isBrazilCountry(stop.country)).forEach(stop => planned.add(stop.region)));
   const max = Math.max(...Object.values(visited), 1), total = Object.keys(visited).length;
-  const color = uf => uf in visited ? getIntensityColor(Math.max(visited[uf], 1), max) : planned.has(uf) ? MAP_COLORS.planned : MAP_COLORS.land;
-  document.getElementById('home-map').innerHTML = total || planned.size ? `${heading('map', 'Onde já fui')}
-    <button type="button" class="mini-map" data-home="map" aria-label="Abrir mapa: ${plural(total, 'UF visitada', 'UFs visitadas')}"><svg viewBox="0 0 ${BRAZIL_MAP.width} ${BRAZIL_MAP.height}" aria-hidden="true">${Object.entries(BRAZIL_MAP.paths).map(([uf, d]) => `<path fill="${color(uf)}" d="${d}"></path>`).join('')}</svg></button>
-    <div class="legend"><span><i class="shades"></i>Já fui</span><span><i class="planned"></i>Vou</span></div>` : '';
+  const color = uf => uf in visited ? getIntensityColor(Math.max(visited[uf], 1), max) : MAP_COLORS.planned;
+  Cover.tint(Object.fromEntries([...new Set([...Object.keys(visited), ...planned])].map(uf => [uf, color(uf)])));
+  document.getElementById('home-map').innerHTML = total || planned.size ? `<button type="button" class="mini-map" data-home="map" aria-label="Abrir mapa: ${plural(total, 'UF visitada', 'UFs visitadas')}"><span class="cover-map" data-cover-brazil aria-hidden="true"></span><span class="flag legend"><span><i class="shades"></i>Já fui</span><span><i class="planned"></i>Vou</span></span></button>` : '';
+  Cover.paint();
 }
 /* Opens the map at one level, with one place already chosen when given. */
 function openMapAt(level, place = '', brazil = false) {
@@ -171,6 +174,6 @@ function renderCoverageSidebar(collections) {
   planned[collection].forEach((item, key) => items.set(key, { key, label: item.label, value: 0, ...items.get(key), plans: item.plans.length }));
   const list = [...items.values()].sort((a, b) => b.value - a.value || Boolean(a.connection) - Boolean(b.connection) || b.plans - a.plans || a.label.localeCompare(b.label, 'pt-BR')), max = Math.max(...list.map(item => item.value), 1);
   const visited = list.filter(item => item.value).length;
-  root.innerHTML = `${heading(name, title(visited))}${total ? `<div class="progress" aria-hidden="true"><i style="width:${visited / total * 100}%"></i></div>` : ''}<div class="ranks">${list.map(item => rankRow({ label: nameOf(kind, item.label), value: item.value, max, text: item.connection ? 'só conexão' : item.value ? [plural(item.value, 'momento', 'momentos'), item.days ? plural(item.days, 'dia', 'dias') : ''].filter(Boolean).join(', ') : '', planned: item.plans, mark: placeTile(kind, item.label, item.value ? '' : 'soon'), attrs: `onclick="focusMapSelection('${kind}', decodeURIComponent('${encodeURIComponent(item.key)}'))"` })).join('') || '<p class="empty">Nenhum momento registrado.</p>'}</div>`;
+  root.innerHTML = `${heading(name, title(visited))}${total ? `<div class="progress" aria-hidden="true"><i style="width:${visited / total * 100}%"></i></div>` : ''}<div class="ranks">${list.map(item => rankRow({ label: nameOf(kind, item.label), value: item.value, max, text: item.connection ? 'só conexão' : item.value ? [plural(item.value, 'momento', 'momentos'), item.days ? plural(item.days, 'dia', 'dias') : ''].filter(Boolean).join(', ') : '', planned: item.plans, mark: placeTile(kind, item.label, item.value ? '' : 'soon'), attrs: `data-place="${escapeHtml(item.key)}" onclick="focusMapSelection('${kind}', decodeURIComponent('${encodeURIComponent(item.key)}'))"` })).join('') || `<p class="empty">${Journeys.failed() ? 'Seus momentos não carregaram.' : 'Nenhum momento registrado.'}</p>`}</div>`;
   refreshIcons();
 }
