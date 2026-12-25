@@ -9,7 +9,7 @@
   --sea: #c9e8f2; --shore: #d8f0f7; --shore-near: #e6f7fb; --ground: #f7f5ef; --around: #edebe3; --border: #d5d2c7;
   --serif: 'DM Serif Display', Georgia, 'Times New Roman', serif;
   --text: 16px; --small: 13px;
-  --pad: 40px; --gap: 24px; --round: 20px;
+  --pad: 40px; --edge: max(var(--pad), (100vw - 1600px) / 2); --gap: 24px; --round: 20px;
   --float: 0 0 0 1px rgba(10, 47, 76, .05), 0 6px 20px rgba(10, 47, 76, .12);
   --pin: 0 0 0 1px rgba(10, 47, 76, .08), 0 2px 5px rgba(10, 47, 76, .22);
 }
@@ -42,7 +42,7 @@ svg.icon, i[data-lucide] { flex: none; width: 20px; height: 20px; }
 .content { flex: 1; min-height: 0; padding: 28px var(--pad) 56px; overflow: hidden auto; overscroll-behavior: contain; }
 .view { display: none; max-width: 1600px; margin: 0 auto; }
 .view.active { display: block; }
-.nav { display: grid; flex: none; grid-template-columns: minmax(0, 1fr) repeat(4, auto) minmax(0, 1fr); align-items: center; gap: 6px; height: 76px; padding: 0 var(--pad); border-bottom: 1px solid var(--line); background: var(--white); color: var(--muted); }
+.nav { display: grid; flex: none; grid-template-columns: minmax(0, 1fr) repeat(4, auto) minmax(0, 1fr); align-items: center; gap: 6px; height: 76px; padding: 0 var(--edge); border-bottom: 1px solid var(--line); background: var(--white); color: var(--muted); }
 .brand { display: flex; align-items: center; justify-self: start; gap: 12px; border-radius: 12px; color: var(--navy); font-family: var(--serif); font-size: 24px; font-weight: 400; }
 .brand img { width: 38px; height: 38px; }
 .nav-item { display: flex; align-items: center; gap: 9px; min-height: 46px; padding: 0 18px; border-radius: 14px; }
@@ -52,7 +52,7 @@ svg.icon, i[data-lucide] { flex: none; width: 20px; height: 20px; }
 @media (hover: hover) { .nav-item:hover:not(.active) { background: #f4f6f8; color: var(--navy); } }
 .nav-new, .on-phone { display: none; }
 /* On the computer the tab already says the page: the bar keeps only its actions. */
-.topbar { position: absolute; top: 0; right: var(--pad); z-index: 5; display: flex; align-items: center; gap: 6px; height: 76px; }
+.topbar { position: absolute; top: 0; right: var(--edge); z-index: 5; display: flex; align-items: center; gap: 6px; height: 76px; }
 .topbar h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .topbar h1 button { display: flex; align-items: center; color: inherit; font: inherit; }
 .page-icon { display: grid; flex: none; place-items: center; color: var(--blue-2); }
