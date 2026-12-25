@@ -12,9 +12,12 @@ const Pages = (() => {
   function arrive(view, id = '') {
     document.body.dataset.page = view;
     if (looks[view]) {
-      document.getElementById('page-title').textContent = looks[view][0];
-      document.title = view === 'dashboard' ? 'TravelHub' : `${looks[view][0]}, TravelHub`;
-      document.getElementById('page-icon').innerHTML = `<i data-lucide="${looks[view][1]}"></i>`;
+      // The page of a moment says its situation; its name is right below, on the cover.
+      const moment = view === 'trip' && Journeys.find(id), title = moment ? `Momento ${{ planejada: 'planejado', concluida: 'concluído', cancelada: 'cancelado' }[moment.status]}` : looks[view][0];
+      document.getElementById('page-title').innerHTML = view === 'dashboard' ? '<span class="on-computer">Início</span><span class="on-phone">TravelHub</span>' : title;
+      document.title = view === 'dashboard' ? 'TravelHub' : `${moment ? moment.name : title}, TravelHub`;
+      document.getElementById('page-icon').innerHTML = `<i data-lucide="${looks[view][1]}"></i>${view === 'dashboard' ? '<img src="assets/travelhub-favicon.svg?v=3" alt="">' : ''}`;
+      Object.assign(document.getElementById('page-edit'), { hidden: !moment }).dataset.id = id;
       document.getElementById('page-back').hidden = view !== 'trip';
       refreshIcons();
     }
