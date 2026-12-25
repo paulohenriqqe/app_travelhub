@@ -14,7 +14,7 @@ const Journeys = (() => {
   function project(persist=true) {
     state.trips=records.filter(j=>j.status==='concluida').flatMap(j=>j.locations.map(l=>({
       ...l,id:l.id,recordId:l.id,journeyId:j.id,name:j.name,startDate:j.startDate,endDate:j.endDate,year:j.startDate.slice(0,4),
-      tags:l.tags || j.tags,artists:l.artists || j.artists,travelers:l.travelers || j.travelers,planId:'',origin:'manual',sourceLabel:'Momento concluído',
+      tags:(l.tags || j.tags).filter(tag=>!l.connection || !M.isMark(tag)),artists:l.artists || j.artists,travelers:l.travelers || j.travelers,planId:'',origin:'manual',sourceLabel:'Momento concluído',
       destinationDays:M.destinationDays(j,l),hasConfirmedCoords:l.lat!==null && l.lng!==null,
       searchIndex:[j.name,l.city,l.region,l.country,...j.tags,...j.artists,...j.travelers].join(' ').toLowerCase()
     })));
@@ -211,19 +211,19 @@ const Journeys = (() => {
   }
   function renderTrip() {
     const j=find(tripId);if(!j)return;
-    const planned=j.status==='planejada',finish=canFinish(j),mark=tag(j),several=j.locations.length>1,basis=j.dayBasis==='stops';
+    const planned=j.status==='planejada',finish=canFinish(j),mark=tag(j),several=j.locations.length>1,stays=M.stays(j),basis=j.dayBasis==='stops';
     const days=j.startDate?formatCountLabel(M.travelDays(j),basis?'dia registrado':'dia',basis?'dias registrados':'dias'):'';
     const stop=l=>{
       const n=M.destinationDays(j,l),region=isBrazilCountry(l.country)?stateName(l.region):l.region,place=[M.key(region)===M.key(l.city)?'':region,isBrazilCountry(l.country)?'':l.country].filter(Boolean);
-      return `<li class="stop"><span class="row-text"><strong>${esc(l.city)}</strong><small>${esc([place.at(-1),several && l.startDate?RouteEditor.range(l.startDate,l.endDate):''].filter(Boolean).join(', '))}</small></span><span class="row-side">${n==null?'':formatCountLabel(n,'dia','dias')}</span></li>`;
+      return `<li class="stop${l.connection?' via':''}"><span class="row-text"><strong>${esc(l.city)}</strong><small>${esc([place.at(-1),several && l.startDate?RouteEditor.range(l.startDate,l.endDate):''].filter(Boolean).join(', '))}</small></span><span class="row-side">${l.connection?'conexão':n==null?'':formatCountLabel(n,'dia','dias')}</span></li>`;
     };
     const missing=planned && several && j.locations.some(l=>M.destinationDays(j,l)==null);
-    const first=j.locations[0],last=j.locations.at(-1),people=`${fact(j.travelers,'users','Quem foi'.replace('foi',planned?'vai':'foi'))}${fact(j.artists,'mic-vocal','Artistas')}${fact(j.tags,'hash','Tags')}${j.itinerary?.notes?fact([j.itinerary.notes],'sticky-note','Anotações'):''}`;
+    const first=stays[0],last=stays.at(-1),people=`${fact(j.travelers,'users','Quem foi'.replace('foi',planned?'vai':'foi'))}${fact(j.artists,'mic-vocal','Artistas')}${fact(j.tags,'hash','Tags')}${j.itinerary?.notes?fact([j.itinerary.notes],'sticky-note','Anotações'):''}`;
     const act=(text,action,name,kind)=>button(`${icon(name)}${text}`,action,j.id,kind);
     $('view-trip').innerHTML=`<div class="trip ${j.status}">
       <div class="sign trip-sign"><div>${icon(tripIcon(j))}<div class="sign-text"><h2>${esc(j.name)}</h2><p>${esc([formatDateRange(j.startDate,j.endDate),days].filter(Boolean).join(', '))}</p></div>${mark.tag?`<span class="tag ${mark.tone || 'soon'}">${esc(mark.tag.replace(/^em (\d+ dias)$/,'faltam $1'))}</span>`:''}</div></div>
       <div class="trip-actions">${finish?act('Editar','edit','pencil','button outlined')+act('Concluir momento','complete','circle-check','button'):act('Editar momento','edit','pencil','button')}</div>
-      <section class="panel">${heading('route',several?'Rota':'Destino')}${several && first.city!==last.city?`<p class="note">Chega em ${esc(first.city)}, volta de ${esc(last.city)}</p>`:''}${j.locations.length?`<ol class="road">${j.locations.map(stop).join('')}</ol>`:'<p class="empty">Nenhuma cidade ainda.</p>'}
+      <section class="panel">${heading('route',several?'Rota':'Destino')}${first && first.city!==last.city?`<p class="note">Chega em ${esc(first.city)}, volta de ${esc(last.city)}</p>`:''}${j.locations.length?`<ol class="road">${j.locations.map(stop).join('')}</ol>`:'<p class="empty">Nenhuma cidade ainda.</p>'}
         ${missing?`<div class="notice"><span>Falta dizer os dias de cada cidade</span>${button('Definir','edit',j.id,'link')}</div>`:''}</section>
       <div class="trip-side">${people?`<section class="panel">${heading('info','Detalhes')}<div class="rows">${people}</div></section>`:''}${itineraryMarkup(j)}${historyMarkup(j)}
         <div class="more-actions">${planned?act('Cancelar momento','cancel','circle-x','link danger'):''}${j.status==='concluida'?act('Reabrir planejamento','reopen','rotate-ccw','link'):''}${j.status==='cancelada'?act('Retomar planejamento','reopen','rotate-ccw','link'):''}</div></div></div>`;
@@ -258,7 +258,7 @@ const Journeys = (() => {
     $('plan-name').value=form.name;$('plan-start').value=form.startDate;$('plan-end').value=form.endDate;
     state.formPlanTags=[...form.tags];state.formPlanArtists=[...form.artists];state.formPlanCompanions=[...form.travelers];
     state.currentPlanDraftItinerary=M.clone(form.itinerary);
-    const lone=form.locations.length===1 ? form.locations[0] : null;
+    const stays=form.locations.filter(l=>!l.connection),lone=stays.length===1 ? stays[0] : null;
     RouteEditor.load(form.locations.map(location=>({...location,stopId:location.id || uuid(),stopStart:location.startDate || '',stopEnd:location.endDate || '',
       stopDateOverride:location===lone && Boolean(lone.startDate) && !(lone.startDate===form.startDate && (lone.endDate || lone.startDate)===(form.endDate || form.startDate)),
       stopMetadata:{tags:location.tags,artists:location.artists,travelers:location.travelers}})),form.startDate);
@@ -385,7 +385,7 @@ const Journeys = (() => {
     j.status=$('j-create-status')?.value || j.status;
     j.tags=[...state.formPlanTags];j.artists=[...state.formPlanArtists];j.travelers=[...state.formPlanCompanions];
     j.locations=state.formPlanCities.filter(l=>l.city || l.region || l.stopStart || l.stopEnd).map(l=>{
-      const inherited=applyInheritedDates && state.formPlanCities.length===1 && !l.stopDateOverride;
+      const inherited=applyInheritedDates && !l.connection && JourneyRoute.stays(state.formPlanCities).length===1 && !l.stopDateOverride;
       const result={...l.stopMetadata,...buildLocationDraft(l),id:l.stopId,
         startDate:inherited ? j.startDate : l.stopStart || '',
         endDate:inherited ? j.endDate || j.startDate : l.stopEnd || ''};
@@ -398,7 +398,7 @@ const Journeys = (() => {
   }
   function editorDirty() {
     if(!editor)return false;
-    const view=j=>({...M.snapshot(j),locations:j.locations.map(l=>['id','country','region','city','destinationDays','lat','lng','startDate','endDate'].map(k=>l[k] ?? ''))});
+    const view=j=>({...M.snapshot(j),locations:j.locations.map(l=>[l.connection===true,...['id','country','region','city','destinationDays','lat','lng','startDate','endDate'].map(k=>l[k] ?? '')])});
     return JSON.stringify(view(draft()))!==JSON.stringify(view(editor.journey));
   }
   function lock(on) {
@@ -419,8 +419,9 @@ const Journeys = (() => {
       message('');keepDraft();lock(true);
       slow=setTimeout(()=>message('A planilha está demorando. Seus dados estão guardados.','info'),7000);
       const persisted=await request({action:'save_journey',requestId:editor.requestId,payload:{journey:j,expectedVersion:editor.journey.version || 0}});
-      records=[...records.filter(r=>r.id!==persisted.id),localize(M.normalize(persisted))];
-      lock(false);message('');clearDraft();restoreJourneyFormLayout();restorePlanEditorPanel();editor=null;project();detail(persisted.id);showToast('Momento salvo.','success');
+      const kept=localize(M.normalize(persisted)),lost=j.locations.some(l=>l.connection && !kept.locations.find(k=>k.id===l.id)?.connection);
+      records=[...records.filter(r=>r.id!==persisted.id),kept];
+      lock(false);message('');clearDraft();restoreJourneyFormLayout();restorePlanEditorPanel();editor=null;project();detail(persisted.id);showToast(lost?'Salvo, mas a planilha não guardou a conexão.':'Momento salvo.',lost?'error':'success');
     } catch(e) {message(e.message);}
     finally {clearTimeout(slow);if(busy)lock(false);}
   }
@@ -445,7 +446,7 @@ const Journeys = (() => {
     if(!confirm(text))return;
     busy=true;
     try {
-      const saved=await request({action:'save_journey',requestId:uuid(),payload:{journey:{...j,status},expectedVersion:j.version}});
+      const saved=localize(M.normalize(await request({action:'save_journey',requestId:uuid(),payload:{journey:{...j,status},expectedVersion:j.version}})));
       records=records.map(r=>r.id===saved.id?saved:r);project();detail(saved.id);showToast('Situação atualizada.','success');
     }catch(e){showToast(e.message,'error');}finally{busy=false;}
   }
@@ -530,13 +531,17 @@ getJourneyGroups=trips=>{const groups=new Map();trips.forEach(t=>{const id=t.jou
 const oldBuildMapCollections=buildMapCollections;
 buildMapCollections=()=>{
   const collections=oldBuildMapCollections();
-  [collections.countries,collections.regions,collections.cities].forEach(map=>map.forEach(item=>{item.trips=getJourneyGroups(item.trips);}));
+  [collections.countries,collections.regions,collections.cities].forEach(map=>map.forEach(item=>{
+    // Passing through counts as having been there, but never adds to the moments of a place.
+    const groups=getJourneyGroups(item.trips),stayed=groups.filter(group=>group.trips.some(row=>!row.connection));
+    item.connection=!stayed.length;item.trips=stayed.length?stayed:groups;
+  }));
   return collections;
 };
 getTripTotalDays=trip=>{const j=Journeys.find(trip.journeyId || trip.id);return j?TravelHubModel.travelDays(j):TravelHubModel.days(trip.startDate,trip.endDate).length;};
 getTripDestinationDays=trip=>trip.destinationDays ?? 0;
 const oldBuildLocationDraft=buildLocationDraft;
-buildLocationDraft=l=>({...oldBuildLocationDraft(l),lat:TravelHubModel.number(l?.lat),lng:TravelHubModel.number(l?.lng),stopId:l?.stopId || l?.id,stopStart:l?.stopStart || l?.startDate || '',stopEnd:l?.stopEnd || l?.endDate || '',stopDateOverride:l?.stopDateOverride===true,stopMetadata:l?.stopMetadata});
+buildLocationDraft=l=>({...oldBuildLocationDraft(l),lat:TravelHubModel.number(l?.lat),lng:TravelHubModel.number(l?.lng),stopId:l?.stopId || l?.id,stopStart:l?.stopStart || l?.startDate || '',stopEnd:l?.stopEnd || l?.endDate || '',stopDateOverride:l?.stopDateOverride===true,connection:l?.connection===true,stopMetadata:l?.stopMetadata});
 // The route editor replaces the old one-city-at-a-time blocks.
 addPlanCityBlock=location=>RouteEditor.add(location);
 removePlanCityBlock=()=>{};

@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=6">
+<link rel="stylesheet" href="assets/app.css?v=7">
 </head>
 <body>
 <div class="app-shell">
@@ -449,7 +449,7 @@ const COUNTRY_CANONICAL_LABELS = Object.freeze({
   emiradosrabesunidos: "Emirados Árabes Unidos"
 });
 
-const APP_VERSION = "2026-12-24-momentos-01";
+const APP_VERSION = "2026-12-25-conexao-01";
 
 const state = {
   trips: [],
@@ -3304,7 +3304,7 @@ function renderMapLayer(preserveViewport = false) {
           const bounds = layer.getBounds?.();
           layer.bindTooltip(
             visited || hasPlanned
-              ? `<b>${escapeHtml(label)}</b><br>${(tripsCount ? formatCountLabel(getJourneyCount(item?.trips || []), "momento", "momentos") : "")}${hasPlanned ? `${tripsCount ? "<br>" : ""}${formatCountLabel(plannedCount, "planejado", "planejados")}` : ""}`
+              ? `<b>${escapeHtml(label)}</b><br>${(tripsCount ? item?.connection ? "só conexão" : formatCountLabel(getJourneyCount(item?.trips || []), "momento", "momentos") : "")}${hasPlanned ? `${tripsCount ? "<br>" : ""}${formatCountLabel(plannedCount, "planejado", "planejados")}` : ""}`
               : `<b>${escapeHtml(label)}</b>`,
             { sticky: true }
           );
@@ -3405,7 +3405,7 @@ function renderMapLayer(preserveViewport = false) {
           }
           layer.bindTooltip(
             tripsCount || hasPlanned
-              ? `<b>${escapeHtml(stateName(regionLabel))}</b><br>${(tripsCount ? formatCountLabel(getJourneyCount(item?.trips || []), "momento", "momentos") : "")}${hasPlanned ? `${tripsCount ? "<br>" : ""}${formatCountLabel(plannedCount, "planejado", "planejados")}` : ""}`
+              ? `<b>${escapeHtml(stateName(regionLabel))}</b><br>${(tripsCount ? item?.connection ? "só conexão" : formatCountLabel(getJourneyCount(item?.trips || []), "momento", "momentos") : "")}${hasPlanned ? `${tripsCount ? "<br>" : ""}${formatCountLabel(plannedCount, "planejado", "planejados")}` : ""}`
               : `<b>${escapeHtml(stateName(regionLabel))}</b>`,
             { sticky: true }
           );
@@ -3461,8 +3461,8 @@ function renderMapLayer(preserveViewport = false) {
           title: group.label,
           zIndexOffset: -10 * markerSize,
           opacity: dimCity(group.key),
-          icon: createAtlasMarkerIcon(group.trips.length > 1 ? group.trips.length : "", "city", markerSize)
-        }).bindTooltip(`<b>${escapeHtml(group.label)}</b><br>${formatCountLabel(getJourneyCount(group.trips), "momento", "momentos")}`)
+          icon: createAtlasMarkerIcon(group.trips.length > 1 && !group.connection ? group.trips.length : "", group.connection ? "city via" : "city", markerSize)
+        }).bindTooltip(`<b>${escapeHtml(group.label)}</b><br>${group.connection ? "só conexão" : formatCountLabel(getJourneyCount(group.trips), "momento", "momentos")}`)
           .on("click", () => focusMapSelection("city", group.key))
           .addTo(cityMarkerLayer));
       });
@@ -3488,7 +3488,7 @@ function renderMapLayer(preserveViewport = false) {
 
   renderCoverageSidebar(collections);
   document.getElementById("map-legend").innerHTML = cityMode
-    ? '<span><i class="many"></i>Já fui</span><span><i class="planned"></i>Vou</span>'
+    ? `<span><i class="many"></i>Já fui</span>${[...collections.cities.values()].some(city => city.connection) ? '<span><i class="via"></i>Só conexão</span>' : ''}<span><i class="planned"></i>Vou</span>`
     : '<span><i class="many"></i>Fui mais</span><span><i class="few"></i>Fui menos</span><span><i class="planned"></i>Vou</span>';
   els["map-side-copy"].hidden = !state.errors.geo;
   els["map-side-copy"].textContent = state.errors.geo ? "Parte do mapa não carregou." : "";
@@ -3546,7 +3546,7 @@ function buildDestinationStats(mode = state.destinationChartMode, metric = state
 
 function getDestinationRowsByLabel(group, mode) {
   const rowsByLabel = new Map();
-  const rows = group.trips?.length ? group.trips : [group];
+  const rows = (group.trips?.length ? group.trips : [group]).filter(row => !row.connection);
   rows.forEach(row => {
     let label = "";
     if (mode === "countries") {
@@ -4584,21 +4584,21 @@ function escapeHtml(value) {
 }
 
 </script>
-<script defer src="assets/journey-model.js?v=7"></script>
+<script defer src="assets/journey-model.js?v=8"></script>
 <script defer src="assets/cities-pt.js?v=1"></script>
 <script defer src="assets/city-search.js?v=1"></script>
-<script defer src="assets/journey-route.js?v=1"></script>
+<script defer src="assets/journey-route.js?v=2"></script>
 <script defer src="assets/icons.js?v=3"></script>
 <script defer src="assets/brazil-map.js?v=1"></script>
-<script defer src="assets/home.js?v=4"></script>
+<script defer src="assets/home.js?v=5"></script>
 <script defer src="assets/holidays.js?v=2"></script>
-<script defer src="assets/calendar.js?v=2"></script>
+<script defer src="assets/calendar.js?v=3"></script>
 <script defer src="assets/pages.js?v=3"></script>
 <script defer src="assets/pickers.js?v=5"></script>
-<script defer src="assets/route-editor.js?v=5"></script>
+<script defer src="assets/route-editor.js?v=6"></script>
 <script defer src="assets/journey-source.js?v=7"></script>
-<script defer src="assets/journey-period.js?v=3"></script>
-<script defer src="assets/journeys.js?v=21"></script>
+<script defer src="assets/journey-period.js?v=4"></script>
+<script defer src="assets/journeys.js?v=22"></script>
 <script defer src="assets/bootstrap.js?v=6"></script>
 </body>
 </html>

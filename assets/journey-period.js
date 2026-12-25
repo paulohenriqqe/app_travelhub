@@ -12,7 +12,7 @@ function createJourneyPeriodPicker() {
     <div class="j-date-edges segmented"><button type="button" data-date-edge="start"></button><button type="button" data-date-edge="end"></button></div>
     <p class="j-date-hint" role="status"></p>
     <div class="j-date-nav"><button type="button" class="icon-button" data-date-shift="-1" aria-label="Mês anterior"><i data-lucide="chevron-left"></i></button><select aria-label="Mês"></select><select aria-label="Ano"></select><button type="button" class="icon-button" data-date-shift="1" aria-label="Próximo mês"><i data-lucide="chevron-right"></i></button></div>
-    <div class="j-date-week" aria-hidden="true"><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span></div>
+    <div class="j-date-week" aria-hidden="true"><span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span></div>
     <div class="j-date-grid" role="group" aria-label="Dias do mês"></div>
     <div class="j-date-actions"><button type="button" class="link" data-date-clear>Limpar datas</button><button type="button" class="button" data-date-apply>Aplicar datas</button></div>`;
   document.body.appendChild(dialog);
@@ -55,7 +55,7 @@ function createJourneyPeriodPicker() {
     find('.j-date-hint').textContent = activeEdge === 'start' ? config.startHint : config.endHint;
     find('[data-date-apply]').disabled = !range.start || !range.end;
     const grid = find('.j-date-grid');
-    const padding = (view.getUTCDay() + 6) % 7;
+    const padding = view.getUTCDay();
     let days = '';
     for (let day = 1; day <= dateAt(selectedYear, selectedMonth + 1, 0).getUTCDate(); day++) {
       const date = dateAt(selectedYear, selectedMonth, day), value = iso(date);

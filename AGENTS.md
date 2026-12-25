@@ -4,7 +4,7 @@ Use these rules for every TravelHub edit. The rules keep every screen the same.
 
 ## Look
 - One stylesheet: `assets/app.css`. No inline styles, no second sheet, no new colour or text size without changing the rules here.
-- Titles and big numbers in DM Serif Display, everything else in DM Sans. Text is 16 or 13; titles 30/26 (page), 22 (panel), 32/28 (trip name). Inputs are always 16px.
+- Titles and big numbers in DM Serif Display, everything else in DM Sans. Text is `--text` or `--small`: 16 and 13 on the computer, 15 and 12 on the phone (menu 11). Titles 30/22 (page), 22/19 (panel), 32/24 (trip name). Inputs are always 16px.
 - Navy is the frame (side menu, phone header). Blue means where you have been and what you can open. Orange means where you are going, plus the one main button of the screen. Red means cancel, remove or an error.
 - The chosen tab always carries the orange curve on its corner: side menu, phone bar and every `.segmented`.
 - Page background is pale blue; each subject sits in one white `.panel` with a serif heading and its icon. No shadows, gradients or panels inside panels.
@@ -34,13 +34,14 @@ Use these rules for every TravelHub edit. The rules keep every screen the same.
 - Choosing a city in the list takes the map to it and dims the others.
 - One orange button per screen.
 - On the computer the map and the calendar never scroll; only the list beside them does.
-- Calendário only shows moments and holidays (national, state and city of São Paulo, `assets/holidays.js`): days painted, holidays in red, names under each month. No suggestions, no symbols without a name.
+- Calendário only shows moments and holidays (national, state and city of São Paulo, `assets/holidays.js`): days painted, holidays in red with their names side by side under the month. Touching a painted day shows its moment there; the moment opens from it. Weeks start on Sunday, here and in the date picker. On the phone, sliding sideways changes the year and keeps the month. No suggestions, no symbols without a name.
 - Overseas territories are separate from their country (`splitOverseas` in `tools/simplify-geo.cjs`): a trip to France does not paint French Guiana.
 - Save feedback uses the message at the bottom; errors in the editor stay above the save button.
 
 ## Trips and route
 - Destinations are one visible route (`assets/route-editor.js`): order, days per city and dates that follow each other. The first city is the arrival and the last is the departure, so a trip can enter by one city and leave from another. Dates set by hand stay fixed.
 - Every number says its unit. Days are only asked when there is more than one city; a single city takes the whole trip.
+- A connection (`Só conexão`) is a city only passed through: a ring on the road and on the map, no days, counted in cities, UFs and countries but never in "Mais visitados" nor in the number of moments of a place. The sheet drops unknown fields of a stop, so it is stored as the stop's tag `Conexão` (`TravelHubModel.normalize` turns it into `connection`).
 - `Dias na cidade` is optional. Never count the whole trip as days of each city.
 - People, tags and artists open the shared sheet with tick marks; do not bring back dropdowns under the field, the phone keyboard covers them. Prefer existing names; create only when none matches; mistaken suggestions can be removed there.
 - One name per item: `TravelHubModel.list` splits `;`, `,` and line breaks. Never store several names in one entry.

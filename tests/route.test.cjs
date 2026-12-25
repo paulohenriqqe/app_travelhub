@@ -70,3 +70,22 @@ test('the Cadastros tab lists each name once, keeps edits and corrects every tri
  assert.equal(s.sheets.Viagens[1][5],2);assert.equal(s.sheets.Viagens[3][1],'Praia; Show');
  assert.equal(s.context.corrigirNomesViagens(),0);assert.equal(s.copies(),1);
 });
+test('a connection counts as visited, takes no day and survives the fields of the sheet',()=>{
+ const stop=(id,city,region,extra={})=>({id,city,region,country:'Brasil',...extra});
+ const journey=locations=>({id:'j1',name:'Natal',status:'concluida',startDate:'2026-08-30',endDate:'2026-09-06',locations});
+ const saved=M.normalize(journey([stop('a','Natal','RN'),stop('b','Brasília','DF',{connection:true,destinationDays:1,startDate:'2026-09-06',tags:['Praia']})]));
+ assert.deepEqual([saved.locations[1].tags,saved.locations[1].destinationDays,saved.locations[1].startDate],[['Praia','Conexão'],null,'']);
+ const {connection,...kept}=saved.locations[1];assert.equal(connection,true);
+ const back=M.normalize(journey([saved.locations[0],kept]));
+ assert.deepEqual(back,saved);
+ assert.deepEqual(back.locations.map(l=>M.destinationDays(back,l)),[8,0]);
+ const stay=M.normalize(journey([saved.locations[0],{...back.locations[1],connection:false}])).locations[1];
+ assert.deepEqual([stay.tags,'connection' in stay],[['Praia'],false]);
+});
+test('the days of a route run past a connection',()=>{
+ const route=R.chain([{city:'Natal',destinationDays:3},{city:'Brasília',connection:true},{city:'Recife',destinationDays:2}],'2026-08-30');
+ assert.deepEqual(route.map(stop=>stop.stopStart),['2026-08-30','','2026-09-02']);
+ const sum=R.summary(route,'2026-08-30','2026-09-03');assert.deepEqual([sum.used,sum.open,sum.over],[5,0,0]);
+ assert.deepEqual(R.markFixedDates(route,'2026-08-30').map(stop=>stop.stopDateOverride),[false,false,false]);
+ assert.deepEqual(R.distribute([{city:'A'},{city:'B',connection:true},{city:'C'}],'2026-01-01','2026-01-04').map(stop=>stop.destinationDays),[2,null,2]);
+});

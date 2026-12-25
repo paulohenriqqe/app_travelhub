@@ -6,12 +6,13 @@
   --orange: #f37321; --action: #cf4412; --action-dark: #b0390d; --peach: #ffe9dc; --rust: #a43a0c;
   --ink: #17293a; --muted: #55677a; --line: #dce4eb; --field: #7d8fa1; --land: #dde4ea; --page: #f3f7fa; --red: #b3261e; --white: #fff;
   --serif: 'DM Serif Display', Georgia, 'Times New Roman', serif;
+  --text: 16px; --small: 13px;
   --side: 224px; --pad: 32px; --gap: 20px;
 }
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { scrollbar-width: thin; scrollbar-color: #b9c7d3 transparent; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
-body { margin: 0; overflow: hidden; background: var(--page); color: var(--ink); font-family: 'DM Sans', system-ui, sans-serif; font-size: 16px; line-height: 1.35; -webkit-font-smoothing: antialiased; }
+body { margin: 0; overflow: hidden; background: var(--page); color: var(--ink); font-family: 'DM Sans', system-ui, sans-serif; font-size: var(--text); line-height: 1.35; -webkit-font-smoothing: antialiased; }
 h1, h2, h3, p, ol, ul { margin: 0; padding: 0; }
 h1, h2, h3 { color: var(--navy); font-family: var(--serif); font-weight: 400; line-height: 1.15; overflow-wrap: anywhere; }
 h1 { font-size: 30px; }
@@ -19,8 +20,10 @@ h2 { font-size: 22px; }
 h3 { font-size: 20px; }
 ol, ul { list-style: none; }
 strong, b { font-weight: 700; }
-small { font-size: 13px; }
-button, input, select, textarea { margin: 0; color: inherit; font-family: inherit; font-size: 16px; line-height: 1.3; }
+small { font-size: var(--small); }
+button, input, select, textarea { margin: 0; color: inherit; font-family: inherit; font-size: var(--text); line-height: 1.3; }
+/* Below 16px the iPhone zooms the page when a field is touched. */
+input, select, textarea { font-size: 16px; }
 button { padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
 button:disabled { cursor: default; }
 /* Tapping "+" several times must not zoom the page and leave it sideways. */
@@ -51,7 +54,7 @@ svg.icon, i[data-lucide] { flex: none; width: 20px; height: 20px; }
 .nav-item.active svg { color: var(--orange); }
 .nav-item:hover:not(.active) { background: rgba(255, 255, 255, .07); color: var(--white); }
 .nav-new { display: none; }
-.sync { display: flex; align-items: center; justify-content: flex-end; gap: 4px; min-height: 44px; color: var(--muted); font-size: 13px; }
+.sync { display: flex; align-items: center; justify-content: flex-end; gap: 4px; min-height: 44px; color: var(--muted); font-size: var(--small); }
 .sync > svg { width: 44px; height: 20px; }
 .sync.ok > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .sync.warning > span { padding: 5px 10px; border-radius: 6px; background: var(--peach); color: var(--rust); font-weight: 700; }
@@ -87,14 +90,14 @@ input::-webkit-search-cancel-button { -webkit-appearance: none; }
 textarea.control { min-height: 96px; padding: 12px 14px; resize: vertical; }
 select { -webkit-appearance: none; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%230a4a78' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E") !important; background-position: right 10px center !important; background-repeat: no-repeat !important; }
 .filter-fields select, .j-date-nav select { padding-right: 36px; text-overflow: ellipsis; }
-.label, .field > label, .j-notes { color: var(--muted); font-size: 13px; }
+.label, .field > label, .j-notes { color: var(--muted); font-size: var(--small); }
 .segmented { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--sky); }
 .segmented button { display: flex; flex: 1 1 auto; align-items: center; justify-content: center; gap: 8px; min-width: 0; min-height: 42px; padding: 0 10px; border-radius: 10px; white-space: nowrap; }
 .segmented button svg { width: 18px; height: 18px; color: var(--blue-2); }
 @media (hover: hover) { .segmented button:hover { color: var(--blue-2); } }
 .segmented button.active { background: var(--navy); box-shadow: inset 4px 0 0 var(--orange); color: var(--white); font-weight: 700; }
 .segmented button.active svg { color: var(--orange); }
-.tag { flex: none; padding: 5px 9px; border-radius: 6px; background: var(--peach); color: var(--rust); font-size: 13px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+.tag { flex: none; padding: 5px 9px; border-radius: 6px; background: var(--peach); color: var(--rust); font-size: var(--small); font-weight: 700; line-height: 1.2; white-space: nowrap; }
 .tag.info { background: var(--sky); color: var(--blue); }
 .tag.quiet { background: var(--land); color: var(--muted); }
 .notice { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 0 14px; border-radius: 10px; background: var(--peach); box-shadow: inset 4px 0 0 var(--orange); color: var(--rust); font-weight: 700; }
@@ -106,10 +109,10 @@ select { -webkit-appearance: none; appearance: none; background-image: url("data
 .empty-panel svg { width: 32px; height: 32px; color: var(--mist); }
 .error, #plan-message { color: var(--red); font-weight: 700; }
 #j-error:not([hidden]) { padding-bottom: 12px; }
-.note { color: var(--muted); font-size: 13px; }
+.note { color: var(--muted); font-size: var(--small); }
 
 /* ---- Lists and rankings ---- */
-.tile { display: grid; flex: none; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: var(--sky); color: var(--blue); font-size: 13px; font-weight: 700; }
+.tile { display: grid; flex: none; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: var(--sky); color: var(--blue); font-size: var(--small); font-weight: 700; }
 .tile.soon { background: var(--peach); color: var(--rust); }
 .tile.holiday { background: #fbe4e2; color: var(--red); }
 .tile b { font-size: 16px; }
@@ -124,12 +127,12 @@ select { -webkit-appearance: none; appearance: none; background-image: url("data
 .rank { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 5px 14px; width: 100%; min-height: 64px; padding: 9px 0; border-top: 1px solid var(--line); }
 .rank .tile { grid-row: 1 / 3; }
 .rank-name { font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
-.rank-side { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rank-side { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: var(--small); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .rank-side b { font-weight: 400; }
 .rank-track { grid-column: 2 / 4; height: 6px; border-radius: 3px; background: #edf2f6; }
 .rank-track i { display: block; width: var(--bar); height: 100%; border-radius: 3px; background: var(--blue-2); }
 .segmented + .ranks { margin-top: 10px; }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; padding-top: 12px; color: var(--muted); font-size: 13px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; padding-top: 12px; color: var(--muted); font-size: var(--small); }
 .legend span { display: flex; align-items: center; gap: 7px; }
 .legend i { width: 14px; height: 14px; border-radius: 4px; }
 .legend .many { background: var(--blue); }
@@ -198,7 +201,7 @@ select { -webkit-appearance: none; appearance: none; background-image: url("data
 .filter-fields { display: grid; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
 .filter-fields label { display: grid; gap: 4px; min-width: 0; }
 #j-filter-toggle { display: none; }
-#j-filter-count { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--action); color: var(--white); font-size: 13px; font-weight: 700; line-height: 20px; text-align: center; }
+#j-filter-count { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--action); color: var(--white); font-size: var(--small); font-weight: 700; line-height: 20px; text-align: center; }
 #j-filter-count:empty { display: none; }
 .list-count { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; color: var(--muted); }
 #j-clear { margin-left: auto; }
@@ -214,15 +217,18 @@ select { -webkit-appearance: none; appearance: none; background-image: url("data
 .leaflet-container a.leaflet-control-zoom-in, .leaflet-container a.leaflet-control-zoom-out { width: 44px; height: 44px; color: var(--blue); font: 700 22px/44px 'DM Sans', sans-serif; }
 .leaflet-container .leaflet-bar { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .leaflet-container a.leaflet-disabled { color: var(--field); }
-.leaflet-tooltip { padding: 8px 12px; border: 0; border-radius: 8px; background: var(--navy); color: var(--white); font-family: 'DM Sans', sans-serif; font-size: 13px; line-height: 1.35; box-shadow: none; }
+.leaflet-tooltip { padding: 8px 12px; border: 0; border-radius: 8px; background: var(--navy); color: var(--white); font-family: 'DM Sans', sans-serif; font-size: var(--small); line-height: 1.35; box-shadow: none; }
 .leaflet-tooltip::before { display: none; }
 .leaflet-fade-anim .leaflet-tooltip { transition: none; }
 .leaflet-interactive:focus { outline: 0; }
 .leaflet-container .leaflet-control-attribution { background: transparent; color: var(--muted); font-size: 11px; }
 .leaflet-container .leaflet-control-attribution a { color: inherit; }
 .atlas-marker-icon { display: grid !important; place-items: center; border: 0; background: none; }
-.atlas-marker-dot { display: grid; place-items: center; width: 100%; height: 100%; border: 2px solid var(--white); border-radius: 50%; background: var(--blue-2); color: var(--white); font-size: 13px; font-weight: 700; line-height: 1; }
+.atlas-marker-dot { display: grid; place-items: center; width: 100%; height: 100%; border: 2px solid var(--white); border-radius: 50%; background: var(--blue-2); color: var(--white); font-size: var(--small); font-weight: 700; line-height: 1; }
 .atlas-marker-icon.compact .atlas-marker-dot { font-size: 0; }
+/* A connection is a ring: been there, without staying. */
+.atlas-marker-icon.via .atlas-marker-dot { border: 4px solid var(--blue-2); background: var(--white); }
+.legend i.via { border: 4px solid var(--blue-2); border-radius: 50%; background: var(--white); }
 .atlas-marker-icon.plan .atlas-marker-dot { background: var(--orange); }
 
 /* ---- Calendar ---- */
@@ -233,7 +239,7 @@ select { -webkit-appearance: none; appearance: none; background-image: url("data
 .months { display: grid; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); gap: 28px 40px; }
 .month h3 { padding-bottom: 4px; }
 .week, .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; }
-.week { color: var(--muted); font-size: 13px; line-height: 24px; }
+.week { color: var(--muted); font-size: var(--small); line-height: 24px; }
 .day { height: 34px; line-height: 34px; text-align: center; font-variant-numeric: tabular-nums; }
 .day.done, .day.soon { height: 30px; margin: 2px 0; line-height: 30px; font-weight: 700; }
 .day.done { background: var(--blue-2); color: var(--white); }
@@ -244,14 +250,11 @@ select { -webkit-appearance: none; appearance: none; background-image: url("data
 /* Holidays in red, as on any wall calendar. */
 .day.holiday:not(.done, .soon) { color: var(--red); font-weight: 700; }
 .day.today { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; font-weight: 700; }
-.month-notes { display: grid; gap: 2px; padding-top: 6px; font-size: 13px; }
-.month-notes > * { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 24px; font-size: 13px; color: var(--muted); }
-.month-notes b { flex: none; min-width: 18px; font-variant-numeric: tabular-nums; }
-.month-notes p b { color: var(--red); }
-.month-notes button { color: var(--ink); }
-.month-notes .done b { color: var(--blue-2); }
-.month-notes .soon b { color: var(--action); }
-@media (hover: hover) { .month-notes button:hover span { text-decoration: underline; text-underline-offset: 3px; } }
+.day.done.chosen, .day.soon.chosen { background: var(--navy); color: var(--white); }
+.month-about { margin-top: 8px; padding: 0 12px; border-radius: 10px; background: var(--sky); }
+.month-about .row-end { flex-direction: column-reverse; align-items: flex-end; gap: 4px; }
+.month-notes { display: flex; flex-wrap: wrap; gap: 2px 14px; padding-top: 8px; color: var(--muted); font-size: var(--small); }
+.month-notes b { color: var(--red); font-variant-numeric: tabular-nums; }
 
 /* On the computer the map and the calendar stay still: only the list beside them scrolls. */
 @media (min-width: 769px) and (min-height: 560px) {
@@ -271,6 +274,10 @@ select { -webkit-appearance: none; appearance: none; background-image: url("data
 .road > .stop:first-child::before { top: 26px; border-radius: 7px 7px 0 0; }
 .road > .stop:last-child::before { bottom: auto; height: 32px; border-radius: 0 0 7px 7px; }
 .road > .stop:only-child::before { display: none; }
+.road > .stop.via { min-height: 52px; }
+.road > .stop.via::after { top: 18px; left: 6px; width: 14px; height: 14px; border: 0; background: var(--white); box-shadow: 0 0 0 2px var(--navy); }
+.road > .stop.via .stop-line { min-height: 50px; }
+.stop.via .row-side, .stop.via .stepper span { color: var(--muted); }
 .stop-line { display: flex; flex: 1; align-items: center; min-width: 0; min-height: 59px; }
 @media (hover: hover) { .stop-line:hover strong { color: var(--blue-2); } }
 .stepper { display: flex; flex: none; align-items: center; height: 44px; border: 1px solid var(--field); border-radius: 8px; }
@@ -280,6 +287,11 @@ select { -webkit-appearance: none; appearance: none; background-image: url("data
 .stepper button:disabled { color: #a9b3ac; }
 .stepper label { display: flex; align-items: center; gap: 4px; padding: 0 2px; }
 .stepper input { width: 28px; height: 42px; padding: 0; border: 0; outline: 0; background: transparent; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.switch { display: flex; flex: 1 0 100%; align-items: center; justify-content: space-between; min-height: 44px; font-weight: 700; color: var(--blue-2); }
+.switch i { position: relative; width: 44px; height: 26px; border-radius: 13px; background: var(--field); transition: background .15s; }
+.switch i::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--white); transition: transform .15s; }
+.switch[aria-checked="true"] i { background: var(--blue-2); }
+.switch[aria-checked="true"] i::after { transform: translateX(18px); }
 .stop-tools { display: flex; flex: 1 0 100%; flex-wrap: wrap; gap: 0 14px; padding-bottom: 8px; }
 .stop-tools button { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; min-height: 44px; color: var(--blue-2); font-weight: 700; }
 .stop-tools button svg { width: 18px; height: 18px; }
@@ -328,7 +340,7 @@ body[data-page="trip"] .topbar-new { display: none; }
 .itinerary-container { overflow-x: auto; }
 .itinerary-table { width: 100%; border-collapse: collapse; }
 .itinerary-th, .itinerary-row-label { padding: 8px 10px 8px 0; font-weight: 700; text-align: left; white-space: nowrap; }
-.itinerary-day-date { margin-left: 6px; color: var(--muted); font-size: 13px; font-weight: 400; }
+.itinerary-day-date { margin-left: 6px; color: var(--muted); font-size: var(--small); font-weight: 400; }
 .itinerary-td { min-width: 150px; padding: 8px 10px 8px 0; border-top: 1px solid var(--line); vertical-align: top; }
 .itinerary-row-label { border-top: 1px solid var(--line); vertical-align: top; }
 .itinerary-input { display: block; width: 100%; min-height: 72px; padding: 10px 12px; border: 1px solid var(--field); border-radius: 8px; resize: vertical; }
@@ -336,7 +348,7 @@ body[data-page="trip"] .topbar-new { display: none; }
 .itinerary-day-card:first-child { padding-top: 0; border-top: 0; }
 .itinerary-day-name { font-weight: 700; }
 .itinerary-mobile-slot { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px; padding-top: 8px; }
-.itinerary-mobile-label { padding-top: 2px; color: var(--muted); font-size: 13px; }
+.itinerary-mobile-label { padding-top: 2px; color: var(--muted); font-size: var(--small); }
 .itinerary-output { overflow-wrap: anywhere; white-space: pre-wrap; }
 .itinerary-mobile-slot:has(.itinerary-output.empty), .itinerary-day-card:not(:has(textarea, .itinerary-output:not(.empty))) { display: none; }
 
@@ -388,7 +400,7 @@ dialog::backdrop { background: rgba(10, 47, 76, .55); }
 .th-sheet-list > :first-child, .th-sheet-list > .th-choice:first-child .row { border-top: 0; }
 .th-sheet-list .row > svg { color: var(--field); }
 .th-sheet-list .row[aria-pressed="true"] > svg { color: var(--blue-2); stroke-width: 3; }
-.th-sheet-list .row-side { color: var(--muted); font-size: 13px; }
+.th-sheet-list .row-side { color: var(--muted); font-size: var(--small); }
 .th-create, .th-sheet-list .th-create > svg { color: var(--blue-2); }
 .th-choice { display: flex; align-items: center; }
 .th-choice > .icon-button { color: var(--muted); }
@@ -404,7 +416,7 @@ dialog::backdrop { background: rgba(10, 47, 76, .55); }
 .j-date-nav { display: grid; grid-template-columns: 44px minmax(0, 1.3fr) minmax(0, 1fr) 44px; gap: 6px; padding: 0 20px 8px; }
 .j-date-nav .icon-button { height: 48px; }
 .j-date-week, .j-date-grid { display: grid; grid-template-columns: repeat(7, 1fr); padding: 0 20px; text-align: center; }
-.j-date-week { color: var(--muted); font-size: 13px; line-height: 28px; }
+.j-date-week { color: var(--muted); font-size: var(--small); line-height: 28px; }
 .j-date-day { position: relative; height: 44px; text-align: center; font-variant-numeric: tabular-nums; }
 .j-date-day:disabled { color: #a9b3ac; }
 @media (hover: hover) { .j-date-day:not(:disabled):hover { background: var(--sky); } }
@@ -434,27 +446,36 @@ dialog::backdrop { background: rgba(10, 47, 76, .55); }
   .totals button { display: flex; flex-direction: column; justify-content: center; gap: 3px; min-height: 90px; padding: 8px 2px; }
   .totals svg { width: 20px; height: 20px; }
   .totals strong { font-size: 26px; }
-  .totals span { font-size: 13px; }
+  .totals span { font-size: var(--small); }
   .totals:empty { height: 90px; }
 }
 
 @media (max-width: 768px) {
-  :root { --pad: 16px; --gap: 14px; }
-  h1 { font-size: 26px; }
+  :root { --pad: 16px; --gap: 14px; --text: 15px; --small: 12px; }
+  h1 { font-size: 22px; }
+  h2 { font-size: 19px; }
+  h3 { font-size: 17px; }
+  .sign-text strong, .calendar-year header h2 { font-size: 21px; }
+  .sign-count b { font-size: 28px; }
+  .sign-message p { font-size: 24px; }
+  .totals strong { font-size: 22px; }
+  .modal-header h2 { font-size: 22px; }
   .app-shell { flex-direction: column; }
   .main { height: auto; min-height: 0; }
   .content { padding: 14px var(--pad) 24px; }
-  .topbar, .j-editor-page-head { gap: 10px; min-height: calc(62px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 6px 0 var(--pad); border: 0; background: var(--navy); color: var(--white); }
+  .topbar, .j-editor-page-head { gap: 10px; min-height: calc(56px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 6px 0 var(--pad); border: 0; background: var(--navy); color: var(--white); }
+  /* Sticky, so the iPhone paints the strip of the clock with the colour of the header. */
+  .topbar { position: sticky; top: 0; z-index: 5; }
   .topbar h1, .j-editor-page-head h1 { color: var(--white); }
   .topbar h1 button { gap: 10px; }
-  .page-icon { width: 36px; height: 36px; border-radius: 10px; background: var(--navy-2); color: var(--orange); }
+  .page-icon { width: 34px; height: 34px; border-radius: 10px; background: var(--navy-2); color: var(--orange); }
   .topbar-new { display: none; }
   .sync { color: #c3d3e0; }
   .topbar .icon-button:hover, .j-editor-page-head .icon-button:hover { background: none; }
 
   .nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; order: 1; width: 100%; height: auto; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--white); color: var(--muted); }
   .brand { display: none; }
-  .nav-item { flex-direction: column; justify-content: center; gap: 2px; min-height: 54px; padding: 4px 0 0; font-size: 13px; }
+  .nav-item { flex-direction: column; justify-content: center; gap: 2px; min-height: 52px; padding: 4px 0 0; font-size: 11px; }
   .nav-item svg { width: 22px; height: 24px; }
   .nav-item.active { background: var(--sky); box-shadow: inset 0 4px 0 var(--orange); color: var(--navy); }
   .nav-item.active svg { color: var(--navy); }
@@ -476,13 +497,14 @@ dialog::backdrop { background: rgba(10, 47, 76, .55); }
   .calendar-year header { top: -14px; margin: -16px -16px 10px; padding: 8px 16px 8px 6px; border-radius: 14px 14px 0 0; }
   .calendar-year header .legend { width: 100%; padding-left: 10px; }
   .months { grid-template-columns: minmax(0, 1fr); gap: 26px; }
-  .day { height: 42px; line-height: 42px; }
-  .day.done, .day.soon { height: 38px; line-height: 38px; }
-  .month-notes > button { min-height: 38px; }
+  .day { height: 40px; line-height: 40px; }
+  .day.done, .day.soon { height: 36px; line-height: 36px; }
+  /* Up and down scrolls; sideways changes the year. */
+  .calendar-year { overflow-x: clip; touch-action: pan-y pinch-zoom; }
   .list-tools { gap: 10px; }
   .list-tools .segmented { flex-direction: row; padding: 4px; background: var(--sky); }
   .list-tools .segmented button { justify-content: center; min-height: 42px; padding: 0 6px; border-radius: 10px; }
-  .list-tools .segmented:has([data-status="cancelada"]:not([hidden])) button { padding: 0 2px; font-size: 13px; }
+  .list-tools .segmented:has([data-status="cancelada"]:not([hidden])) button { padding: 0 2px; font-size: var(--small); }
   .list-tools .segmented svg, .list-tools .segmented small { display: none; }
   #j-filter-toggle { display: grid; }
   .filter-fields { display: none; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -497,7 +519,7 @@ dialog::backdrop { background: rgba(10, 47, 76, .55); }
   .trip-sign > div { min-height: 0; padding-right: 14px; }
   .trip-sign > div > svg { width: 30px; height: 30px; }
   .trip-sign .sign-text { flex: 1 1 calc(100% - 60px); }
-  .trip-sign h2 { font-size: 28px; }
+  .trip-sign h2 { font-size: 24px; }
   .trip-sign .tag { margin-left: 48px; }
   .trip-actions { position: sticky; bottom: 0; z-index: 4; order: 9; align-self: stretch; margin: auto calc(var(--pad) * -1) 0; padding: 10px var(--pad); border-top: 1px solid var(--line); background: var(--white); }
   .trip-actions > * { flex: 1; padding: 0 14px; white-space: nowrap; }
@@ -536,8 +558,8 @@ dialog::backdrop { background: rgba(10, 47, 76, .55); }
   .trip-actions > * { padding: 0 8px; }
   .calendar-year header { margin-inline: -12px; }
   .stepper button { width: 32px; }
-  .nav-item { font-size: 11.5px; }
   .stop-tools { column-gap: 6px; }
+  #save-plan-btn svg { display: none; }
   .stop-tools button { min-width: 26px; }
   .j-date-day { height: 42px; }
 }

@@ -4,12 +4,17 @@ const JourneyRoute = (() => {
   const DAY = 86400000;
   const shift = (iso, days) => new Date(Date.parse(iso) + days * DAY).toISOString().slice(0, 10);
   const span = (start, end) => Math.round((Date.parse(end || start) - Date.parse(start)) / DAY) + 1;
-  const daysOf = stop => stop.stopDateOverride && stop.stopStart ? span(stop.stopStart, stop.stopEnd) : stop.destinationDays || (stop.stopStart ? span(stop.stopStart, stop.stopEnd) : null);
+  const stays = stops => stops.filter(stop => !stop.connection);
+  const daysOf = stop => stop.connection ? 0 : stop.stopDateOverride && stop.stopStart ? span(stop.stopStart, stop.stopEnd) : stop.destinationDays || (stop.stopStart ? span(stop.stopStart, stop.stopEnd) : null);
+
+  /* A connection takes no day: the next city starts where the previous one ended. */
+  const passing = stop => ({ ...stop, destinationDays: null, stopStart: '', stopEnd: '', stopDateOverride: false });
 
   /* Exact dates chosen by hand stay put; everything else follows the previous city. */
   function chain(stops, tripStart) {
     let next = tripStart || '';
     return stops.map(stop => {
+      if (stop.connection) return passing(stop);
       if (stop.stopDateOverride && stop.stopStart) {
         next = shift(stop.stopEnd || stop.stopStart, 1);
         return { ...stop, destinationDays: stop.destinationDays || span(stop.stopStart, stop.stopEnd) };
@@ -25,6 +30,7 @@ const JourneyRoute = (() => {
   function markFixedDates(stops, tripStart) {
     let expected = tripStart || '';
     return stops.map(stop => {
+      if (stop.connection) return passing(stop);
       const fixed = Boolean(stop.stopStart) && (stop.stopStart !== expected || Boolean(stop.destinationDays) && stop.destinationDays !== span(stop.stopStart, stop.stopEnd));
       expected = stop.stopStart ? shift(stop.stopEnd || stop.stopStart, 1) : '';
       return { ...stop, stopDateOverride: fixed };
@@ -34,7 +40,7 @@ const JourneyRoute = (() => {
     const total = tripStart ? span(tripStart, tripEnd) : null;
     const used = stops.reduce((sum, stop) => sum + (daysOf(stop) || 0), 0);
     const last = stops.reduce((max, stop) => [max, stop.stopEnd || stop.stopStart || ''].sort().at(-1), '');
-    return { total, used, open: stops.filter(stop => !daysOf(stop)).length, left: total == null ? null : total - used,
+    return { total, used, open: stays(stops).filter(stop => !daysOf(stop)).length, left: total == null ? null : total - used,
       over: total != null && last > (tripEnd || tripStart) ? span(tripEnd || tripStart, last) - 1 : 0, last };
   }
   /* Shares the remaining days between the cities that still have none. */
@@ -43,8 +49,8 @@ const JourneyRoute = (() => {
     if (!open || left == null || left < open) return chain(stops, tripStart);
     let extra = left % open;
     const each = Math.floor(left / open);
-    return chain(stops.map(stop => daysOf(stop) ? stop : { ...stop, destinationDays: each + (extra-- > 0 ? 1 : 0) }), tripStart);
+    return chain(stops.map(stop => stop.connection || daysOf(stop) ? stop : { ...stop, destinationDays: each + (extra-- > 0 ? 1 : 0) }), tripStart);
   }
-  return { shift, span, daysOf, chain, markFixedDates, summary, distribute };
+  return { shift, span, stays, daysOf, chain, markFixedDates, summary, distribute };
 })();
 if (typeof module !== 'undefined') module.exports = JourneyRoute;

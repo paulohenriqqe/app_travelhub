@@ -15,6 +15,8 @@ http.createServer(async(req,res)=>{
     try{const b=JSON.parse(text),j=b.payload.journey,current=data.journeys.find(r=>r.id===j.id);
       if(mode==='conflict' && current){current.version++;mode='normal';}
       const saved=M.save(current,j,b.payload.expectedVersion,b.requestId,new Date().toISOString());
+      // Like the real sheet, which keeps only these fields of each stop.
+      saved.locations=saved.locations.map(stop=>Object.fromEntries(['id','country','region','uf','city','startDate','endDate','destinationDays','lat','lng','tags','artists','travelers'].map(key=>[key,stop[key] ?? (['tags','artists','travelers'].includes(key)?[]:null)])));
       data.journeys=[...data.journeys.filter(r=>r.id!==j.id),saved];
       if(mode==='lost'){mode='normal';req.socket.destroy();return;}
       res.end(JSON.stringify({ok:true,schemaVersion:2,journey:saved,version:saved.version,requestId:b.requestId}));

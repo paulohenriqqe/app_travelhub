@@ -51,6 +51,10 @@ var TravelHubModel = (() => {
     if (journey.startDate && journey.startDate <= today && (!journey.endDate || journey.endDate >= today)) return 'Em andamento';
     return '';
   }
+  /* A connection is a city only passed through: it counts as visited and has no days.
+     The sheet keeps a fixed set of fields per stop, so there it is a tag of the stop. */
+  const CONNECTION='Conexão', isMark=tag => key(tag) === 'conexao';
+  const stays = j => j.locations.filter(l => !l.connection);
   function normalize(input) {
     const j = clone(input);
     j.id = String(j.id || '').trim();
@@ -75,6 +79,9 @@ var TravelHubModel = (() => {
       if (l.endDate && !l.startDate) throw new Error('Informe a data inicial da parada.');
       if (l.startDate) days(l.startDate, l.endDate);
       if (j.startDate && l.startDate && l.startDate < j.startDate || j.endDate && (l.endDate || l.startDate) > j.endDate) throw new Error('As datas das paradas devem estar dentro do período do momento.');
+      const marked = list(l.tags).some(isMark), connection = l.connection === undefined ? marked : l.connection === true;
+      if (connection || marked) l.tags = [...list(l.tags).filter(tag => !isMark(tag)), ...(connection ? [CONNECTION] : [])];
+      if (connection) Object.assign(l, {connection: true, startDate: '', endDate: '', destinationDays: null}); else delete l.connection;
       l.destinationDays = number(l.destinationDays);
       if (l.destinationDays !== null && (!Number.isInteger(l.destinationDays) || l.destinationDays < 1)) throw new Error('Dias na cidade deve ser um número inteiro positivo.');
       const limit = l.startDate ? days(l.startDate, l.endDate).length : (j.startDate ? days(j.startDate, j.endDate).length : null);
@@ -113,10 +120,11 @@ var TravelHubModel = (() => {
     return days(j.startDate, j.endDate).length;
   }
   function destinationDays(j, l) {
+    if (l.connection) return 0;
     if (l.destinationDays != null) return l.destinationDays;
     if (l.startDate) return days(l.startDate, l.endDate).length;
-    return j.locations.length === 1 ? travelDays(j) : null;
+    return stays(j).length === 1 ? travelDays(j) : null;
   }
-  return {clone, key, date, days, number, list, situation, normalize, snapshot, save, travelDays, destinationDays};
+  return {clone, key, date, days, number, list, situation, normalize, snapshot, save, travelDays, destinationDays, stays, isMark};
 })();
 if (typeof module !== 'undefined') module.exports = TravelHubModel;
