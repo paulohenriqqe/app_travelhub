@@ -53,7 +53,9 @@ svg.icon, i[data-lucide] { flex: none; width: 20px; height: 20px; }
 .nav-item.active { background: var(--navy-2); box-shadow: inset 4px 0 0 var(--orange); color: var(--white); font-weight: 700; }
 .nav-item.active svg { color: var(--orange); }
 .nav-item:hover:not(.active) { background: rgba(255, 255, 255, .07); color: var(--white); }
-.nav-new { display: none; }
+.nav-new, .on-phone { display: none; }
+.page-icon img { display: none; }
+.patterns { position: absolute; width: 0; height: 0; }
 .sync { display: flex; align-items: center; justify-content: flex-end; gap: 4px; min-height: 44px; color: var(--muted); font-size: var(--small); }
 .sync > svg { width: 44px; height: 20px; }
 .sync.ok > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -106,9 +108,11 @@ select { -webkit-appearance: none; appearance: none; background-image: url("data
 .notice.over { background: #fbe4e2; box-shadow: inset 4px 0 0 var(--red); color: var(--red); }
 .empty { padding: 12px 0; color: var(--muted); }
 .empty-panel { display: grid; justify-items: center; gap: 10px; padding: 48px 20px; color: var(--muted); text-align: center; }
-.empty-panel svg { width: 32px; height: 32px; color: var(--mist); }
+.empty-panel > svg { width: 32px; height: 32px; color: var(--mist); }
 .error, #plan-message { color: var(--red); font-weight: 700; }
 #j-error:not([hidden]) { padding-bottom: 12px; }
+.field-error { color: var(--red); font-weight: 700; }
+[aria-invalid="true"] { border-color: var(--red); outline: 1px solid var(--red); outline-offset: 0; }
 .note { color: var(--muted); font-size: var(--small); }
 
 /* ---- Lists and rankings ---- */
@@ -142,35 +146,40 @@ select { -webkit-appearance: none; appearance: none; background-image: url("data
 .progress { height: 8px; margin: 0 0 10px; border-radius: 4px; background: #edf2f6; }
 .progress i { display: block; min-width: 8px; height: 100%; border-radius: 4px; background: var(--navy); }
 
+/* ---- Cover: the next moment on the Home and the top of a moment, over the map of its own route ---- */
+.cover { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 28px; width: 100%; min-height: 268px; padding: 28px 32px; overflow: hidden; border-radius: 16px; background: var(--navy); color: var(--white); }
+/* The same orange corner of the chosen tab. */
+.cover::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 6px 0 0 var(--orange); pointer-events: none; }
+.cover-map { position: absolute; inset: 0; }
+.cover-map svg { position: absolute; inset: 0; }
+.cover-map path { fill: #154a6e; stroke: var(--navy); stroke-width: 1; stroke-linejoin: round; }
+.cover-map .here { fill: #1d6695; }
+.cover-map polyline { fill: none; stroke: var(--white); stroke-width: 2.5; stroke-dasharray: 2 7; stroke-linecap: round; }
+.cover-map circle { fill: var(--white); stroke: var(--orange); stroke-width: 5; }
+.concluida .cover-map circle { stroke: var(--mist); }
+.cover-text { position: relative; display: grid; gap: 6px; justify-items: start; max-width: 56%; min-width: 0; }
+.cover-kicker { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.cover-kicker svg { color: var(--orange); }
+.cover strong, .cover h2 { color: var(--white); font-family: var(--serif); font-size: 46px; font-weight: 400; line-height: 1.05; overflow-wrap: anywhere; }
+.cover-count { position: relative; display: grid; flex: none; justify-items: end; }
+.cover-count b { font-family: var(--serif); font-size: 60px; font-weight: 400; line-height: .95; font-variant-numeric: lining-nums; }
+.cover-count small { font-size: var(--text); }
+@media (hover: hover) { button.cover:hover strong { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; } }
+.cover :focus-visible, .cover:focus-visible { outline-color: var(--orange); }
+.cover-message { flex-direction: column; align-items: flex-start; justify-content: center; }
+.cover-message p { font-family: var(--serif); font-size: 32px; }
+
 /* ---- Home ---- */
-.home { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); align-items: start; }
+.home { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--gap); align-items: stretch; }
 #home-sign, .totals { grid-column: 1 / -1; min-width: 0; }
-.home-column { display: grid; gap: var(--gap); min-width: 0; }
-/* The road sign: upcoming trips and the top of a trip. */
-.sign { padding: 5px; border-radius: 16px; background: var(--blue); color: var(--white); }
-.sign > div { padding: 16px 20px; border: 2px solid rgba(255, 255, 255, .9); border-radius: 12px; }
-.sign h2 { display: flex; align-items: center; gap: 10px; color: var(--white); }
-.sign h2 svg { width: 22px; height: 22px; color: var(--orange); }
-.sign :focus-visible { outline-color: var(--orange); }
-.sign-trips { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 40px; padding-top: 8px; }
-.sign-trip { display: flex; align-items: center; gap: 14px; min-height: 76px; min-width: 0; }
-.sign-trip > svg { width: 26px; height: 26px; color: #a9cbe3; }
-.sign-trip.is-now > svg { color: var(--orange); }
-.sign-text { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
-.sign-text strong { font-family: var(--serif); font-size: 26px; font-weight: 400; line-height: 1.1; overflow-wrap: anywhere; }
-.sign-text small, .sign-count small { color: #d5e4ef; }
-.sign-count { display: flex; flex: none; flex-direction: column; align-items: flex-end; }
-.sign-count b { font-family: var(--serif); font-size: 34px; font-weight: 400; line-height: 1; }
-@media (hover: hover) { .sign-trip:hover strong, .sign-more:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; } }
-.sign-more { display: flex; align-items: center; width: 100%; min-height: 44px; margin: 6px 0 -8px; border-top: 1px solid rgba(255, 255, 255, .28); font-weight: 700; }
-.sign-message { display: grid; justify-items: start; gap: 14px; }
-.sign-message p { font-family: var(--serif); font-size: 28px; }
-.sign.is-loading > div { height: 150px; }
-.totals { display: grid; grid-template-columns: 1.25fr repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 14px; background: var(--white); overflow: hidden; }
+.next { display: grid; grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); gap: var(--gap); }
+.next.alone { grid-template-columns: minmax(0, 1fr); }
+#home-sign > .notice { margin-top: var(--gap); }
+.totals { display: grid; grid-template-columns: auto 1.25fr repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 14px; background: var(--white); overflow: hidden; }
 .totals:empty { height: 92px; }
-#home-sign:has(.sign-message) + .totals:empty { display: none; }
+#home-sign:has(.cover-message) + .totals:empty { display: none; }
 .totals button { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 0 12px; min-height: 92px; padding: 14px 22px; border-left: 1px solid var(--line); }
-.totals button:first-child { border-left: 0; }
+.totals h2 { align-self: center; padding: 0 22px; }
 .totals svg { width: 24px; height: 24px; color: var(--blue-2); }
 .totals strong { font-family: var(--serif); font-size: 36px; font-weight: 400; line-height: 1; color: var(--navy); }
 .totals span { color: var(--muted); }
@@ -187,7 +196,7 @@ select { -webkit-appearance: none; appearance: none; background-image: url("data
 .years small { color: var(--muted); text-align: right; }
 @media (hover: hover) { .years button:hover .year { color: var(--blue-2); text-decoration: underline; } }
 .mini-map { display: block; width: 100%; }
-.mini-map svg { display: block; width: min(100%, 300px); height: auto; margin: 0 auto; }
+.mini-map svg { display: block; width: min(100%, 250px); height: auto; margin: 0 auto; }
 .mini-map path { stroke: var(--white); stroke-width: 1.2; stroke-linejoin: round; }
 
 /* ---- Trips ---- */
@@ -204,6 +213,7 @@ select { -webkit-appearance: none; appearance: none; background-image: url("data
 #j-filter-count { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--action); color: var(--white); font-size: var(--small); font-weight: 700; line-height: 20px; text-align: center; }
 #j-filter-count:empty { display: none; }
 .list-count { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; color: var(--muted); }
+.list-count:has(#j-count:empty):has(#j-clear[hidden]) { display: none; }
 #j-clear { margin-left: auto; }
 #journeys-list { display: grid; gap: var(--gap); }
 
@@ -229,7 +239,10 @@ select { -webkit-appearance: none; appearance: none; background-image: url("data
 /* A connection is a ring: been there, without staying. */
 .atlas-marker-icon.via .atlas-marker-dot { border: 4px solid var(--blue-2); background: var(--white); }
 .legend i.via { border: 4px solid var(--blue-2); border-radius: 50%; background: var(--white); }
-.atlas-marker-icon.plan .atlas-marker-dot { background: var(--orange); }
+/* What is ahead has its own shape, not only its own colour. */
+.atlas-marker-icon.plan .atlas-marker-dot { border-radius: 3px; background: var(--orange); transform: rotate(45deg) scale(.9); }
+.legend .diamond { width: 12px; height: 12px; border-radius: 2px; background: var(--orange); transform: rotate(45deg); }
+.legend .hatch { background: repeating-linear-gradient(135deg, var(--orange) 0 4px, #ffc59d 4px 6px); }
 
 /* ---- Calendar ---- */
 .calendar-year header { position: sticky; top: -20px; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: -20px -24px 14px; padding: 12px 24px 10px 14px; border-bottom: 1px solid var(--line); background: var(--white); }
@@ -302,20 +315,20 @@ select { -webkit-appearance: none; appearance: none; background-image: url("data
 
 /* ---- A trip ---- */
 .trip { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap); align-items: start; }
-.trip-sign { grid-column: 1 / -1; grid-row: 1; }
-.trip-sign > div { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; min-height: 112px; padding-right: 360px; }
-.trip-sign > div > svg { width: 38px; height: 38px; color: var(--orange); }
-.trip-sign .sign-text { flex: 0 1 auto; }
-.trip-sign h2 { font-size: 32px; }
-.trip-actions { display: flex; grid-row: 1; grid-column: 2; align-self: center; justify-self: end; gap: 10px; margin-right: 26px; }
-.trip-actions .outlined { border-color: var(--white); }
+.trip-cover, .trip-finish { grid-column: 1 / -1; }
+.trip-cover { min-height: 300px; }
 /* One main button per screen. */
 body[data-page="trip"] .topbar-new { display: none; }
 .trip-side { display: grid; gap: var(--gap); min-width: 0; }
+/* Without a route the details take the whole width, side by side. */
+.trip-side.wide { grid-column: 1 / -1; }
+.trip-side.wide .rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0 28px; }
+.trip-side.wide .rows .row { border-top: 0; }
+.trip-side.wide .panel > .button { width: auto; }
 .trip .road { padding-top: 4px; }
-.trip .notice { margin-top: 12px; }
-.trip .panel-head + .note { margin-top: -8px; }
+.trip .panel .notice { margin-top: 12px; }
 .trip .row strong { white-space: pre-wrap; }
+.trip .panel > .button { width: 100%; }
 .more-actions { display: flex; flex-wrap: wrap; gap: 0 24px; padding: 0 4px; }
 .history summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin: -6px 0; list-style: none; cursor: pointer; }
 .history summary::-webkit-details-marker { display: none; }
@@ -427,22 +440,16 @@ dialog::backdrop { background: rgba(10, 47, 76, .55); }
 
 /* Message at the bottom */
 .app-toast { position: fixed; bottom: 24px; left: 50%; z-index: 1200; display: flex; align-items: center; gap: 12px; width: max-content; max-width: calc(100vw - 40px); padding: 13px 18px; border-radius: 10px; background: var(--navy); color: var(--white); opacity: 0; pointer-events: none; transform: translate(-50%, 12px); transition: opacity .16s, transform .16s; }
-.app-toast.show { opacity: 1; transform: translate(-50%, 0); }
+.app-toast.show { pointer-events: auto; opacity: 1; transform: translate(-50%, 0); }
+/* An answer to the message: undo it, or close it. */
+.toast-action { min-height: 44px; margin: -12px -8px -12px 4px; padding: 0 10px; color: #ffb27a; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.app-toast.error .toast-action { color: var(--white); }
 .app-toast.error { background: var(--red); }
 .app-toast strong { display: none; }
 .app-toast svg { color: var(--orange); }
 .app-toast.error svg { color: var(--white); }
 
 @media (max-width: 1100px) {
-  :root { --side: 196px; --pad: 24px; }
-  .trips-page { grid-template-columns: 248px minmax(0, 1fr); }
-  .map-page { grid-template-columns: minmax(0, 1.2fr) minmax(280px, 1fr); }
-  .totals button { padding: 14px; gap: 0 10px; }
-  .totals strong { font-size: 30px; }
-}
-
-/* ---- Phone ---- */
-@media (max-width: 1000px) {
   .totals button { display: flex; flex-direction: column; justify-content: center; gap: 3px; min-height: 90px; padding: 8px 2px; }
   .totals svg { width: 20px; height: 20px; }
   .totals strong { font-size: 26px; }
@@ -450,15 +457,37 @@ dialog::backdrop { background: rgba(10, 47, 76, .55); }
   .totals:empty { height: 90px; }
 }
 
+@media (max-width: 1100px) {
+  :root { --side: 196px; --pad: 24px; }
+  .trips-page { grid-template-columns: 248px minmax(0, 1fr); }
+  .map-page { grid-template-columns: minmax(0, 1.2fr) minmax(280px, 1fr); }
+  .cover strong, .cover h2 { font-size: 38px; }
+}
+
+@media (max-width: 1200px) {
+  .next { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---- Phone ---- */
 @media (max-width: 768px) {
   :root { --pad: 16px; --gap: 14px; --text: 15px; --small: 12px; }
   h1 { font-size: 22px; }
   h2 { font-size: 19px; }
   h3 { font-size: 17px; }
-  .sign-text strong, .calendar-year header h2 { font-size: 21px; }
-  .sign-count b { font-size: 28px; }
-  .sign-message p { font-size: 24px; }
+  .calendar-year header h2 { font-size: 21px; }
+  /* On the phone the map is on top and the words are on a band below it. */
+  .cover { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: end; align-items: stretch; gap: 0; min-height: 290px; padding: 0; }
+  .cover strong, .cover h2 { font-size: 30px; }
+  .cover-text { align-content: center; max-width: none; padding: 14px 12px 16px 22px; background: var(--navy); }
+  .cover-text:last-child { grid-column: 1 / -1; }
+  .cover-count { align-content: center; padding: 12px 18px 12px 8px; background: var(--navy); }
+  .cover-count b { font-size: 40px; }
+  .cover-message { display: flex; align-items: flex-start; align-content: center; gap: 16px; min-height: 170px; padding: 22px; }
+  .cover-message p { font-size: 24px; }
   .totals strong { font-size: 22px; }
+  .totals { grid-template-columns: 1.25fr repeat(4, minmax(0, 1fr)); }
+  .totals h2 { grid-column: 1 / -1; padding: 12px 16px 0; }
+  .totals h2 + button { border-left: 0; }
   .modal-header h2 { font-size: 22px; }
   .app-shell { flex-direction: column; }
   .main { height: auto; min-height: 0; }
@@ -488,10 +517,6 @@ dialog::backdrop { background: rgba(10, 47, 76, .55); }
   .rank-side { flex-direction: column; align-items: flex-end; gap: 3px; }
   .row-end { flex-direction: column-reverse; align-items: flex-end; gap: 4px; }
   .home, .trips-page, .map-page, .plan-form-grid, #journey-editor-basics, .trip { grid-template-columns: minmax(0, 1fr); }
-  .sign > div { padding: 12px 14px; }
-  .sign-trips { grid-template-columns: minmax(0, 1fr); padding-top: 2px; }
-  .sign-trip { min-height: 72px; padding: 9px 0; }
-  .sign-trip + .sign-trip { border-top: 1px solid rgba(255, 255, 255, .28); }
 
   .list-tools { position: static; }
   .calendar-year header { top: -14px; margin: -16px -16px 10px; padding: 8px 16px 8px 6px; border-radius: 14px 14px 0 0; }
@@ -512,18 +537,13 @@ dialog::backdrop { background: rgba(10, 47, 76, .55); }
   .list-count { margin-bottom: -10px; }
   #map { height: min(92vw, 50dvh); min-height: 280px; }
 
-  /* The trip's buttons stay at the bottom of the screen, even on a short page. */
-  #view-trip.active { display: flex; flex-direction: column; min-height: 100%; }
-  body.trip-open .content { padding-bottom: 0; }
-  .trip { display: flex; flex: 1; flex-direction: column; align-items: stretch; width: 100%; }
-  .trip-sign > div { min-height: 0; padding-right: 14px; }
-  .trip-sign > div > svg { width: 30px; height: 30px; }
-  .trip-sign .sign-text { flex: 1 1 calc(100% - 60px); }
-  .trip-sign h2 { font-size: 24px; }
-  .trip-sign .tag { margin-left: 48px; }
-  .trip-actions { position: sticky; bottom: 0; z-index: 4; order: 9; align-self: stretch; margin: auto calc(var(--pad) * -1) 0; padding: 10px var(--pad); border-top: 1px solid var(--line); background: var(--white); }
-  .trip-actions > * { flex: 1; padding: 0 14px; white-space: nowrap; }
-  .trip-actions .outlined { flex: 0 1 auto; border-color: var(--blue); }
+  #page-edit { width: 44px; min-height: 44px; margin-right: 2px; padding: 0; background: none; }
+  #page-edit span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .on-computer { display: none; }
+  .on-phone { display: inline; }
+  .page-icon:has(img) { background: none; }
+  .page-icon img { display: block; width: 34px; height: 34px; }
+  .page-icon img ~ *, .page-icon:has(img) svg { display: none; }
 
   body.journey-editor-open .nav { display: none; }
   .j-editor-page-head { top: -14px; margin: -14px calc(var(--pad) * -1) 14px; padding-right: var(--pad); }
@@ -548,14 +568,18 @@ dialog::backdrop { background: rgba(10, 47, 76, .55); }
   .th-sheet-foot { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
   .j-date-dialog { width: 100%; margin-bottom: 0; padding-bottom: calc(16px + env(safe-area-inset-bottom)); border-radius: 14px 14px 0 0; }
   .app-toast { bottom: calc(90px + env(safe-area-inset-bottom)); }
-  body.trip-open .app-toast { bottom: calc(160px + env(safe-area-inset-bottom)); }
+}
+/* A tablet has the frame of the phone and room for two columns. */
+@media (min-width: 600px) and (max-width: 768px) {
+  .home, .trip, .plan-form-grid, #journey-editor-basics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .months { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 32px; }
 }
 @media (max-width: 360px) {
   :root { --pad: 12px; }
+  h1 { font-size: 19px; }
   .panel { padding: 14px 12px; }
   .segmented button { padding-inline: 4px; }
   .segmented button svg { display: none; }
-  .trip-actions > * { padding: 0 8px; }
   .calendar-year header { margin-inline: -12px; }
   .stepper button { width: 32px; }
   .stop-tools { column-gap: 6px; }

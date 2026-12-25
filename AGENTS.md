@@ -8,7 +8,7 @@ Use these rules for every TravelHub edit. The rules keep every screen the same.
 - Navy is the frame (side menu, phone header). Blue means where you have been and what you can open. Orange means where you are going, plus the one main button of the screen. Red means cancel, remove or an error.
 - The chosen tab always carries the orange curve on its corner: side menu, phone bar and every `.segmented`.
 - Page background is pale blue; each subject sits in one white `.panel` with a serif heading and its icon. No shadows, gradients or panels inside panels.
-- The blue road sign (`.sign`) is only for the next trips on the Home and the top of a trip.
+- The cover (`.cover`, `assets/cover.js`) is the picture of a moment: its own route over a dark map, its name, and one big number (`momentCount`: days to go, the day it is on, or the days it took). Only for the next moment on the Home and the top of a moment. Its light map comes from `node tools/build-cover-map.cjs`.
 
 ## Shared pieces (use them, do not draw new ones)
 - `heading`: title of a panel, always with an icon. `tile`: the small square before a name, with an icon or a state/country code.
@@ -27,16 +27,20 @@ Use these rules for every TravelHub edit. The rules keep every screen the same.
 
 ## Pages
 - Every screen is a page with its own address (`assets/pages.js`): Início, Momentos, Mapa, Calendário, a trip and the editor. The logo and the title of any page lead to Início. The back button of the browser and of the phone must keep working.
-- Home: at most three next trips, then "+ N momentos planejados". Each total opens the page that explains it: momentos, dias (mais longas), cidades, UFs and países on the map.
+- Home: the next moment on a cover, the two after it, the totals "Até hoje", days per year and the map of Brazil. It fits one screen on a computer. Recent moments live in Momentos and rankings in Mapa: do not bring copies of them to the Home.
+- Say each thing once. A number, a place or a status that is already on the screen is not written again; a list or a ranking lives in one page only.
 - Only finished trips count in totals and rankings. Planned days appear in orange beside the finished ones.
 - Search and filters live only in Momentos.
 - Map: one level at a time (UFs, Cidades, Países); say UF, never estado, and always "8 de 27 UFs", "1 de 195 países"; the list beside it shows the same level. Every country and UF shows its name under the pointer, one label at a time, above the pins. The world has no end sideways and never shows an empty area. In Cidades the land has no colour.
 - Choosing a city in the list takes the map to it and dims the others.
-- One orange button per screen.
+- One orange button per screen: Novo momento, or Editar momento on the page of a moment (a pencil in the header of the phone).
+- What is ahead has its own shape on the map as well as its own colour: stripes on UFs and countries, a diamond on cities.
+- Momentos: "Vem aí" first, the nearest on top, then what has been lived, year by year. What is ahead says when it comes; what is past says how many days it took, unless it was one.
 - On the computer the map and the calendar never scroll; only the list beside them does.
 - Calendário only shows moments and holidays (national, state and city of São Paulo, `assets/holidays.js`): days painted, holidays in red with their names side by side under the month. Touching a painted day shows its moment there; the moment opens from it. Weeks start on Sunday, here and in the date picker. On the phone, sliding sideways changes the year and keeps the month. No suggestions, no symbols without a name.
 - Overseas territories are separate from their country (`splitOverseas` in `tools/simplify-geo.cjs`): a trip to France does not paint French Guiana.
-- Save feedback uses the message at the bottom; errors in the editor stay above the save button.
+- Save feedback uses the message at the bottom. What is missing in the editor is said on the field itself; a failed save stays above the save button. Errors stay until they are closed. Removing a city offers Desfazer.
+- An empty screen always has the button for the next step.
 
 ## Trips and route
 - Destinations are one visible route (`assets/route-editor.js`): order, days per city and dates that follow each other. The first city is the arrival and the last is the departure, so a trip can enter by one city and leave from another. Dates set by hand stay fixed.

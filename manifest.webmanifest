@@ -1,0 +1,12 @@
+{
+  "name": "TravelHub",
+  "short_name": "TravelHub",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a2f4c",
+  "theme_color": "#0a2f4c",
+  "icons": [
+    { "src": "assets/app-icon.png?v=1", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

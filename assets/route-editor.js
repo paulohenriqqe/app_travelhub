@@ -112,13 +112,13 @@ const RouteEditor = (() => {
     if (action === 'swap') CityPicker.open({ title: `Trocar ${stop.city}`, trigger, onPick: location => { Object.assign(stop, location, { uf: isBrazilCountry(location.country) ? location.region : '' }); setStops(state.formPlanCities); } });
     if (action === 'remove') {
       opened = '';
-      const rest = stops.filter(item => item !== stop);
+      const before = stops.map(item => ({ ...item })), rest = stops.filter(item => item !== stop);
       // A route needs at least one city where the days are spent.
       if (rest.length && !JourneyRoute.stays(rest).length) rest[0].connection = false;
       const [lone, second] = JourneyRoute.stays(rest);
       if (lone && !second && !lone.stopDateOverride) Object.assign(lone, { destinationDays: null, stopStart: '', stopEnd: '' });
       setStops(rest);
-      showToast(`${stop.city} saiu da rota.`, 'info', 'Destinos');
+      showToast(`${stop.city} saiu da rota.`, 'info', '', { label: 'Desfazer', run: () => { if (Journeys.isEditing()) { state.formPlanCities = before; render(); onChange(); } } });
       document.getElementById('plan-add-city-btn')?.focus({ preventScroll: true });
     }
   }
