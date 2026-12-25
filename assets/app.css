@@ -55,7 +55,6 @@ svg.icon, i[data-lucide] { flex: none; width: 20px; height: 20px; }
 .nav-item:hover:not(.active) { background: rgba(255, 255, 255, .07); color: var(--white); }
 .nav-new, .on-phone { display: none; }
 .page-icon img { display: none; }
-.patterns { position: absolute; width: 0; height: 0; }
 .sync { display: flex; align-items: center; justify-content: flex-end; gap: 4px; min-height: 44px; color: var(--muted); font-size: var(--small); }
 .sync > svg { width: 44px; height: 20px; }
 .sync.ok > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -140,14 +139,15 @@ select { -webkit-appearance: none; appearance: none; background-image: url("data
 .legend span { display: flex; align-items: center; gap: 7px; }
 .legend i { width: 14px; height: 14px; border-radius: 4px; }
 .legend .many { background: var(--blue); }
-.legend .few { background: #a9cbe3; }
+.legend .round { border-radius: 50%; background: var(--blue-2); }
+.legend .shades { width: 34px; background: linear-gradient(90deg, #a9cbe3, #0a4a78); }
 .legend .planned { background: var(--orange); }
 .legend b { margin-left: auto; color: var(--ink); }
 .progress { height: 8px; margin: 0 0 10px; border-radius: 4px; background: #edf2f6; }
 .progress i { display: block; min-width: 8px; height: 100%; border-radius: 4px; background: var(--navy); }
 
 /* ---- Cover: the next moment on the Home and the top of a moment, over the map of its own route ---- */
-.cover { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 28px; width: 100%; min-height: 268px; padding: 28px 32px; overflow: hidden; border-radius: 16px; background: var(--navy); color: var(--white); }
+.cover { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 28px; width: 100%; min-height: 250px; padding: 26px 32px; overflow: hidden; border-radius: 16px; background: var(--navy); color: var(--white); }
 /* The same orange corner of the chosen tab. */
 .cover::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 6px 0 0 var(--orange); pointer-events: none; }
 .cover-map { position: absolute; inset: 0; }
@@ -175,13 +175,15 @@ select { -webkit-appearance: none; appearance: none; background-image: url("data
 .next { display: grid; grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); gap: var(--gap); }
 .next.alone { grid-template-columns: minmax(0, 1fr); }
 #home-sign > .notice { margin-top: var(--gap); }
-.totals { display: grid; grid-template-columns: auto 1.25fr repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 14px; background: var(--white); overflow: hidden; }
-.totals:empty { height: 92px; }
+.totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 14px; background: var(--white); overflow: hidden; }
+.totals:empty { height: 122px; }
 #home-sign:has(.cover-message) + .totals:empty { display: none; }
-.totals button { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 0 12px; min-height: 92px; padding: 14px 22px; border-left: 1px solid var(--line); }
-.totals h2 { align-self: center; padding: 0 22px; }
-.totals svg { width: 24px; height: 24px; color: var(--blue-2); }
-.totals strong { font-family: var(--serif); font-size: 36px; font-weight: 400; line-height: 1; color: var(--navy); }
+.totals section { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.totals section + section { border-left: 1px solid var(--line); }
+.totals h2 { grid-column: 1 / -1; padding: 14px 20px 0; font-size: 19px; }
+.totals button { display: grid; grid-template-columns: auto 1fr; align-content: center; align-items: center; gap: 0 14px; min-height: 74px; padding: 8px 20px 14px; }
+.totals svg { grid-row: span 2; width: 26px; height: 26px; color: var(--blue-2); }
+.totals strong { font-family: var(--serif); font-size: 34px; font-weight: 400; line-height: 1; color: var(--navy); }
 .totals span { color: var(--muted); }
 @media (hover: hover) { .totals button:hover { background: var(--sky); box-shadow: inset 0 -4px 0 var(--orange); } }
 .years { display: grid; }
@@ -196,7 +198,7 @@ select { -webkit-appearance: none; appearance: none; background-image: url("data
 .years small { color: var(--muted); text-align: right; }
 @media (hover: hover) { .years button:hover .year { color: var(--blue-2); text-decoration: underline; } }
 .mini-map { display: block; width: 100%; }
-.mini-map svg { display: block; width: min(100%, 250px); height: auto; margin: 0 auto; }
+.mini-map svg { display: block; width: min(100%, 236px); height: auto; margin: 0 auto; }
 .mini-map path { stroke: var(--white); stroke-width: 1.2; stroke-linejoin: round; }
 
 /* ---- Trips ---- */
@@ -240,9 +242,21 @@ select { -webkit-appearance: none; appearance: none; background-image: url("data
 .atlas-marker-icon.via .atlas-marker-dot { border: 4px solid var(--blue-2); background: var(--white); }
 .legend i.via { border: 4px solid var(--blue-2); border-radius: 50%; background: var(--white); }
 /* What is ahead has its own shape, not only its own colour. */
-.atlas-marker-icon.plan .atlas-marker-dot { border-radius: 3px; background: var(--orange); transform: rotate(45deg) scale(.9); }
-.legend .diamond { width: 12px; height: 12px; border-radius: 2px; background: var(--orange); transform: rotate(45deg); }
-.legend .hatch { background: repeating-linear-gradient(135deg, var(--orange) 0 4px, #ffc59d 4px 6px); }
+.atlas-marker-icon.plan svg { width: 100%; height: 100%; overflow: visible; fill: var(--orange); stroke: var(--white); stroke-width: 2; stroke-linejoin: round; paint-order: stroke; }
+.legend .star { gap: 5px; }
+.legend .star svg { width: 18px; height: 18px; fill: var(--orange); }
+/* The scale of the blues, over the empty corner of the map. */
+.map-scale { display: grid; gap: 8px; justify-items: start; margin: 0 0 6px !important; padding: 10px 12px; border-radius: 10px; background: rgba(255, 255, 255, .9); color: var(--muted); font: 400 var(--small)/1.2 'DM Sans', sans-serif; pointer-events: none; }
+.map-scale[hidden] { display: none; }
+.map-scale b { color: var(--ink); }
+.scale { display: flex; gap: 8px; height: 116px; margin: 6px 0; }
+.scale i { width: 16px; border-radius: 4px; }
+.scale ol { position: relative; width: 24px; }
+.scale li { position: absolute; left: 0; transform: translateY(50%); color: var(--ink); font-variant-numeric: tabular-nums; }
+.map-scale span { display: flex; align-items: center; gap: 8px; }
+.map-scale span i { width: 16px; height: 16px; border-radius: 4px; }
+.map-scale .many { background: var(--blue); }
+.map-scale .planned { background: var(--orange); }
 
 /* ---- Calendar ---- */
 .calendar-year header { position: sticky; top: -20px; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: -20px -24px 14px; padding: 12px 24px 10px 14px; border-bottom: 1px solid var(--line); background: var(--white); }
@@ -450,11 +464,10 @@ dialog::backdrop { background: rgba(10, 47, 76, .55); }
 .app-toast.error svg { color: var(--white); }
 
 @media (max-width: 1100px) {
-  .totals button { display: flex; flex-direction: column; justify-content: center; gap: 3px; min-height: 90px; padding: 8px 2px; }
-  .totals svg { width: 20px; height: 20px; }
-  .totals strong { font-size: 26px; }
-  .totals span { font-size: var(--small); }
-  .totals:empty { height: 90px; }
+  .totals button { gap: 0 10px; padding: 8px 12px 14px; }
+  .totals h2 { padding: 12px 12px 0; }
+  .totals svg { width: 22px; height: 22px; }
+  .totals strong { font-size: 28px; }
 }
 
 @media (max-width: 1100px) {
@@ -464,6 +477,10 @@ dialog::backdrop { background: rgba(10, 47, 76, .55); }
   .cover strong, .cover h2 { font-size: 38px; }
 }
 
+@media (max-width: 1000px) {
+  .totals svg { display: none; }
+  .totals button { grid-template-columns: 1fr; }
+}
 @media (max-width: 1200px) {
   .next { grid-template-columns: minmax(0, 1fr); }
 }
@@ -484,10 +501,18 @@ dialog::backdrop { background: rgba(10, 47, 76, .55); }
   .cover-count b { font-size: 40px; }
   .cover-message { display: flex; align-items: flex-start; align-content: center; gap: 16px; min-height: 170px; padding: 22px; }
   .cover-message p { font-size: 24px; }
+  /* One line for each: the name, then its two numbers. */
+  .totals { grid-template-columns: minmax(0, 1fr); }
+  .totals:empty { height: 158px; }
+  .totals section { grid-template-columns: 90px minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; }
+  .totals section + section { border-top: 1px solid var(--line); border-left: 0; }
+  .totals h2 { grid-column: auto; padding: 0 0 0 16px; font-size: 16px; }
+  .totals button { grid-template-columns: auto auto 1fr; gap: 0 7px; min-height: 52px; padding: 6px 4px; }
+  .totals svg { display: block; grid-row: auto; width: 18px; height: 18px; }
+  .totals span { font-size: var(--small); }
+  .map-scale { padding: 0; background: none; }
+  .scale { height: 78px; }
   .totals strong { font-size: 22px; }
-  .totals { grid-template-columns: 1.25fr repeat(4, minmax(0, 1fr)); }
-  .totals h2 { grid-column: 1 / -1; padding: 12px 16px 0; }
-  .totals h2 + button { border-left: 0; }
   .modal-header h2 { font-size: 22px; }
   .app-shell { flex-direction: column; }
   .main { height: auto; min-height: 0; }
@@ -577,6 +602,7 @@ dialog::backdrop { background: rgba(10, 47, 76, .55); }
 @media (max-width: 360px) {
   :root { --pad: 12px; }
   h1 { font-size: 19px; }
+  .totals svg { display: none; }
   .panel { padding: 14px 12px; }
   .segmented button { padding-inline: 4px; }
   .segmented button svg { display: none; }

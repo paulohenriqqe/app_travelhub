@@ -94,15 +94,13 @@ function renderHomeSign() {
 }
 /* Each number opens the page that explains it. */
 function renderHomeTotals(groups) {
-  const count = pick => new Set(state.trips.map(pick).filter(Boolean)).size;
-  const items = [
-    ['trips', 'camera', groups.length, 'momento', 'momentos'],
-    ['days', 'calendar-days', groups.reduce((sum, group) => sum + getTripTotalDays(group), 0), 'dia', 'dias'],
-    ['cities', 'map-pin', count(getTripLocationLabel), 'cidade', 'cidades'],
-    ['states', 'map', count(trip => isBrazilCountry(trip.country) && trip.region), 'UF', 'UFs'],
-    ['countries', 'globe', count(trip => trip.country), 'país', 'países']
+  const count = pick => new Set(state.trips.map(pick).filter(Boolean)).size, inBrazil = pick => trip => isBrazilCountry(trip.country) && pick(trip);
+  const parts = [
+    ['Até hoje', ['trips', 'camera', groups.length, 'momento', 'momentos'], ['days', 'calendar-days', groups.reduce((sum, group) => sum + getTripTotalDays(group), 0), 'dia', 'dias']],
+    ['No Brasil', ['states', 'map', count(inBrazil(trip => trip.region)), 'UF', 'UFs'], ['brazil', 'map-pin', count(inBrazil(getTripLocationLabel)), 'cidade', 'cidades']],
+    ['No mundo', ['countries', 'globe', count(trip => trip.country), 'país', 'países'], ['cities', 'map-pin', count(getTripLocationLabel), 'cidade', 'cidades']]
   ];
-  document.getElementById('home-totals').innerHTML = state.loaded.trips && groups.length ? `<h2>Até hoje</h2>${items.map(([action, name, value, one, many]) => `<button type="button" data-home="total" data-value="${action}">${icon(name)}<strong>${value}</strong><span>${value === 1 ? one : many}</span></button>`).join('')}` : '';
+  document.getElementById('home-totals').innerHTML = state.loaded.trips && groups.length ? parts.map(([title, ...items]) => `<section><h2>${title}</h2>${items.map(([action, name, value, one, many]) => `<button type="button" data-home="total" data-value="${action}">${icon(name)}<strong>${value}</strong><span>${value === 1 ? one : many}</span></button>`).join('')}</section>`).join('') : '';
 }
 function renderHomeYears() {
   const years = new Map(buildYearlyTravelStats(state.trips).map(item => [item.year, { ...item, soon: 0, plans: 0 }]));
@@ -122,16 +120,17 @@ function renderHomeMap() {
   const color = uf => uf in visited ? getIntensityColor(Math.max(visited[uf], 1), max) : planned.has(uf) ? MAP_COLORS.planned : MAP_COLORS.land;
   document.getElementById('home-map').innerHTML = total || planned.size ? `${heading('map', 'Onde já fui')}
     <button type="button" class="mini-map" data-home="map" aria-label="Abrir mapa: ${plural(total, 'UF visitada', 'UFs visitadas')}"><svg viewBox="0 0 ${BRAZIL_MAP.width} ${BRAZIL_MAP.height}" aria-hidden="true">${Object.entries(BRAZIL_MAP.paths).map(([uf, d]) => `<path fill="${color(uf)}" d="${d}"></path>`).join('')}</svg></button>
-    <div class="legend"><span><i class="many"></i>Já fui</span><span><i class="hatch"></i>Vou</span></div>` : '';
+    <div class="legend"><span><i class="shades"></i>Já fui</span><span><i class="planned"></i>Vou</span></div>` : '';
 }
 /* Opens the map at one level, with one place already chosen when given. */
-function openMapAt(level, place = '') {
+function openMapAt(level, place = '', brazil = false) {
   const [collection, kind] = { states: ['regions', 'region'], cities: ['cities', 'city'], countries: ['countries', 'country'] }[level];
   setMapLevel(level);
   if (place) {
     const found = [...buildMapCollections()[collection]].find(([, item]) => cityKey(item.label) === cityKey(place));
     if (found) state.selectedMapFeature = { kind, key: found[0] };
   }
+  state.mapBrazil = brazil;
   switchView('map');
 }
 document.addEventListener('click', event => {
@@ -141,6 +140,7 @@ document.addEventListener('click', event => {
   if (action === 'total') {
     if (value === 'trips') Journeys.show({ status: 'concluida' });
     else if (value === 'days') Journeys.show({ status: 'concluida', order: 'longest' });
+    else if (value === 'brazil') openMapAt('cities', '', true);
     else openMapAt(value);
   }
   if (action === 'planned') Journeys.show({ status: 'planejada', order: 'oldest' });

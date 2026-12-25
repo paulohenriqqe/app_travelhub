@@ -14,10 +14,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=8">
+<link rel="stylesheet" href="assets/app.css?v=9">
 </head>
 <body>
-<svg class="patterns" aria-hidden="true"><pattern id="soon" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path fill="#f37321" d="M0 0h7v7H0z"/><path fill="#ffc59d" d="M0 0h2.2v7H0z"/></pattern></svg>
 <div class="app-shell">
   <nav class="nav" aria-label="Principal">
     <button type="button" class="brand" onclick="switchView('dashboard')" title="Ir para o início"><img src="assets/travelhub-favicon.svg?v=3" alt="">TravelHub</button>
@@ -447,7 +446,7 @@ const COUNTRY_CANONICAL_LABELS = Object.freeze({
   emiradosrabesunidos: "Emirados Árabes Unidos"
 });
 
-const APP_VERSION = "2026-12-25-revisao-02";
+const APP_VERSION = "2026-12-25-mapa-01";
 
 const state = {
   trips: [],
@@ -928,6 +927,7 @@ function bindEvents() {
 /* One level at a time: the buttons, the map and the list beside it always agree. */
 function setMapLevel(level) {
   state.mapDetail = level;
+  state.mapBrazil = false;
   state.selectedMapFeature = null;
   document.querySelectorAll("[data-mode]").forEach(item => {
     const active = item.dataset.mode === level;
@@ -2272,7 +2272,7 @@ function mixHexColors(fromHex, toHex, ratio) {
 }
 
 /* Blue is where you have been, orange is where you are going. */
-const MAP_COLORS = { land: "#dde4ea", few: "#a9cbe3", many: "#0a4a78", planned: "url(#soon)", selected: "#0a2f4c", hover: "#5b9cc6", touch: "#c4d2de" };
+const MAP_COLORS = { land: "#dde4ea", few: "#a9cbe3", many: "#0a4a78", planned: "#f37321", selected: "#0a2f4c", hover: "#5b9cc6", hoverPlanned: "#f9b384", touch: "#c4d2de" };
 function getIntensityColor(value, max, palette = "country") {
   const safeMax = Math.max(max || 1, 1);
   const ratio = clamp(value / safeMax, 0, 1);
@@ -2759,7 +2759,7 @@ function updateMapViewport(points) {
     if (bounds.isValid()) {
       state.map.invalidateSize();
       limitMap();
-      state.map.fitBounds(bounds.pad(state.mapDetail === "states" ? 0.02 : 0.15), { animate: false, maxZoom: 5 });
+      state.map.fitBounds(bounds.pad(state.mapDetail === "states" ? 0.02 : 0.15), { animate: false, maxZoom: 5, paddingTopLeft: [innerWidth <= 768 && state.mapDetail === "countries" ? 66 : 0, 0] });
     }
   };
   fit();
@@ -3174,6 +3174,9 @@ function initMap() {
   // Draws one more screen around the visible one, so dragging never shows an empty side.
   state.mapRenderer = L.svg({ pane: "coveragePane", padding: 1 });
   L.control.zoom({ position: "bottomright" }).addTo(state.map);
+  const scale = L.control({ position: "bottomleft" });
+  scale.onAdd = () => Object.assign(document.createElement("div"), { id: "map-scale", className: "map-scale" });
+  scale.addTo(state.map);
   state.map.on("click", () => {
     clearMapSelection();
   });
@@ -3193,6 +3196,19 @@ function initMap() {
   renderMapLayer();
 }
 
+/* Where you are going is a star of four points. Over a city already visited it stands on the corner, so the number is still read. */
+const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q13.9 10.1 23 12 13.9 13.9 12 23 10.1 13.9 1 12 10.1 10.1 12 1Z"/></svg>';
+function createStarIcon(corner) {
+  const size = (state.map?.getZoom?.() || 4) <= 3 ? 22 : 30, shift = corner ? size * .45 : 0;
+  return L.divIcon({ className: "atlas-marker-icon plan", html: STAR, iconSize: [size, size], iconAnchor: [size / 2 - shift, size / 2 + shift] });
+}
+/* The shades of blue, with how many moments each one means. */
+function mapScaleMarkup(max) {
+  const middle = Math.round((1 + max) / 2), steps = [0, .1, .25, .5, .75, 1].map(step => `${getIntensityColor(1 + (max - 1) * step, max)} ${step * 100}%`);
+  const ticks = max > 1 ? [...new Set([max, middle, 1])] : [];
+  const scale = ticks.length ? `<b>Momentos</b><div class="scale"><i style="background:linear-gradient(to top, ${steps.join(", ")})"></i><ol>${ticks.map(tick => `<li style="bottom:${(tick - 1) / (max - 1) * 100}%">${tick}</li>`).join("")}</ol></div>` : '<span><i class="many"></i>Já fui</span>';
+  return `${scale}<span><i class="planned"></i>Vou</span>`;
+}
 function createAtlasMarkerIcon(label, variant, size) {
   const safeLabel = label ? escapeHtml(String(label)) : "";
   const compact = !!state.map && state.map.getZoom() <= 3;
@@ -3207,7 +3223,6 @@ function createAtlasMarkerIcon(label, variant, size) {
 function getAtlasMarkerSize(weight, maxWeight, mode = "city") {
   const zoom = state.map?.getZoom?.() || 4;
   const compact = zoom <= 3;
-  if (mode === "plan") return compact ? 13 : 17;
   if (weight < 2) return compact ? 12 : 16;
   const ratio = maxWeight ? weight / maxWeight : 1;
   return compact ? Math.round(14 + ratio * 10) : Math.round(24 + ratio * 14);
@@ -3315,7 +3330,7 @@ function renderMapLayer(preserveViewport = false) {
           }
           layer.on("mouseover", () => {
             layer.setStyle({
-              fillColor: !cityMode && (visited || hasPlanned) ? MAP_COLORS.hover : MAP_COLORS.touch,
+              fillColor: cityMode || !(visited || hasPlanned) ? MAP_COLORS.touch : visited ? MAP_COLORS.hover : MAP_COLORS.hoverPlanned,
               fillOpacity: 1,
               opacity: 1
             });
@@ -3410,7 +3425,7 @@ function renderMapLayer(preserveViewport = false) {
           );
           layer.on("mouseover", () => {
             layer.setStyle({
-              fillColor: !cityMode && (tripsCount || hasPlanned) ? MAP_COLORS.hover : MAP_COLORS.touch,
+              fillColor: cityMode || !(tripsCount || hasPlanned) ? MAP_COLORS.touch : tripsCount ? MAP_COLORS.hover : MAP_COLORS.hoverPlanned,
               fillOpacity: 1,
               opacity: 1
             });
@@ -3476,7 +3491,7 @@ function renderMapLayer(preserveViewport = false) {
           pane: "cityPane",
           title: item.label,
           opacity: dimCity(key),
-          icon: createAtlasMarkerIcon("", "plan", getAtlasMarkerSize(1, 1, "plan"))
+          icon: createStarIcon(collections.cities.has(key))
         }).bindTooltip(`<b>${escapeHtml(item.label)}</b><br>${escapeHtml(item.plans.map(plan => plan.name).join(", "))}`)
           .on("click", () => item.plans.length === 1 && !collections.cities.has(key) ? openPlanDetailModal(item.plans[0].id) : focusMapSelection("city", key))
           .addTo(planLayer));
@@ -3486,9 +3501,12 @@ function renderMapLayer(preserveViewport = false) {
   draw([0]);
 
   renderCoverageSidebar(collections);
-  document.getElementById("map-legend").innerHTML = cityMode
-    ? `<span><i class="many"></i>Já fui</span>${[...collections.cities.values()].some(city => city.connection) ? '<span><i class="via"></i>Só conexão</span>' : ''}<span><i class="diamond"></i>Vou</span>`
-    : '<span><i class="many"></i>Fui mais</span><span><i class="few"></i>Fui menos</span><span><i class="hatch"></i>Vou</span>';
+  // UFs and countries have a scale over the map; cities have their symbols under it.
+  const legend = document.getElementById("map-legend"), scale = document.getElementById("map-scale");
+  legend.hidden = !cityMode;
+  scale.hidden = cityMode;
+  if (cityMode) legend.innerHTML = `<span><i class="many round"></i>Já fui</span>${[...collections.cities.values()].some(city => city.connection) ? '<span><i class="via"></i>Só conexão</span>' : ''}<span class="star">${STAR}Vou</span>`;
+  else scale.innerHTML = mapScaleMarkup(state.mapDetail === "states" ? maxRegionTrips : maxCountryTrips);
   els["map-side-copy"].hidden = !state.errors.geo;
   els["map-side-copy"].textContent = state.errors.geo ? "Parte do mapa não carregou." : "";
 
@@ -3505,7 +3523,7 @@ function renderMapLayer(preserveViewport = false) {
   if (state.mapDetail !== "states") setTimeout(() => { if (state.mapLayer === shown) draw([-360, 360]); }, 120);
   const city = state.selectedMapFeature?.kind === "city" && (collections.cities.get(state.selectedMapFeature.key) || plannedCollections.cities.get(state.selectedMapFeature.key));
   const cityCoords = city && getMapCoordinates(city.trips?.find(trip => Number.isFinite(trip.lat)) || city);
-  if (!preserveViewport) updateMapViewport(cityCoords ? [cityCoords] : viewportPoints);
+  if (!preserveViewport) updateMapViewport(cityCoords ? [cityCoords] : state.mapBrazil ? [{ lat: 5.3, lng: -74 }, { lat: -33.8, lng: -34.8 }] : viewportPoints);
 }
 
 function getDestinationRowsByLabel(group, mode) {
@@ -4555,7 +4573,7 @@ function escapeHtml(value) {
 <script defer src="assets/icons.js?v=4"></script>
 <script defer src="assets/brazil-map.js?v=1"></script>
 <script defer src="assets/cover.js?v=1"></script>
-<script defer src="assets/home.js?v=6"></script>
+<script defer src="assets/home.js?v=7"></script>
 <script defer src="assets/holidays.js?v=2"></script>
 <script defer src="assets/calendar.js?v=4"></script>
 <script defer src="assets/pages.js?v=4"></script>

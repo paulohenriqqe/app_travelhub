@@ -34,7 +34,8 @@ Use these rules for every TravelHub edit. The rules keep every screen the same.
 - Map: one level at a time (UFs, Cidades, Países); say UF, never estado, and always "8 de 27 UFs", "1 de 195 países"; the list beside it shows the same level. Every country and UF shows its name under the pointer, one label at a time, above the pins. The world has no end sideways and never shows an empty area. In Cidades the land has no colour.
 - Choosing a city in the list takes the map to it and dims the others.
 - One orange button per screen: Novo momento, or Editar momento on the page of a moment (a pencil in the header of the phone).
-- What is ahead has its own shape on the map as well as its own colour: stripes on UFs and countries, a diamond on cities.
+- On the map, blue is where he has been, darker with more moments (a vertical scale over the map gives the numbers); orange is where he is going, plain on UFs and countries and a star of four points on cities. Pointing at a place lightens its own colour, never turns orange into blue.
+- Totals on the Home come in three groups: Até hoje, No Brasil (UFs and Brazilian cities), No mundo (countries and all cities).
 - Momentos: "Vem aí" first, the nearest on top, then what has been lived, year by year. What is ahead says when it comes; what is past says how many days it took, unless it was one.
 - On the computer the map and the calendar never scroll; only the list beside them does.
 - Calendário only shows moments and holidays (national, state and city of São Paulo, `assets/holidays.js`): days painted, holidays in red with their names side by side under the month. Touching a painted day shows its moment there; the moment opens from it. Weeks start on Sunday, here and in the date picker. On the phone, sliding sideways changes the year and keeps the month. No suggestions, no symbols without a name.
