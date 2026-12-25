@@ -56,13 +56,16 @@ function journeyRow(journey, { year = false } = {}) {
   return listRow({ title: journey.name, detail: [when, journey.locations.length ? placeText(journey) : 'Destino a definir'].filter(Boolean).join(', '), side: days > 1 ? `${days} dias` : '', ...Journeys.tag(journey), mark: tile(icon(tripIcon(journey)), tone), attrs: `data-journey-action="detail" data-id="${escapeHtml(journey.id)}"` });
 }
 /* The number that matters: days to go, the day it is on, or how many days it took. */
-function momentCount(journey) {
-  if (!journey.startDate || journey.status === 'cancelada') return '';
+function countOf(journey) {
+  if (!journey.startDate || journey.status === 'cancelada') return null;
   const today = Journeys.today(), total = TravelHubModel.travelDays(journey), start = journey.startDate, ahead = journey.status === 'planejada';
-  const count = (big, after, before = '') => `<span class="cover-count">${before ? `<small>${before}</small>` : ''}<b>${big}</b><small>${after}</small></span>`;
-  if (!ahead) return count(total, total === 1 ? 'dia' : 'dias');
-  if (start > today) { const left = JourneyRoute.span(today, start) - 1; return left === 1 ? count(1, 'dia', 'falta') : count(left, 'dias', 'faltam'); }
-  return (journey.endDate || start) < today ? '' : count(`${JourneyRoute.span(start, today)}º`, `dia de ${total}`);
+  if (!ahead) return [total, total === 1 ? 'dia' : 'dias'];
+  if (start > today) { const left = JourneyRoute.span(today, start) - 1; return left === 1 ? [1, 'dia', 'falta'] : [left, 'dias', 'faltam']; }
+  return (journey.endDate || start) < today ? null : total === 1 ? ['é', 'hoje'] : [`${JourneyRoute.span(start, today)}º`, `dia de ${total}`];
+}
+function momentCount(journey) {
+  const [big, after, before] = countOf(journey) || [];
+  return big ? `<span class="cover-count">${before ? `<small>${before}</small>` : ''}<b>${big}</b><small>${after}</small></span>` : '';
 }
 const coverMap = journey => `<span class="cover-map" data-cover="${escapeHtml(journey.id)}" aria-hidden="true"></span>`;
 const heading = (iconName, text, link = '') => `<div class="panel-head"><h2>${icon(iconName)}${escapeHtml(text)}</h2>${link}</div>`;
@@ -80,17 +83,19 @@ function renderHome() {
 }
 function renderHomeSign() {
   const root = document.getElementById('home-sign');
-  const message = (text, button) => { root.innerHTML = `<div class="cover cover-message"><p>${text}</p>${button}</div>`; refreshIcons(); };
+  const message = (text, button) => { root.innerHTML = `<div class="ahead ahead-message"><p>${text}</p>${button}</div>`; refreshIcons(); };
   if (Journeys.failed()) { message('Seus momentos não carregaram', `<button type="button" class="button" data-journey-action="refresh">${icon('refresh-cw')}Tentar de novo</button>`); return; }
-  if (!state.loaded.plans) { root.innerHTML = '<div class="cover" aria-hidden="true"></div>'; return; }
-  const upcoming = getUpcomingPlans(Infinity).map(plan => Journeys.find(plan.id)), [next, ...others] = upcoming, today = Journeys.today();
+  if (!state.loaded.plans) { root.innerHTML = '<div class="ahead" aria-hidden="true"></div>'; return; }
+  const upcoming = getUpcomingPlans(Infinity).map(plan => Journeys.find(plan.id)), today = Journeys.today();
   const late = Journeys.records().filter(journey => journey.status === 'planejada' && journey.startDate && (journey.endDate || journey.startDate) < today);
-  const pending = late.length ? `<div class="notice"><span>${late.length === 1 ? `Falta concluir ${escapeHtml(late[0].name)}` : `Faltam concluir ${late.length} momentos`}</span>${late.length === 1 ? `<button type="button" data-journey-action="complete" data-id="${escapeHtml(late[0].id)}">Concluir</button>` : '<button type="button" data-home="planned">Ver quais</button>'}</div>` : '';
-  if (!next) { message('Para onde agora?', `<button type="button" class="button" onclick="Journeys.open()">${icon('plus')}Planejar momento</button>`); if (pending) root.insertAdjacentHTML('beforeend', pending); return; }
-  const now = next.startDate && next.startDate <= today;
-  root.innerHTML = `<div class="next${others.length ? '' : ' alone'}"><button type="button" class="cover" data-journey-action="detail" data-id="${escapeHtml(next.id)}">${coverMap(next)}<span class="cover-text"><span class="cover-kicker">${icon(tripIcon(next))}${now ? 'Acontecendo agora' : 'Próximo momento'}</span><strong>${escapeHtml(next.name)}</strong><span>${escapeHtml([shortPeriod(next.startDate, next.endDate), placeText(next)].filter(Boolean).join(', '))}</span></span>${momentCount(next)}</button>
-    ${others.length ? `<section class="panel">${heading('calendar-clock', 'Depois', others.length > 2 ? `<button type="button" class="link" data-home="planned">Ver os ${upcoming.length}</button>` : '')}<div class="rows">${others.slice(0, 2).map(journey => journeyRow(journey, { year: farAhead(journey) })).join('')}</div></section>` : ''}</div>${pending}`;
-  Cover.paint();
+  const pending = late.length ? `<button type="button" class="tag soon" ${late.length === 1 ? `data-journey-action="complete" data-id="${escapeHtml(late[0].id)}" title="${escapeHtml(late[0].name)}" aria-label="Concluir ${escapeHtml(late[0].name)}"` : 'data-home="planned"'}>${late.length} para concluir</button>` : '';
+  if (!upcoming.length) { message('Para onde agora?', `<button type="button" class="button" onclick="Journeys.open()">${icon('plus')}Planejar momento</button>${pending}`); return; }
+  // The next three along a road, each one with the days left.
+  const stop = journey => {
+    const [big, after] = countOf(journey) || [], when = !journey.startDate ? 'Sem data' : farAhead(journey) ? formatDateRange(journey.startDate, journey.endDate) : shortPeriod(journey.startDate, journey.endDate);
+    return `<button type="button" class="ahead-stop" data-journey-action="detail" data-id="${escapeHtml(journey.id)}">${big ? `<span class="ahead-count"><b>${big}</b><small>${after}</small></span>` : ''}<span class="ahead-text"><strong>${escapeHtml(journey.name)}</strong><span>${icon(tripIcon(journey))}${escapeHtml([when, placeText(journey)].filter(Boolean).join(', '))}</span></span></button>`;
+  };
+  root.innerHTML = `<section class="ahead"><div class="ahead-head"><h2>${upcoming.length === 1 ? 'Próximo momento' : 'Próximos momentos'}</h2>${pending}${upcoming.length > 3 ? `<button type="button" class="link" data-home="planned">Ver os ${upcoming.length}</button>` : ''}</div><div class="ahead-road">${upcoming.slice(0, 3).map(stop).join('')}</div></section>`;
 }
 /* Each number opens the page that explains it. */
 function renderHomeTotals(groups) {
