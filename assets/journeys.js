@@ -193,11 +193,10 @@ const Journeys = (() => {
     const byYear = new Map();
     visible.filter(journey => !ahead.includes(journey)).forEach(journey => { const key = ['name', 'longest'].includes(order) ? '' : journey.startDate.slice(0, 4) || 'Sem data'; if (!byYear.has(key)) byYear.set(key, []); byYear.get(key).push(journey); });
     const note = items => { const days = items.reduce((sum, journey) => sum + (journey.startDate ? M.travelDays(journey) : 0), 0); return `<span class="note">${plural(items.length, 'momento', 'momentos')}${days ? `, ${plural(days, 'dia', 'dias')}` : ''}</span>`; };
-    const group = (title, items, picture, full) => `<section class="shelf">${title ? heading(picture, title, note(items)) : ''}<div class="cards">${items.map(journey => momentCard(journey, { year: full === 'ahead' ? farAhead(journey) : full })).join('')}</div></section>`;
+    const group = (title, items, picture, full) => `<section class="shelf">${title ? heading(picture, title, note(items)) : ''}<div class="tickets">${items.map(journey => momentCard(journey, { year: full === 'ahead' ? farAhead(journey) : full })).join('')}</div></section>`;
     const nothing = !loaded ? '<p>Carregando momentos…</p>' : narrowed ? `<p>Nada encontrado.</p>${button('Limpar busca e filtros', 'clear')}`
       : `<p>${filter ? `Nenhum momento ${labels[filter].toLowerCase()}.` : 'Nenhum momento ainda.'}</p>${filter === 'cancelada' ? '' : `<button type="button" class="button outlined" onclick="Journeys.open()">${icon('plus')}Novo momento</button>`}`;
     $('journeys-list').innerHTML = (ahead.length ? group('Vem aí', ahead, 'calendar-clock', 'ahead') : '') + [...byYear].map(([title, items]) => group(title, items, 'calendar', !title)).join('') || (!loaded && error ? '' : `<div class="empty-panel">${icon(narrowed ? 'search' : 'camera')}${nothing}</div>`);
-    Cover.paint();
     refreshIcons();
   }
   function journeyListMarkup() {
@@ -238,9 +237,8 @@ const Journeys = (() => {
     const late=(j.endDate || j.startDate)<today(),closing=finish && j.startDate,date=(text,iso)=>`<div><small>${text}</small><b>${iso?formatDateShort(iso):'A definir'}</b></div>`;
     const lead=closing?(late?'Já aconteceu?':'Já terminou?'):planned && count?`<b>${count[0]}</b> ${count[1]}`:mark.tag?mark.tag[0].toUpperCase()+mark.tag.slice(1):facts.length<2 && count?`<b>${count[0]}</b> ${count[1]}`:'';
     $('view-trip').innerHTML=`<div class="trip ${j.status}">
-      <div class="trip-picture">${j.locations.some(l=>l.lat!==null && l.lng!==null)?`<div class="cover-map" data-cover="${esc(j.id)}" data-cover-names data-cover-below="28" aria-hidden="true"></div>`:`<span class="card-icon alone">${icon(tripIcon(j))}</span>`}</div>
       <button type="button" class="round trip-back" onclick="Pages.back()" aria-label="Voltar">${icon('arrow-left')}</button><button type="button" class="round trip-edit" data-journey-action="edit" data-id="${esc(j.id)}" aria-label="Editar momento">${icon('pencil')}</button>
-      <header class="trip-head"><h2>${esc(j.name)}</h2>${where?`<p>${esc(where)}</p>`:''}</header>
+      <header class="trip-head"><span class="moment-icon">${icon(tripIcon(j))}</span><h2>${esc(j.name)}</h2>${where?`<p>${esc(where)}</p>`:''}</header>
       ${facts.length>1?`<div class="trip-facts">${facts.join('')}</div>`:''}
       <aside class="trip-box">${lead?`<p class="trip-lead${closing?' ask':''}">${lead}</p>`:''}<div class="trip-dates">${!j.startDate || (j.endDate && j.endDate!==j.startDate)?`${date('Ida',j.startDate)}${date('Volta',j.endDate)}`:date('Dia',j.startDate)}</div>
         ${closing?button('Concluir momento','complete',j.id,'button'):''}<button type="button" class="button${closing?' outlined':''} trip-change" data-journey-action="edit" data-id="${esc(j.id)}">${icon('pencil')}Editar momento</button></aside>
@@ -249,7 +247,6 @@ const Journeys = (() => {
         ${missing?`<div class="notice"><span>Falta dizer os dias de cada cidade</span>${button('Definir','edit',j.id,'link')}</div>`:''}</section>`}
       <section class="part">${heading('info','Detalhes')}${people?`<div class="rows">${people}</div>`:`<p class="empty">Sem pessoas, tags nem anotações.</p>${button(`${icon('plus')}Adicionar`,'edit',j.id)}`}</section>${itineraryMarkup(j)}${historyMarkup(j)}
         <div class="more-actions">${planned?act('Cancelar momento','cancel','circle-x','link danger'):''}${j.status==='concluida'?act('Reabrir planejamento','reopen','rotate-ccw','link'):''}${j.status==='cancelada'?act('Retomar planejamento','reopen','rotate-ccw','link'):''}</div></div></div>`;
-    Cover.paint();
     refreshIcons();
   }
   function itineraryMarkup(j) {

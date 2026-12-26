@@ -2,7 +2,7 @@
    and, on the phone, the drawer with the list over the map. */
 const MapLook = (() => {
   const phone = matchMedia('(max-width: 768px)'), content = () => document.querySelector('.content'), side = () => document.querySelector('.map-side');
-  const OCEANS = [['Oceano Atlântico', 30, -42], ['Oceano Atlântico', -29, -26], ['Oceano Pacífico', 8, -140], ['Oceano Pacífico', -26, -88], ['Oceano Pacífico', 22, 160], ['Oceano Índico', -22, 80]];
+  const OCEANS = [['Oceano Atlântico', 30, -42], ['Oceano Atlântico', -20, -27], ['Oceano Pacífico', 8, -140], ['Oceano Pacífico', -26, -88], ['Oceano Pacífico', 22, 160], ['Oceano Índico', -22, 80]];
   let labels = [], layer = null, land = null, sides = null;
 
   /* ---- Ground: it stays under every level, so it is built only once ---- */
@@ -13,8 +13,8 @@ const MapLook = (() => {
     const visible = () => names.eachLayer(marker => { const node = marker.getElement(); if (node) node.hidden = map.getZoom() < 2.4; });
     map.on('zoomend', visible); visible();
     Cover.load().then(shapes => {
-      // The coast is only a soft band: a point at each third of a degree is enough.
-      const ring = (points, turn, fine) => { const list = []; let x = Infinity, y = Infinity; for (let i = 0; i < points.length; i += 2) if (fine || Math.abs(points[i] - x) + Math.abs(points[i + 1] - y) > .35) { x = points[i]; y = points[i + 1]; list.push([y, x + turn]); } return [list]; };
+      // The coast is only a soft band: a point at each tenth of a degree is enough.
+      const ring = (points, turn, fine) => { const list = []; let x = Infinity, y = Infinity; for (let i = 0; i < points.length; i += 2) if (fine || Math.abs(points[i] - x) + Math.abs(points[i + 1] - y) > .12) { x = points[i]; y = points[i + 1]; list.push([y, x + turn]); } return [list]; };
       const rings = (list, turn, fine) => list.flatMap(shape => shape.rings.filter(({ points }) => fine || points.length > 8).map(({ points }) => ring(points, turn, fine)));
       const shallow = turn => [[16, MAP_COLORS.shore], [7, MAP_COLORS.shoreNear]].map(([weight, color]) => L.polygon(rings(shapes, turn), { ...still, fill: false, weight, color, lineJoin: 'round' }));
       shallow(0).forEach(band => band.addTo(map));

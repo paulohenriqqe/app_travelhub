@@ -9,11 +9,12 @@ Use these rules for every TravelHub edit. The rules keep every screen the same.
 - Blue means where you have been and what you can open. Orange means where you are going, plus the one main button of the screen. Red means cancel, remove or an error.
 - The chosen tab always carries the orange curve on its corner: top bar, phone bar, `.chips` and every `.segmented`.
 - Every map has the sea: `--sea`, a lighter band along the coast (`--shore`, `--shore-near`), land in `--ground`, neighbours in `--around`. The same colours are in `MAP_COLORS`. Names over a map are white labels (`.pin-name`), navy when it is the place in question; `Cover.placeNames` finds where they fit and hides the ones that do not.
-- The picture of a moment is the map of its own cities (`data-cover`, `assets/cover.js`), light blue when lived and peach when ahead. Its light map comes from `node tools/build-cover-map.cjs`.
+- Maps are only in the Home and in Mapa. In the Home the next moments have the map of their own cities (`data-cover`, `assets/cover.js`), light blue when lived and peach when ahead, always with the name of the UF or country on it. Everywhere else a moment is its icon and its name, large, without a map (`.moment-icon`, `.ticket`), until there are photos.
+- The light map comes from `node tools/build-cover-map.cjs`. It simplifies each shared border once and lightly: a rougher line shows loops and gaps on the coast.
 
 ## Shared pieces (use them, do not draw new ones)
 - `heading`: title of a panel, always with an icon. `tile`: the small square before a name, with an icon or a state/country code.
-- `momentCard` / `.card`: a moment as a picture, in the Home and in Momentos: label with the days, icon of its kind, name, where and when.
+- `momentCard`: a moment as a card. `{ map: true }` is the picture of the Home (`.card`); without it, icon and large name (`.ticket`), used in Momentos.
 - `listRow` / `.row`: every plain list, and the moments of one chosen place, where the same map would repeat. The whole row opens the item; no edit button per row. `tripIcon` picks the picture of a trip from its name, tags and artists.
 - `rankRow` / `.rank`: every ranking, with one horizontal bar. Counts always say their unit (`5 momentos`).
 - `.road`: every route, in the trip and in the editor.
@@ -35,8 +36,8 @@ Use these rules for every TravelHub edit. The rules keep every screen the same.
 - Search and filters live only in Momentos.
 - Map: one level at a time (UFs, Cidades, Países); say UF, never estado, and always "8 de 27 UFs", "1 de 195 países"; the list on its left shows the same level, and pointing at a line there darkens its label on the map. Every country and UF shows its name under the pointer, one label at a time, above the pins. The world has no end sideways; above and below there is only sea. In Cidades the land has no colour.
 - Choosing a city in the list takes the map to it and dims the others.
-- One orange button per screen: Novo momento, or Editar momento on the page of a moment (a round pencil over the picture on the phone).
-- Page of a moment: picture with the names of the cities, name and places, facts in a line, box with the dates and the action, then route, details, day plan and history split by thin lines.
+- One orange button per screen: Novo momento, or Editar momento on the page of a moment (a round pencil on the corner of the phone).
+- Page of a moment: large icon and name with the place, facts in a line, box with the dates and the action, then route, details, day plan and history split by thin lines.
 - On the map, blue is where he has been, darker with more moments (a vertical scale over the map gives the numbers); orange is where he is going, plain on UFs and countries and a star of four points on cities. Pointing at a place lightens its own colour, never turns orange into blue.
 - Totals on the Home come in three groups: Até hoje, No Brasil (UFs and Brazilian cities), No mundo (countries and all cities).
 - Momentos: "Vem aí" first, the nearest on top, then what has been lived, year by year. What is ahead says when it comes; what is past says how many days it took, unless it was one.

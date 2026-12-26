@@ -68,12 +68,14 @@ function flagOf(journey) {
   const { tag, tone = 'soon' } = Journeys.tag(journey), [day, of] = tag === 'agora' ? countOf(journey) || [] : [];
   return tag ? `<span class="flag ${tone}">${escapeHtml(day && of !== 'é o dia' ? `${day} ${of}` : day ? 'é hoje' : tag)}</span>` : '';
 }
-/* A moment as a card: the map of its own cities, then its name, where and when. */
-function momentCard(journey, { year = false } = {}) {
+/* A moment as a card. In the Home (map) its cities on the map come first; elsewhere only its icon and its name, large. */
+function momentCard(journey, { year = false, map = false } = {}) {
   const when = !journey.startDate ? '' : year ? formatDateRange(journey.startDate, journey.endDate) : shortPeriod(journey.startDate, journey.endDate);
   const days = journey.startDate && journey.status !== 'planejada' ? TravelHubModel.travelDays(journey) : 0, where = journey.locations.length ? placeText(journey) : 'Destino a definir';
+  const open = `data-journey-action="detail" data-id="${escapeHtml(journey.id)}"`, line = text => text ? `<small>${escapeHtml(text)}</small>` : '';
+  if (!map) return `<button type="button" class="ticket ${journey.status}" ${open}><span class="moment-icon">${icon(tripIcon(journey))}</span>${flagOf(journey)}<strong>${escapeHtml(journey.name)}</strong><span class="ticket-text">${line(where)}${line([when, days > 1 ? `${days} dias` : ''].filter(Boolean).join(', '))}</span></button>`;
   const drawn = journey.locations.some(stop => stop.lat !== null && stop.lng !== null);
-  return `<button type="button" class="card ${journey.status}" data-journey-action="detail" data-id="${escapeHtml(journey.id)}"><span class="card-picture">${drawn ? `<span class="cover-map" data-cover="${escapeHtml(journey.id)}" aria-hidden="true"></span>` : ''}${flagOf(journey)}<span class="card-icon${drawn ? '' : ' alone'}">${icon(tripIcon(journey))}</span></span><span class="card-text"><strong>${escapeHtml(journey.name)}</strong>${days > 1 ? `<span class="card-side">${days} dias</span>` : ''}${where ? `<small>${escapeHtml(where)}</small>` : ''}${when ? `<small>${escapeHtml(when)}</small>` : ''}</span></button>`;
+  return `<button type="button" class="card ${journey.status}" ${open}><span class="card-picture">${drawn ? `<span class="cover-map" data-cover="${escapeHtml(journey.id)}" aria-hidden="true"></span>` : ''}${flagOf(journey)}<span class="card-icon${drawn ? '' : ' alone'}">${icon(tripIcon(journey))}</span></span><span class="card-text"><strong>${escapeHtml(journey.name)}</strong>${line(where)}${line(when)}</span></button>`;
 }
 const heading = (iconName, text, link = '') => `<div class="panel-head"><h2>${icon(iconName)}${escapeHtml(text)}</h2>${link}</div>`;
 
@@ -97,7 +99,7 @@ function renderHomeSign() {
   const late = Journeys.records().filter(journey => journey.status === 'planejada' && journey.startDate && (journey.endDate || journey.startDate) < today);
   const pending = late.length ? `<button type="button" class="tag soon" ${late.length === 1 ? `data-journey-action="complete" data-id="${escapeHtml(late[0].id)}" title="${escapeHtml(late[0].name)}" aria-label="Concluir ${escapeHtml(late[0].name)}"` : 'data-home="planned"'}>${late.length} para concluir</button>` : '';
   if (!upcoming.length) { message('Para onde agora?', `<button type="button" class="button" onclick="Journeys.open()">${icon('plus')}Planejar momento</button>${pending}`); return; }
-  root.innerHTML = `<div class="strip-head"><h2>Vem aí</h2>${pending}${upcoming.length > 3 ? `<button type="button" class="link" data-home="planned">Ver os ${upcoming.length}${icon('arrow-right')}</button>` : ''}</div><div class="cards strip">${upcoming.slice(0, 3).map(journey => momentCard(journey, { year: farAhead(journey) })).join('')}</div>`;
+  root.innerHTML = `<div class="strip-head"><h2>Vem aí</h2>${pending}${upcoming.length > 3 ? `<button type="button" class="link" data-home="planned">Ver os ${upcoming.length}${icon('arrow-right')}</button>` : ''}</div><div class="cards strip">${upcoming.slice(0, 3).map(journey => momentCard(journey, { year: farAhead(journey), map: true })).join('')}</div>`;
   Cover.paint();
 }
 /* Each number opens the page that explains it. */

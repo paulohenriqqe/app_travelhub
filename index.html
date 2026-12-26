@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=11">
+<link rel="stylesheet" href="assets/app.css?v=12">
 </head>
 <body data-page="dashboard">
 <div class="app-shell">
@@ -446,7 +446,7 @@ const COUNTRY_CANONICAL_LABELS = Object.freeze({
   emiradosrabesunidos: "Emirados Árabes Unidos"
 });
 
-const APP_VERSION = "2026-12-25-mar-01";
+const APP_VERSION = "2026-12-25-mar-02";
 
 const state = {
   trips: [],
@@ -2766,6 +2766,14 @@ function updateMapViewport(points) {
       limitMap();
       const room = MapLook.framing();
       const pins = state.mapDetail === "cities" ? 26 : 0;
+      state.mapFitted = { points, size: state.map.getSize() };
+      // The whole of what was visited always fits, and one world is enough to fill the width.
+      if (state.mapDetail !== "states") {
+        state.map.options.minZoom = 0;
+        const whole = state.map.getBoundsZoom(bounds, false, L.point(room.left + room.right + pins * 2, room.top + room.bottom + pins));
+        state.map.options.minZoom = Math.max(0.5, Math.min(whole, Math.floor(Math.log2(state.map.getSize().x / 256) * 4) / 4));
+        state.map.fire("zoomlevelschange");
+      }
       state.map.fitBounds(bounds, { animate: false, maxZoom: 6, paddingTopLeft: [room.left + pins, room.top + pins], paddingBottomRight: [room.right + pins, room.bottom] });
     }
   };
@@ -3179,7 +3187,7 @@ function initMap() {
   state.map.getPane("tooltipPane").style.zIndex = 700;
   // Draws one more screen around the visible one, so dragging never shows an empty side.
   state.mapRenderer = L.svg({ pane: "coveragePane", padding: 1 });
-  L.control.zoom({ position: "topright", zoomInTitle: "Aproximar", zoomOutTitle: "Afastar" }).addTo(state.map);
+  L.control.zoom({ position: "bottomright", zoomInTitle: "Aproximar", zoomOutTitle: "Afastar" }).addTo(state.map);
   const scale = L.control({ position: "bottomleft" });
   scale.onAdd = () => Object.assign(document.createElement("div"), { id: "map-scale", className: "map-scale" });
   scale.addTo(state.map);
@@ -3205,6 +3213,12 @@ function initMap() {
     if (home[0] !== at.lat || home[1] !== at.lng) state.map.panBy(state.map.latLngToContainerPoint(home).subtract(seen));
   });
   state.map.on("moveend", () => MapLook.arrange(state.map));
+  // Another size is another screen: frame again.
+  state.map.on("resize", () => {
+    const { points, size } = state.mapFitted || {}, now = state.map.getSize();
+    // The bar of the phone's browser comes and goes: only a real change counts.
+    if (points && now.x && (Math.abs(now.x - size.x) > 24 || Math.abs(now.y - size.y) > 130)) { state.mapFitted.size = now; MapLook.open(); updateMapViewport(points); }
+  });
   MapLook.ground(state.map);
   renderMapLayer();
 }
@@ -4591,17 +4605,17 @@ function escapeHtml(value) {
 <script defer src="assets/city-search.js?v=1"></script>
 <script defer src="assets/journey-route.js?v=2"></script>
 <script defer src="assets/icons.js?v=5"></script>
-<script defer src="assets/cover.js?v=2"></script>
-<script defer src="assets/home.js?v=9"></script>
+<script defer src="assets/cover.js?v=3"></script>
+<script defer src="assets/home.js?v=10"></script>
 <script defer src="assets/holidays.js?v=2"></script>
 <script defer src="assets/calendar.js?v=4"></script>
 <script defer src="assets/pages.js?v=5"></script>
-<script defer src="assets/map-look.js?v=1"></script>
+<script defer src="assets/map-look.js?v=2"></script>
 <script defer src="assets/pickers.js?v=5"></script>
 <script defer src="assets/route-editor.js?v=7"></script>
 <script defer src="assets/journey-source.js?v=7"></script>
 <script defer src="assets/journey-period.js?v=4"></script>
-<script defer src="assets/journeys.js?v=25"></script>
+<script defer src="assets/journeys.js?v=26"></script>
 <script defer src="assets/bootstrap.js?v=6"></script>
 </body>
 </html>
