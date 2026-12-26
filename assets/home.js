@@ -39,12 +39,10 @@ function placeTile(kind, label, tone = '') {
   if (kind === 'country' || kind === 'countries') { const code = getPlaceCountryCode(label); return tile(code ? escapeHtml(code) : icon('globe'), tone); }
   return tile(icon('map-pin'), tone);
 }
-/* Where a moment happens, in few words. */
+/* Where a moment happens, in few words. Always said, even when the name has the city: the cards of a row have the same lines. */
 function placeText(journey) {
   const cities = [...new Set(TravelHubModel.stays(journey).map(stop => stop.city))];
-  const text = cities.length > 2 ? `${cities.length} cidades` : cities.join(' e ');
-  // "Porto Alegre 2027" already says where.
-  return text && cityKey(journey.name).startsWith(cityKey(text)) ? '' : text;
+  return cities.length > 2 ? `${cities.length} cidades` : cities.join(' e ');
 }
 /* Within a year, the day and the month are enough. */
 const farAhead = journey => Boolean(journey.startDate) && JourneyRoute.span(Journeys.today(), journey.startDate) > 365;

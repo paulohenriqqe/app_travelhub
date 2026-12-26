@@ -38,7 +38,8 @@ function pack(features, smallest, tolerance) {
     }
     return turned ? [...arcs.get(key)].reverse() : arcs.get(key);
   };
-  return rings.map(list => list.filter(ring => area(ring) > smallest || list.length === 1).map(ring => {
+  // Small islands go, but a country made only of them (Malta) keeps its biggest one.
+  return rings.map(list => list.filter(ring => area(ring) > smallest || ring === list.reduce((best, other) => area(other) > area(best) ? other : best)).map(ring => {
     const start = Math.max(0, ring.findIndex(point => corners.has(point.join()))), loop = [...ring.slice(start), ...ring.slice(0, start), ring[start]], cuts = loop.flatMap((point, i) => i === 0 || i === loop.length - 1 || corners.has(point.join()) ? [i] : []);
     const line = cuts.slice(1).flatMap((end, i) => arc(loop.slice(cuts[i], end + 1)).slice(1));
     // Steps in fractions of a degree: the first point, then the way to each next one.

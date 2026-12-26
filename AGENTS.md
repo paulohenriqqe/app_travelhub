@@ -31,6 +31,8 @@ Use these rules for every TravelHub edit. The rules keep every screen the same.
 ## Pages
 - Every screen is a page with its own address (`assets/pages.js`): Início, Momentos, Mapa, Calendário, a trip and the editor. The logo and the title of any page lead to Início. The back button of the browser and of the phone must keep working.
 - Home fits one screen, without scrolling, from 1280x600 up and on a common phone: the next three moments as pictures that take the height left (on the phone they slide sideways), then the totals, days per year and the map of Brazil. On the phone the map stays in Mapa. Recent moments live in Momentos and rankings in Mapa: do not bring copies of them to the Home, and make room before adding anything.
+- The name of a country or UF on a picture stays on its own ground; only a place too small for it has the name on the sea, beside its own dot. In a moment with several, a name that does not fit is left out. Every country a moment passes through is painted.
+- The cards of a row have the same lines: name, city, dates. The city is said even when the name of the moment has it.
 - Say each thing once. A number, a place or a status that is already on the screen is not written again; a list or a ranking lives in one page only.
 - Only finished trips count in totals and rankings. Planned days appear in orange beside the finished ones.
 - Search and filters live only in Momentos.
