@@ -233,8 +233,11 @@ select { -webkit-appearance: none; appearance: none; background-image: url("data
 .strip strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ahead-message { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; min-height: 150px; padding: 24px 32px; border-radius: var(--round); background: var(--sea); }
 .ahead-message p { color: var(--navy); font-family: var(--serif); font-size: 28px; }
-.totals { display: grid; border: 1px solid var(--line); border-radius: var(--round); background: var(--white); overflow: hidden; }
-#home-sign:has(.ahead-message) + .totals:empty { display: none; }
+/* One box for the numbers, the years and the map of Brazil, with a thin line between them. */
+.home-box { display: grid; min-width: 0; border: 1px solid var(--line); border-radius: var(--round); background: var(--white); overflow: hidden; }
+#home-sign:has(.ahead-message) + .home-box:has(.totals:empty) { display: none; }
+#home-years { min-width: 0; padding: 18px 22px 14px; border-top: 1px solid var(--line); }
+.totals { display: grid; }
 .totals section { display: grid; grid-template-columns: 112px minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; }
 .totals section + section { border-top: 1px solid var(--line); }
 .totals h2 { padding-left: 22px; font-size: 18px; }
@@ -254,7 +257,7 @@ select { -webkit-appearance: none; appearance: none; background-image: url("data
 .year-track b { margin-left: 10px; white-space: nowrap; }
 .years small { color: var(--muted); text-align: right; }
 @media (hover: hover) { .years button:hover .year { color: var(--blue-2); text-decoration: underline; } }
-#home-map { position: relative; min-height: 220px; padding: 0; overflow: hidden; border: 0; }
+#home-map { position: relative; min-width: 0; min-height: 220px; border-top: 1px solid var(--line); }
 .mini-map { position: absolute; inset: 0; display: block; }
 .mini-map .flag { inset: auto auto 12px 12px; display: flex; gap: 12px; color: var(--ink); font-weight: 400; }
 
@@ -372,21 +375,24 @@ select { -webkit-appearance: none; appearance: none; background-image: url("data
 @media (min-width: 1001px) {
   body[data-page="dashboard"] .content { padding: 18px var(--pad) 24px; }
   #view-dashboard.active { height: 100%; }
-  .home { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.2fr) minmax(0, 1fr); grid-template-rows: minmax(236px, 1fr) auto; gap: 22px 24px; min-height: 100%; max-height: 860px; }
-  #home-sign { display: flex; flex-direction: column; grid-column: 1 / -1; }
+  .home { grid-template-rows: minmax(236px, 1fr) auto; gap: 22px; min-height: 100%; max-height: 860px; }
+  #home-sign { display: flex; flex-direction: column; }
+  /* The same thirds of the pictures above: each line falls in the middle of the space between two of them. */
+  .home-box { --third: calc((100% - 46px) / 3); grid-template-columns: calc(var(--third) + 11px) calc(var(--third) + 24px) minmax(0, 1fr); }
+  #home-years, #home-map { border-top: 0; border-left: 1px solid var(--line); }
   .home .strip { flex: 1; min-height: 0; }
   .home .card-picture { flex: 1; min-height: 110px; aspect-ratio: auto; }
   .home .card-text { align-content: start; min-height: 70px; }
-  .home > .panel:not(:empty) { display: flex; flex-direction: column; }
-  #home-years { padding: 14px 22px 10px; }
+  #home-years { display: flex; flex-direction: column; padding: 14px 22px 10px; }
   .home .panel-head { min-height: 0; margin: 0 0 6px; }
   .years { flex: 1; align-content: space-evenly; }
   .years button { min-height: 32px; }
 }
 
 @media (min-width: 769px) and (max-width: 1000px) {
-  .home { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
-  #home-sign, .totals { grid-column: 1 / -1; }
+  .home-box { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+  .totals { grid-column: 1 / -1; }
+  #home-map { border-left: 1px solid var(--line); }
 }
 
 /* On the computer the map and the calendar stay still: only the list beside them scrolls. */
@@ -589,14 +595,15 @@ dialog::backdrop { background: rgba(10, 47, 76, .55); }
 .app-toast.error svg { color: var(--white); }
 
 @media (min-width: 1001px) and (max-width: 1420px) {
-  .home { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.1fr) minmax(0, .85fr); gap: 18px 20px; }
+  .home { gap: 18px; }
   .totals section { grid-template-columns: 96px minmax(0, 1.15fr) minmax(0, 1fr); }
   .totals h2 { padding-left: 18px; font-size: 17px; }
   .totals strong { font-size: 26px; }
 }
 @media (max-width: 1200px) {
-  .totals section { grid-template-columns: 84px minmax(0, 1.1fr) minmax(0, 1fr); }
+  .totals section { grid-template-columns: 84px minmax(0, 1.25fr) minmax(0, 1fr); }
   .totals h2 { padding-left: 16px; font-size: 16px; }
+  .totals button { gap: 0 6px; padding-inline: 6px; }
   .totals strong { font-size: 25px; }
   .totals svg { display: none; }
 }
@@ -769,7 +776,7 @@ dialog::backdrop { background: rgba(10, 47, 76, .55); }
   body[data-page="dashboard"] .content { padding: 8px var(--pad) 12px; }
   /* One screen here too: the pictures take the height left. */
   #view-dashboard.active { height: 100%; }
-  .home { grid-template-rows: minmax(min-content, 230px) auto auto; align-content: space-between; gap: 12px; min-height: 100%; }
+  .home { grid-template-rows: minmax(min-content, 250px) auto; align-content: space-between; gap: 12px; min-height: 100%; }
   #home-sign { display: flex; flex-direction: column; }
   .home .strip { flex: 1; }
   .home .strip .card-picture { flex: 1; min-height: 104px; aspect-ratio: auto; }
@@ -783,8 +790,9 @@ dialog::backdrop { background: rgba(10, 47, 76, .55); }
 /* A tablet has the frame of the phone and room for more columns. */
 @media (min-width: 600px) and (max-width: 768px) {
   .tickets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .home, .plan-form-grid, #journey-editor-basics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #home-sign, .totals { grid-column: 1 / -1; }
+  .home-box, .plan-form-grid, #journey-editor-basics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .totals { grid-column: 1 / -1; }
+  #home-map { border-left: 1px solid var(--line); }
   .months { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 32px; }
 }
 @media (max-width: 360px) {
