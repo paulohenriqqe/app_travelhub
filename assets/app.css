@@ -75,10 +75,10 @@ svg.icon, i[data-lucide] { flex: none; width: 20px; height: 20px; }
 .round { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--white); color: var(--navy); box-shadow: var(--pin); }
 
 /* ---- Controls ---- */
-.button, .primary-action, .secondary-action, .btn-outline, .add-city-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border-radius: 12px; background: var(--action); color: var(--white); font-weight: 700; text-align: center; }
+.button, .primary-action, .btn-outline, .add-city-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border-radius: 12px; background: var(--action); color: var(--white); font-weight: 700; text-align: center; }
 @media (hover: hover) { .button:hover, .primary-action:hover { background: var(--action-dark); } }
-.button.outlined, .secondary-action, .btn-outline, .add-city-btn { border: 2px solid var(--blue); background: var(--white); color: var(--blue); }
-@media (hover: hover) { .button.outlined:hover, .secondary-action:hover, .btn-outline:hover, .add-city-btn:hover { background: var(--sky); } }
+.button.outlined, .btn-outline, .add-city-btn { border: 2px solid var(--blue); background: var(--white); color: var(--blue); }
+@media (hover: hover) { .button.outlined:hover, .btn-outline:hover, .add-city-btn:hover { background: var(--sky); } }
 .button:disabled, .primary-action:disabled { background: var(--land); color: var(--muted); }
 .link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--blue-2); font-weight: 700; }
 .link svg { width: 18px; height: 18px; }
@@ -516,7 +516,6 @@ body.journey-editor-open .topbar { display: none; }
 .j-editor-page-head h1 { flex: 1; }
 #j-editor-back { margin-left: -10px; }
 #j-editor-mode:not(:empty) { max-width: 420px; margin-bottom: var(--gap); }
-#j-editor-notes-home, .form-shell-header { display: none; }
 #plan-editor-panel { padding: 0; border: 0; border-radius: 0; background: none; }
 .plan-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); align-items: start; }
 #journey-editor-basics { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; }
@@ -532,7 +531,6 @@ body.journey-editor-open .topbar { display: none; }
 .pick strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pick .is-empty { color: var(--blue-2); }
 #journey-editor-footer { position: sticky; bottom: -56px; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: var(--gap) calc(var(--pad) * -1) -56px; padding: 12px var(--pad); border-top: 1px solid var(--line); background: var(--white); }
-.draft-actions .icon-action-btn, .draft-summary { display: none !important; }
 .form-actions-row { display: flex; }
 #save-plan-btn { min-width: 200px; }
 #save-plan-btn[aria-busy="true"] { opacity: .75; cursor: progress; }

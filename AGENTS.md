@@ -1,6 +1,13 @@
-# TravelHub UI rules
+# TravelHub rules
 
-Use these rules for every TravelHub edit. The rules keep every screen the same.
+Use these rules for every TravelHub edit. They keep the repository small and every screen the same.
+
+## Files
+- `index.html` holds only the page, the two addresses of the sheet and `APP_VERSION`. Code lives in `assets/`, one file per subject; `assets/app.js` has what several screens share. Do not write code inside the page.
+- No build and no copy: what is in `main` is the site. After changing a file of `assets/`, raise its `?v=` in `index.html` and `APP_VERSION`.
+- Remove what stops being used in the same change: functions, styles, files and the merged branch. The history keeps the old versions.
+- Never publish copies of the sheet, answers of the integration or files with personal data. Tests use invented data.
+- Before publishing: `node --test tests/*.cjs`.
 
 ## Look
 - One stylesheet: `assets/app.css`. No inline styles, no second sheet, no new colour or text size without changing the rules here.
@@ -46,7 +53,7 @@ Use these rules for every TravelHub edit. The rules keep every screen the same.
 - On the phone the map takes the whole screen and the list is a drawer over it (`assets/map-look.js`), moved by the page's own scroll: low, half (where it opens) and full, with a button to come back to the map. `MapLook.framing` says which part of the map is free, and every framing uses it.
 - On the computer the map and the calendar never scroll; only the list beside them does.
 - Calendário only shows moments and holidays (national, state and city of São Paulo, `assets/holidays.js`): days painted, holidays in red with their names side by side under the month. Touching a painted day shows its moment there; the moment opens from it. Weeks start on Sunday, here and in the date picker. On the phone, sliding sideways changes the year and keeps the month. No suggestions, no symbols without a name.
-- Overseas territories are separate from their country (`splitOverseas` in `tools/simplify-geo.cjs`): a trip to France does not paint French Guiana.
+- Overseas territories are separate from their country in `assets/geo/world-countries.geojson`: a trip to France does not paint French Guiana.
 - Save feedback uses the message at the bottom. What is missing in the editor is said on the field itself; a failed save stays above the save button. Errors stay until they are closed. Removing a city offers Desfazer.
 - An empty screen always has the button for the next step.
 

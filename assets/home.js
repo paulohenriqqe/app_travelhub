@@ -81,7 +81,6 @@ const heading = (iconName, text, link = '') => `<div class="panel-head"><h2>${ic
 function renderHome() {
   if (!document.getElementById('home-sign')) return;
   const groups = getJourneyGroups(state.trips);
-  state.currentJourneyGroups = groups;
   renderHomeSign();
   renderHomeTotals(groups);
   renderHomeYears();

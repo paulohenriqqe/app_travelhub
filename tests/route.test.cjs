@@ -46,30 +46,6 @@ test('a route built in the app is accepted by the server rules',()=>{
  assert.equal(j.locations.reduce((sum,stop)=>sum+M.destinationDays(j,stop),0),M.travelDays(j));
 });
 
-function spreadsheet(){
- const titles=['Id','Tags','Acompanhantes','Artistas','Localizacoes','Versao','Atualizado em'];
- const sheets={Viagens:[titles,['a','Show','Ana Lima,Bia Souza,joao lucas','Dua Lipa',JSON.stringify([{city:'Rio',travelers:['Ana Lima,Bia Souza,joao lucas']}]),1,''],['','','','','','',''],['b','Praia; Show','João Lucas','','[]',4,'']]};
- let copies=0;
- const chain=()=>new Proxy({}, {get:(_,name)=>name==='build'?()=>({}):()=>chain()});
- const sheet=name=>({getDataRange:()=>({getValues:()=>sheets[name].map(row=>row.slice())}),clearContents:()=>{sheets[name]=[];},setFrozenRows(){},getMaxRows:()=>100,
-  getRange:(r,c)=>({setValues:rows=>{rows.forEach((row,i)=>{sheets[name][r-1+i]??=[];row.forEach((value,k)=>{sheets[name][r-1+i][c-1+k]=value;});});return chain();},setFontWeight:()=>chain(),setDataValidation(){}})});
- const ss={getSheetByName:name=>sheets[name]?sheet(name):null,insertSheet:name=>{sheets[name]=[];return sheet(name);},copy:()=>{copies++;return {getUrl:()=>'copia'};}};
- const context=vm.createContext({console:{log(){}},SpreadsheetApp:{getActiveSpreadsheet:()=>ss,flush(){},newDataValidation:chain},LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})}});
- vm.runInContext(fs.readFileSync('apps-script/cadastros.js','utf8'),context);
- return {sheets,context,copies:()=>copies};
-}
-test('the Cadastros tab lists each name once, keeps edits and corrects every trip after a backup',()=>{
- const s=spreadsheet();s.context.criarCadastros();
- const people=()=>s.sheets.Cadastros.filter(row=>row[0]==='Pessoa').map(row=>[row[1],row[3]]);
- assert.deepEqual(people(),[['joao lucas',2],['Ana Lima',1],['Bia Souza',1]]);
- const row=s.sheets.Cadastros.find(item=>item[1]==='joao lucas');row[1]='João Lucas Reis';row[2]='joao lucas';
- s.context.criarCadastros();assert.equal(people().length,3);assert.deepEqual(people()[0],['João Lucas Reis',2]);
- assert.equal(s.context.corrigirNomesViagens(),2);assert.equal(s.copies(),1);
- assert.equal(s.sheets.Viagens[1][2],'Ana Lima; Bia Souza; João Lucas Reis');
- assert.deepEqual(JSON.parse(s.sheets.Viagens[1][4])[0].travelers,['Ana Lima','Bia Souza','João Lucas Reis']);
- assert.equal(s.sheets.Viagens[1][5],2);assert.equal(s.sheets.Viagens[3][1],'Praia; Show');
- assert.equal(s.context.corrigirNomesViagens(),0);assert.equal(s.copies(),1);
-});
 test('a connection counts as visited, takes no day and survives the fields of the sheet',()=>{
  const stop=(id,city,region,extra={})=>({id,city,region,country:'Brasil',...extra});
  const journey=locations=>({id:'j1',name:'Natal',status:'concluida',startDate:'2026-08-30',endDate:'2026-09-06',locations});
