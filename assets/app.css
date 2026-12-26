@@ -351,7 +351,12 @@ select { -webkit-appearance: none; appearance: none; background-image: url("data
 .calendar-year header h2 { min-width: 64px; font-size: 26px; text-align: center; }
 .calendar-year header .legend { margin-left: auto; padding: 0; }
 .legend .is-holiday { color: var(--red); font-weight: 700; }
-.months { display: grid; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); gap: 28px 40px; }
+.calendar-year { container-type: inline-size; }
+.months { display: grid; grid-template-columns: repeat(var(--columns, 1), minmax(0, 1fr)); gap: 26px; }
+/* 1, 2, 3, 4 or 6 months in a row: the last row is always full. */
+@container (min-width: 500px) { .months { --columns: 2; column-gap: 32px; } }
+@container (min-width: 780px) { .months { --columns: 3; column-gap: 40px; } }
+@container (min-width: 1040px) { .months { --columns: 4; } }
 .month h3 { padding-bottom: 4px; }
 .week, .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; }
 .week { color: var(--muted); font-size: var(--small); line-height: 24px; }
@@ -370,6 +375,16 @@ select { -webkit-appearance: none; appearance: none; background-image: url("data
 .month-about .row-end { flex-direction: column-reverse; align-items: flex-end; gap: 4px; }
 .month-notes { display: flex; flex-wrap: wrap; gap: 2px 14px; padding-top: 8px; color: var(--muted); font-size: var(--small); }
 .month-notes b { color: var(--red); font-variant-numeric: tabular-nums; }
+/* With six in a row the whole year is in sight. */
+@container (min-width: 1200px) {
+  .calendar-year header { margin-bottom: 8px; padding-block: 5px; }
+  .months { --columns: 6; gap: 12px 24px; margin-bottom: -10px; }
+  .week { line-height: 20px; }
+  .month h3 { padding-bottom: 0; }
+  .day { height: 28px; line-height: 28px; font-size: 15px; }
+  .day.done, .day.soon { height: 26px; margin: 1px 0; line-height: 26px; }
+  .month-notes { gap: 0 10px; padding-top: 4px; line-height: 17px; }
+}
 
 /* On the computer the Home is one page: the pictures take the height left by the numbers. */
 @media (min-width: 1001px) {
@@ -676,7 +691,6 @@ dialog::backdrop { background: rgba(10, 47, 76, .55); }
 
   .calendar-year header { top: -14px; margin: -16px -16px 10px; padding: 8px 16px 8px 6px; border-radius: 14px 14px 0 0; }
   .calendar-year header .legend { width: 100%; padding-left: 10px; }
-  .months { grid-template-columns: minmax(0, 1fr); gap: 26px; }
   .day { height: 40px; line-height: 40px; }
   .day.done, .day.soon { height: 36px; line-height: 36px; }
   /* Up and down scrolls; sideways changes the year. */
@@ -791,7 +805,6 @@ dialog::backdrop { background: rgba(10, 47, 76, .55); }
   .home-box, .plan-form-grid, #journey-editor-basics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .totals { grid-column: 1 / -1; }
   #home-map { border-left: 1px solid var(--line); }
-  .months { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 32px; }
 }
 @media (max-width: 360px) {
   :root { --pad: 12px; }
