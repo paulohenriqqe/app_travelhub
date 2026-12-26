@@ -211,12 +211,13 @@ select { -webkit-appearance: none; appearance: none; background-image: url("data
 .moment-icon svg { width: 25px; height: 25px; }
 .planejada .moment-icon { background: var(--peach); color: var(--action); }
 .cancelada .moment-icon { background: #eef1f3; color: var(--muted); }
-.tickets { display: grid; grid-template-columns: repeat(auto-fill, minmax(262px, 1fr)); gap: 18px; }
-.ticket { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 212px; padding: 20px; border: 1px solid var(--line); border-radius: var(--round); }
-.ticket strong { margin: auto 0 6px; padding-top: 18px; color: var(--navy); font-family: var(--serif); font-size: 25px; font-weight: 400; line-height: 1.15; overflow-wrap: anywhere; }
-.ticket-text { display: grid; color: var(--muted); }
-.ticket small { font-size: 14px; }
-.ticket .flag { top: 30px; right: 20px; left: auto; max-width: none; background: var(--peach); box-shadow: none; }
+.tickets { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+.ticket { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-content: center; align-items: center; gap: 2px 14px; min-width: 0; min-height: 104px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--round); }
+.ticket .moment-icon { grid-row: 1 / 3; }
+.ticket strong { grid-area: 1 / 2 / 2 / 4; color: var(--navy); font-family: var(--serif); font-size: 22px; font-weight: 400; line-height: 1.15; overflow-wrap: anywhere; }
+.ticket-text { display: grid; grid-area: 2 / 2; color: var(--muted); }
+.ticket small { font-size: 13.5px; }
+.ticket .flag { position: static; grid-area: 2 / 3; align-self: end; max-width: none; background: var(--peach); box-shadow: none; }
 .ticket .flag.quiet { background: #eef1f3; }
 @media (hover: hover) { .ticket { transition: box-shadow .2s, border-color .2s; } .ticket:hover { border-color: transparent; box-shadow: var(--float); } }
 
@@ -620,12 +621,8 @@ dialog::backdrop { background: rgba(10, 47, 76, .55); }
   h3 { font-size: 17px; }
   .calendar-year header h2 { font-size: 21px; }
   .tickets { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-  .ticket { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1px 14px; min-height: 0; padding: 14px; }
-  .ticket .moment-icon { grid-row: 1 / 3; }
-  .ticket strong { grid-area: 1 / 2 / 2 / 4; margin: 0; padding: 0; font-size: 22px; }
-  .ticket-text { grid-area: 2 / 2; }
+  .ticket { min-height: 0; padding: 14px; }
   .ticket small { font-size: 13px; }
-  .ticket .flag { position: static; grid-area: 2 / 3; align-self: end; }
   .card-text { grid-template-columns: minmax(0, 1fr); padding-top: 8px; }
   .card-text small { font-size: 13px; }
   .flag { top: 8px; left: 8px; max-width: calc(100% - 52px); padding: 3px 9px; }

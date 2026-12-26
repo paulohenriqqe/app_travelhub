@@ -14,7 +14,7 @@ Use these rules for every TravelHub edit. The rules keep every screen the same.
 
 ## Shared pieces (use them, do not draw new ones)
 - `heading`: title of a panel, always with an icon. `tile`: the small square before a name, with an icon or a state/country code.
-- `momentCard`: a moment as a card. `{ map: true }` is the picture of the Home (`.card`); without it, icon and large name (`.ticket`), used in Momentos.
+- `momentCard`: a moment as a card. `{ map: true }` is the picture of the Home (`.card`); without it, a low card with the icon on the left and the name, city and dates beside it (`.ticket`), used in Momentos.
 - `listRow` / `.row`: every plain list, and the moments of one chosen place, where the same map would repeat. The whole row opens the item; no edit button per row. `tripIcon` picks the picture of a trip from its name, tags and artists.
 - `rankRow` / `.rank`: every ranking, with one horizontal bar. Counts always say their unit (`5 momentos`).
 - `.road`: every route, in the trip and in the editor.
