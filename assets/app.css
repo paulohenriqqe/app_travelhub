@@ -183,8 +183,13 @@ select { -webkit-appearance: none; appearance: none; background-image: url("data
 .pin-name { position: absolute; display: flex; align-items: center; gap: 4px; height: 21px; padding: 0 7px; border-radius: 11px; background: var(--glass); color: var(--ink); font: 500 12px/1 'DM Sans', sans-serif; white-space: nowrap; box-shadow: var(--glass-line); }
 .pin-name small { padding-top: 1px; color: #3d5064; font-size: 11px; line-height: 1; font-weight: 400; }
 .pin-name svg { width: 11px; height: 11px; margin-left: -2px; fill: var(--orange); }
-.pin-name.on { background: rgba(10, 47, 76, .92); color: var(--white); }
-.pin-name.on small { color: #c3d3e0; }
+/* Under the pointer it takes the colour of the place: blue for where you have been, orange for where you are going. */
+.pin-name { transition: background-color .15s, color .15s; }
+.pin-name.on { background: var(--blue-2); color: var(--white); }
+.pin-name.on.going { background: var(--action); }
+.pin-name.chosen { background: var(--navy); color: var(--white); }
+.pin-name:is(.on, .chosen) small { color: inherit; }
+.pin-name.on.going svg { fill: var(--white); }
 
 /* ---- Cards of the Home: the picture, then the words with nothing around them ---- */
 .card { display: flex; flex-direction: column; min-width: 0; border-radius: var(--round); }
@@ -313,7 +318,6 @@ select { -webkit-appearance: none; appearance: none; background-image: url("data
 .pin-label .pin-name::before { content: ''; position: absolute; inset: -9px -4px; }
 .pin-label .pin-name.out { visibility: hidden; }
 .pin-label .pin-name.on.out { visibility: hidden; }
-@media (hover: hover) { .pin-label .pin-name:hover { background: rgba(10, 47, 76, .92); color: var(--white); } .pin-label .pin-name:hover small { color: #c3d3e0; } }
 .atlas-marker-icon { display: grid !important; place-items: center; border: 0; background: none; }
 .atlas-marker-dot { display: grid; place-items: center; width: 100%; height: 100%; border: 2px solid var(--white); border-radius: 50%; background: var(--blue-2); color: var(--white); font-size: var(--small); font-weight: 700; line-height: 1; box-shadow: var(--pin); }
 .atlas-marker-icon.on .atlas-marker-dot { background: var(--navy); }

@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=13">
+<link rel="stylesheet" href="assets/app.css?v=14">
 </head>
 <body data-page="dashboard">
 <div class="app-shell">
@@ -446,7 +446,7 @@ const COUNTRY_CANONICAL_LABELS = Object.freeze({
   emiradosrabesunidos: "Emirados Árabes Unidos"
 });
 
-const APP_VERSION = "2026-12-25-mar-03";
+const APP_VERSION = "2026-12-25-mar-04";
 
 const state = {
   trips: [],
@@ -3344,6 +3344,10 @@ function renderMapLayer(preserveViewport = false) {
           const visited = tripsCount > 0;
           const plannedCount = showPlannedCoverage ? plannedCollections.countries.get(key)?.plans.length || 0 : 0;
           const hasPlanned = plannedCount > 0;
+          const paint = on => {
+            if (on) layer.setStyle({ fillColor: cityMode || !(visited || hasPlanned) ? MAP_COLORS.touch : visited ? MAP_COLORS.hover : MAP_COLORS.hoverPlanned });
+            else worldLayer?.resetStyle(layer);
+          };
           const label = visited ? getCountryLabelPt(key, item.label || feature.properties?.name || "País", feature.properties?.iso2 || "") : getGeoFeatureCountryLabelPt(feature, key);
           const bounds = layer.getBounds?.();
           layer.bindTooltip(
@@ -3358,19 +3362,11 @@ function renderMapLayer(preserveViewport = false) {
               focusMapSelection("country", key);
             });
           }
-          layer.on("mouseover", () => {
-            layer.setStyle({
-              fillColor: cityMode || !(visited || hasPlanned) ? MAP_COLORS.touch : visited ? MAP_COLORS.hover : MAP_COLORS.hoverPlanned,
-              fillOpacity: 1,
-              opacity: 1
-            });
-          });
-          layer.on("mouseout", () => {
-            if (worldLayer) worldLayer.resetStyle(layer);
-          });
+          layer.on("mouseover", () => { paint(true); if (!cityMode) MapLook.light(key); });
+          layer.on("mouseout", () => { paint(false); if (!cityMode) MapLook.light(); });
           if (visited || hasPlanned) {
             if (state.mapDetail === "countries" && !turn) {
-              names.push({ kind: "country", key, name: label, count: item?.connection ? "" : tripsCount, soon: !visited, weight: tripsCount, ...middleOf(feature) });
+              names.push({ kind: "country", key, name: label, count: item?.connection ? "" : tripsCount, soon: !visited, paint, weight: tripsCount, ...middleOf(feature) });
               // The main land of a country fits; far islands and Alaska do not pull the map.
               viewportPoints.push(...middleOf(feature).corners);
             }
@@ -3438,11 +3434,15 @@ function renderMapLayer(preserveViewport = false) {
           const tripsCount = item?.trips.length || 0;
           const plannedCount = showPlannedCoverage ? plannedCollections.regions.get(key)?.plans.length || 0 : 0;
           const hasPlanned = plannedCount > 0;
+          const paint = on => {
+            if (on) layer.setStyle({ fillColor: cityMode || !(tripsCount || hasPlanned) ? MAP_COLORS.touch : tripsCount ? MAP_COLORS.hover : MAP_COLORS.hoverPlanned });
+            else brazilLayer?.resetStyle(layer);
+          };
           const regionLabel = item?.label || feature.properties?.name || feature.properties?.sigla || "UF";
           if (state.mapDetail === "states") {
             const bounds = layer.getBounds();
             if (bounds.isValid()) viewportPoints.push(bounds.getSouthWest(), bounds.getNorthEast());
-            if (tripsCount || hasPlanned) names.push({ kind: "region", key, name: feature.properties?.sigla || regionLabel, count: item?.connection ? "" : tripsCount, soon: !tripsCount, weight: tripsCount, ...middleOf(feature) });
+            if (tripsCount || hasPlanned) names.push({ kind: "region", key, name: feature.properties?.sigla || regionLabel, count: item?.connection ? "" : tripsCount, soon: !tripsCount, paint, weight: tripsCount, ...middleOf(feature) });
           }
           layer.bindTooltip(
             tripsCount || hasPlanned
@@ -3450,16 +3450,8 @@ function renderMapLayer(preserveViewport = false) {
               : `<b>${escapeHtml(stateName(regionLabel))}</b>`,
             { sticky: true }
           );
-          layer.on("mouseover", () => {
-            layer.setStyle({
-              fillColor: cityMode || !(tripsCount || hasPlanned) ? MAP_COLORS.touch : tripsCount ? MAP_COLORS.hover : MAP_COLORS.hoverPlanned,
-              fillOpacity: 1,
-              opacity: 1
-            });
-          });
-          layer.on("mouseout", () => {
-            if (brazilLayer) brazilLayer.resetStyle(layer);
-          });
+          layer.on("mouseover", () => { paint(true); if (!cityMode) MapLook.light(key); });
+          layer.on("mouseout", () => { paint(false); if (!cityMode) MapLook.light(); });
           if (!cityMode && (tripsCount || hasPlanned)) {
             layer.on("click", event => {
               L.DomEvent.stopPropagation(event);
@@ -3506,6 +3498,7 @@ function renderMapLayer(preserveViewport = false) {
           icon: createAtlasMarkerIcon(group.trips.length > 1 && !group.connection ? group.trips.length : "", group.connection ? "city via" : "city", markerSize)
         }).bindTooltip(`<b>${escapeHtml(group.label)}</b><br>${group.connection ? "só conexão" : formatCountLabel(getJourneyCount(group.trips), "momento", "momentos")}`)
           .on("click", () => focusMapSelection("city", group.key))
+          .on("mouseover", () => MapLook.light(group.key)).on("mouseout", () => MapLook.light())
           .addTo(cityMarkerLayer);
           if (!turn) names.push({ kind: "city", key: group.key, name: group.label.split(",")[0], count: "", weight: group.trips.length, r: markerSize / 2, dot, ...coords });
         });
@@ -3518,7 +3511,7 @@ function renderMapLayer(preserveViewport = false) {
         if (!coords) return;
         viewportPoints.push(coords);
         const choose = () => item.plans.length === 1 && !collections.cities.has(key) ? openPlanDetailModal(item.plans[0].id) : focusMapSelection("city", key);
-        if (!collections.cities.has(key) && turns.includes(0)) names.push({ kind: "city", key, name: item.label.split(",")[0], count: "", weight: 1, r: 11, choose, ...coords });
+        if (!collections.cities.has(key) && turns.includes(0)) names.push({ kind: "city", key, name: item.label.split(",")[0], count: "", going: true, weight: 1, r: 11, choose, ...coords });
         turns.forEach(turn => L.marker([coords.lat, coords.lng + turn], {
           pane: "cityPane",
           title: item.label,
@@ -3526,6 +3519,7 @@ function renderMapLayer(preserveViewport = false) {
           icon: createStarIcon(collections.cities.has(key))
         }).bindTooltip(`<b>${escapeHtml(item.label)}</b><br>${escapeHtml(item.plans.map(plan => plan.name).join(", "))}`)
           .on("click", choose)
+          .on("mouseover", () => MapLook.light(key)).on("mouseout", () => MapLook.light())
           .addTo(planLayer));
       });
   }
@@ -4610,7 +4604,7 @@ function escapeHtml(value) {
 <script defer src="assets/holidays.js?v=2"></script>
 <script defer src="assets/calendar.js?v=4"></script>
 <script defer src="assets/pages.js?v=5"></script>
-<script defer src="assets/map-look.js?v=4"></script>
+<script defer src="assets/map-look.js?v=5"></script>
 <script defer src="assets/pickers.js?v=5"></script>
 <script defer src="assets/route-editor.js?v=7"></script>
 <script defer src="assets/journey-source.js?v=7"></script>

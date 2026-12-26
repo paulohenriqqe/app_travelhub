@@ -47,8 +47,8 @@ const MapLook = (() => {
     layer?.remove();
     layer = L.layerGroup().addTo(map);
     labels = list.map(item => {
-      const html = `<span class="pin-name">${item.soon ? STAR : ''}${escapeHtml(item.name)}${item.count ? `<small>${item.count}</small>` : ''}</span>`;
-      const marker = L.marker([item.lat, item.lng], { pane: 'labelPane', keyboard: false, icon: L.divIcon({ className: 'pin-label', html, iconSize: [0, 0] }) }).on('click', () => item.open()).addTo(layer);
+      const html = `<span class="pin-name${item.soon || item.going ? ' going' : ''}${item.chosen ? ' chosen' : ''}">${item.soon ? STAR : ''}${escapeHtml(item.name)}${item.count ? `<small>${item.count}</small>` : ''}</span>`;
+      const marker = L.marker([item.lat, item.lng], { pane: 'labelPane', keyboard: false, icon: L.divIcon({ className: 'pin-label', html, iconSize: [0, 0] }) }).on('click', () => item.open()).on('mouseover', () => light(item.key)).on('mouseout', () => light()).addTo(layer);
       return { ...item, marker, node: marker.getElement().firstChild };
     });
     arrange(map);
@@ -66,8 +66,16 @@ const MapLook = (() => {
       if (spot) node.style.transform = `translate(${Math.round(spot.left - items[index].x)}px, ${Math.round(spot.top - items[index].y)}px)`;
     });
   }
-  /* The place under the pointer in the list turns dark on the map, and so does the chosen one. */
-  function light(key) { labels.forEach(item => { const on = item.key === key; item.node.classList.toggle('on', on || item.chosen); item.marker.setZIndexOffset(on || item.chosen ? 1000 : 0); item.dot?.getElement()?.classList.toggle('on', on || Boolean(item.chosen)); }); }
+  /* The place under the pointer, in the list, on the map or on its own label, takes colour everywhere at once. The chosen one is navy. */
+  function light(key) {
+    labels.forEach(item => {
+      const on = item.key === key;
+      if (on !== Boolean(item.lit)) { item.lit = on; item.paint?.(on); }
+      item.node.classList.toggle('on', on);
+      item.marker.setZIndexOffset(on || item.chosen ? 1000 : 0);
+      item.dot?.getElement()?.classList.toggle('on', on || Boolean(item.chosen));
+    });
+  }
 
   /* ---- Drawer of the phone: the list slides over the map with the page's own scroll ---- */
   const PEEK = 74, inset = () => document.querySelector('.map-stage .segmented').offsetTop - 12;
