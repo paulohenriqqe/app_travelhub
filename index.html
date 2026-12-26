@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=15">
+<link rel="stylesheet" href="assets/app.css?v=16">
 </head>
 <body data-page="dashboard">
 <div class="app-shell">
@@ -38,9 +38,11 @@
       <section class="view active" id="view-dashboard">
         <div class="home">
           <div id="home-sign"></div>
-          <div id="home-totals" class="totals"></div>
-          <section class="panel" id="home-years"></section>
-          <section class="panel" id="home-map"></section>
+          <div class="home-box">
+            <div id="home-totals" class="totals"></div>
+            <section id="home-years"></section>
+            <section id="home-map"></section>
+          </div>
         </div>
       </section>
 
@@ -446,7 +448,7 @@ const COUNTRY_CANONICAL_LABELS = Object.freeze({
   emiradosrabesunidos: "Emirados Árabes Unidos"
 });
 
-const APP_VERSION = "2026-12-26-mar-06";
+const APP_VERSION = "2026-12-26-mar-07";
 
 const state = {
   trips: [],
