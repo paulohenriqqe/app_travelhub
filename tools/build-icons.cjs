@@ -4,7 +4,7 @@
 const fs = require('node:fs'), path = require('node:path');
 const source = process.argv[2], root = path.resolve(__dirname, '..');
 if (!source) throw new Error('Informe a pasta dos ícones do Lucide.');
-const files = ['index.html', ...fs.readdirSync(path.join(root, 'assets')).filter(name => name.endsWith('.js') && !['icons.js', 'cities-pt.js', 'brazil-map.js'].includes(name)).map(name => `assets/${name}`)];
+const files = ['index.html', ...fs.readdirSync(path.join(root, 'assets')).filter(name => name.endsWith('.js') && !['icons.js', 'cities-pt.js'].includes(name)).map(name => `assets/${name}`)];
 const text = files.map(file => fs.readFileSync(path.join(root, file), 'utf8')).join('\n');
 /* Names that Lucide has changed keep working here. */
 const same = { history: 'clock' };

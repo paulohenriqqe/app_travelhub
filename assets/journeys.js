@@ -193,25 +193,24 @@ const Journeys = (() => {
     const byYear = new Map();
     visible.filter(journey => !ahead.includes(journey)).forEach(journey => { const key = ['name', 'longest'].includes(order) ? '' : journey.startDate.slice(0, 4) || 'Sem data'; if (!byYear.has(key)) byYear.set(key, []); byYear.get(key).push(journey); });
     const note = items => { const days = items.reduce((sum, journey) => sum + (journey.startDate ? M.travelDays(journey) : 0), 0); return `<span class="note">${plural(items.length, 'momento', 'momentos')}${days ? `, ${plural(days, 'dia', 'dias')}` : ''}</span>`; };
-    const group = (title, items, picture, full) => `<section class="panel">${title ? heading(picture, title, note(items)) : ''}<div class="rows">${items.map(journey => journeyRow(journey, { year: full === 'ahead' ? farAhead(journey) : full })).join('')}</div></section>`;
+    const group = (title, items, picture, full) => `<section class="shelf">${title ? heading(picture, title, note(items)) : ''}<div class="tickets">${items.map(journey => momentCard(journey, { year: full === 'ahead' ? farAhead(journey) : full })).join('')}</div></section>`;
     const nothing = !loaded ? '<p>Carregando momentos…</p>' : narrowed ? `<p>Nada encontrado.</p>${button('Limpar busca e filtros', 'clear')}`
       : `<p>${filter ? `Nenhum momento ${labels[filter].toLowerCase()}.` : 'Nenhum momento ainda.'}</p>${filter === 'cancelada' ? '' : `<button type="button" class="button outlined" onclick="Journeys.open()">${icon('plus')}Novo momento</button>`}`;
-    $('journeys-list').innerHTML = (ahead.length ? group('Vem aí', ahead, 'calendar-clock', 'ahead') : '') + [...byYear].map(([title, items]) => group(title, items, 'calendar', !title)).join('') || (!loaded && error ? '' : `<div class="panel empty-panel">${icon(narrowed ? 'search' : 'camera')}${nothing}</div>`);
+    $('journeys-list').innerHTML = (ahead.length ? group('Vem aí', ahead, 'calendar-clock', 'ahead') : '') + [...byYear].map(([title, items]) => group(title, items, 'calendar', !title)).join('') || (!loaded && error ? '' : `<div class="empty-panel">${icon(narrowed ? 'search' : 'camera')}${nothing}</div>`);
     refreshIcons();
   }
   function journeyListMarkup() {
     const pictures = {"":"list","planejada":"plane-takeoff","concluida":"circle-check","cancelada":"circle-x"};
-    return `<div class="trips-page"><aside class="panel list-tools">
-      <div class="search-line"><label class="field-box"><i data-lucide="search" aria-hidden="true"></i><input id="j-search" type="search" placeholder="Buscar momento" aria-label="Buscar momentos"></label>
-      <button id="j-filter-toggle" type="button" class="icon-button outlined" aria-expanded="false" aria-controls="j-filter-fields" aria-label="Filtros"><i data-lucide="sliders-horizontal" aria-hidden="true"></i><span id="j-filter-count"></span></button></div>
-      <div id="journeys-status" class="segmented" role="group" aria-label="Situação do momento">${Object.entries(statusNames).map(([value, label]) => `<button type="button" data-status="${value}" aria-pressed="false"><i data-lucide="${pictures[value]}" aria-hidden="true"></i><span>${label}</span><small></small></button>`).join('')}</div>
+    return `<div class="trips-page"><div class="finder">
+      <label class="finder-search"><i data-lucide="search" aria-hidden="true"></i><span class="label">Buscar</span><input id="j-search" type="search" placeholder="Nome, cidade ou pessoa" aria-label="Buscar momentos"></label>
+      <button id="j-filter-toggle" type="button" class="icon-button" aria-expanded="false" aria-controls="j-filter-fields" aria-label="Filtros"><i data-lucide="sliders-horizontal" aria-hidden="true"></i><span id="j-filter-count"></span></button>
       <div id="j-filter-fields" class="filter-fields">
         <label><span class="label">Ano</span><select id="j-year"></select></label><label><span class="label">País</span><select id="j-country"></select></label><label><span class="label">Tag</span><select id="j-tag"></select></label>
         <label><span class="label">Ordem</span><select id="j-sort"><option value="recent">Mais recentes</option><option value="oldest">Mais antigos</option><option value="longest">Mais longos</option><option value="name">Nome de A a Z</option></select></label>
-      </div>
-      <div class="list-count"><p id="j-count" role="status"></p><button id="j-clear" type="button" class="link" data-journey-action="clear" hidden>Limpar filtros</button></div>
-    </aside>
-    <div><p id="j-error" class="error" role="alert" hidden></p><div id="journeys-list"></div></div></div>`;
+      </div></div>
+      <div class="list-tools"><div id="journeys-status" class="chips" role="group" aria-label="Situação do momento">${Object.entries(statusNames).map(([value, label]) => `<button type="button" data-status="${value}" aria-pressed="false"><i data-lucide="${pictures[value]}" aria-hidden="true"></i><span>${label}</span><small></small></button>`).join('')}</div>
+      <div class="list-count"><p id="j-count" role="status"></p><button id="j-clear" type="button" class="link" data-journey-action="clear" hidden>Limpar filtros</button></div></div>
+    <p id="j-error" class="error" role="alert" hidden></p><div id="journeys-list"></div></div>`;
   }
   const fact=(items,name,label)=>items.length?`<div class="row">${tile(icon(name))}<span class="row-text"><small>${label}</small><strong>${esc(items.join(', '))}</strong></span></div>`:'';
   /* A trip is a page of its own. */
@@ -230,26 +229,34 @@ const Journeys = (() => {
     const missing=several && j.locations.some(l=>M.destinationDays(j,l)==null);
     const first=stays[0],people=`${fact(j.travelers,'users','Quem foi'.replace('foi',planned?'vai':'foi'))}${fact(j.artists,'mic-vocal','Artistas')}${fact(j.tags,'hash','Tags')}${j.itinerary?.notes?fact([j.itinerary.notes],'sticky-note','Anotações'):''}`;
     const act=(text,action,name,kind)=>button(`${icon(name)}${text}`,action,j.id,kind),only=!several && first;
-    const where=only?[first.city,isBrazilCountry(first.country)?first.region:first.country].filter(Boolean).join(', '):'';
-    // A single city is already on the cover; the route appears when there is a route.
+    // Where it happens: the city, or the countries (the UFs when it is all in Brazil).
+    const abroad=stays.some(l=>!isBrazilCountry(l.country)),places=[...new Set(stays.map(l=>abroad?l.country:stateName(l.region)).filter(Boolean))];
+    const where=only?[first.city,isBrazilCountry(first.country)?stateName(first.region):first.country].filter((name,i,all)=>name && all.indexOf(name)===i).join(', '):places.join(', ');
+    const count=countOf(j),cities=new Set(j.locations.map(l=>l.city)).size,number=(value,words,kind='')=>`<div class="${kind}"><b>${value}</b><span>${words}</span></div>`;
+    const facts=[planned && count?number(...count,'on-phone'):'',j.startDate && M.travelDays(j)>1?number(M.travelDays(j),'dias'):'',cities>1?number(cities,'cidades'):'',places.length>1?number(places.length,abroad?'países':'UFs'):''].filter(Boolean);
+    const late=(j.endDate || j.startDate)<today(),closing=finish && j.startDate,date=(text,iso)=>`<div><small>${text}</small><b>${iso?formatDateShort(iso):'A definir'}</b></div>`;
+    const lead=closing?(late?'Já aconteceu?':'Já terminou?'):planned && count?`<b>${count[0]}</b> ${count[1]}`:mark.tag?mark.tag[0].toUpperCase()+mark.tag.slice(1):facts.length<2 && count?`<b>${count[0]}</b> ${count[1]}`:'';
     $('view-trip').innerHTML=`<div class="trip ${j.status}">
-      <div class="cover trip-cover">${coverMap(j)}<div class="cover-text"><h2>${esc(j.name)}</h2><p>${esc([formatDateRange(j.startDate,j.endDate),planned && M.travelDays(j)>1?days:'',where].filter(Boolean).join(', '))}</p>${mark.tag && !momentCount(j) && !(finish && j.startDate)?`<span class="tag ${mark.tone || 'soon'}">${esc(mark.tag)}</span>`:''}</div>${momentCount(j)}</div>
-      ${finish && j.startDate?`<div class="notice trip-finish"><span>${(j.endDate || j.startDate)<today()?'Já aconteceu?':'Já terminou?'}</span>${button('Concluir momento','complete',j.id,'')}</div>`:''}
-      ${only?'':`<section class="panel">${heading('route','Rota')}${j.locations.length?`<ol class="road">${j.locations.map(stop).join('')}</ol>`:`<p class="empty">Nenhuma cidade ainda.</p>${button(`${icon('map-pin-plus')}Escolher cidades`,'edit',j.id)}`}
+      <button type="button" class="round trip-back" onclick="Pages.back()" aria-label="Voltar">${icon('arrow-left')}</button><button type="button" class="round trip-edit" data-journey-action="edit" data-id="${esc(j.id)}" aria-label="Editar momento">${icon('pencil')}</button>
+      <header class="trip-head"><span class="moment-icon">${icon(tripIcon(j))}</span><h2>${esc(j.name)}</h2>${where?`<p>${esc(where)}</p>`:''}</header>
+      ${facts.length>1?`<div class="trip-facts">${facts.join('')}</div>`:''}
+      <aside class="trip-box">${lead?`<p class="trip-lead${closing?' ask':''}">${lead}</p>`:''}<div class="trip-dates">${!j.startDate || (j.endDate && j.endDate!==j.startDate)?`${date('Ida',j.startDate)}${date('Volta',j.endDate)}`:date('Dia',j.startDate)}</div>
+        ${closing?button('Concluir momento','complete',j.id,'button'):''}<button type="button" class="button${closing?' outlined':''} trip-change" data-journey-action="edit" data-id="${esc(j.id)}">${icon('pencil')}Editar momento</button></aside>
+      <div class="trip-body">
+      ${only?'':`<section class="part">${heading('route','Rota')}${j.locations.length?`<ol class="road">${j.locations.map(stop).join('')}</ol>`:`<p class="empty">Nenhuma cidade ainda.</p>${button(`${icon('map-pin-plus')}Escolher cidades`,'edit',j.id)}`}
         ${missing?`<div class="notice"><span>Falta dizer os dias de cada cidade</span>${button('Definir','edit',j.id,'link')}</div>`:''}</section>`}
-      <div class="trip-side${only?' wide':''}">${people?`<section class="panel">${heading('info','Detalhes')}<div class="rows">${people}</div></section>`:`<section class="panel">${heading('info','Detalhes')}<p class="empty">Sem pessoas, tags nem anotações.</p>${button(`${icon('plus')}Adicionar`,'edit',j.id)}</section>`}${itineraryMarkup(j)}${historyMarkup(j)}
+      <section class="part">${heading('info','Detalhes')}${people?`<div class="rows">${people}</div>`:`<p class="empty">Sem pessoas, tags nem anotações.</p>${button(`${icon('plus')}Adicionar`,'edit',j.id)}`}</section>${itineraryMarkup(j)}${historyMarkup(j)}
         <div class="more-actions">${planned?act('Cancelar momento','cancel','circle-x','link danger'):''}${j.status==='concluida'?act('Reabrir planejamento','reopen','rotate-ccw','link'):''}${j.status==='cancelada'?act('Retomar planejamento','reopen','rotate-ccw','link'):''}</div></div></div>`;
-    Cover.paint();
     refreshIcons();
   }
   function itineraryMarkup(j) {
     const filled=Object.values(j.itinerary?.slots || {}).some(day=>Object.values(day).some(v=>String(v || '').trim()));
-    return filled?`<section class="panel">${heading('calendar-range','Roteiro')}${renderItineraryTable({...parseItinerary(j.itinerary,j.startDate,j.endDate),notes:''},false,j.startDate,j.endDate)}</section>`:'';
+    return filled?`<section class="part">${heading('calendar-range','Roteiro')}${renderItineraryTable({...parseItinerary(j.itinerary,j.startDate,j.endDate),notes:''},false,j.startDate,j.endDate)}</section>`:'';
   }
   function historyMarkup(j) {
     const events=(j.history || []).slice().reverse().map(event=>`<li><strong>${labels[event.to] || 'Cadastro atualizado'}</strong>${event.at?`<time>${esc(formatDateShort(event.at.slice(0,10)))}</time>`:''}${event.reason?`<p>${esc(event.reason)}</p>`:''}</li>`).join('');
     const original=j.plannedSnapshot,plan=original?`<li><strong>Como estava planejado</strong><p>${esc([formatDateRange(original.startDate,original.endDate),original.locations.map(l=>l.city).join(', '),original.travelers?.length?`com ${original.travelers.join(', ')}`:''].filter(Boolean).join('. '))}</p></li>`:'';
-    return events || plan?`<details class="panel history"><summary><h2>${icon('clock')}Histórico</h2>${icon('chevron-down')}</summary><ol>${events}${plan}</ol></details>`:'';
+    return events || plan?`<details class="part history"><summary><h2>${icon('clock')}Histórico</h2>${icon('chevron-down')}</summary><ol>${events}${plan}</ol></details>`:'';
   }
   function open(id, status) {
     if(busy)return;
@@ -554,6 +561,7 @@ switchView=view=>{
   document.body.classList.toggle('trip-open',view==='trip');
   Pages.arrive(view,view==='trip'?Journeys.current():'');
   if(view==='calendar')Calendar.open();
+  if(view==='map')MapLook.open();
 };
 getJourneyKey=trip=>trip.journeyId || trip.id;
 getJourneyGroups=trips=>{const groups=new Map();trips.forEach(t=>{const id=t.journeyId || t.id;if(!groups.has(id)){const j=Journeys.find(id);groups.set(id,{...t,id,key:id,journeyId:id,name:j?.name || t.name,trips:[],cities:[]});}const g=groups.get(id);g.trips.push(t);if(!g.cities.includes(t.city))g.cities.push(t.city);g.count=g.trips.length;});groups.forEach((g,id)=>{const order=Journeys.find(id)?.locations.map(l=>l.city) || [];const place=city=>order.indexOf(city);g.trips.sort((a,b)=>place(a.city)-place(b.city));g.cities.sort((a,b)=>place(a)-place(b));});return [...groups.values()].sort((a,b)=>b.startDate.localeCompare(a.startDate));};
