@@ -54,10 +54,10 @@ const Cover = (() => {
     const list = near.filter(({ shape }) => shape.name && shape.name !== 'Brasil').map(({ shape, rings }) => ({ shape, mine: here.has(shape.place), rings: rings.map(ring => { const line = new Float32Array(ring.points.length); for (let i = 0; i < line.length; i += 2) { line[i] = x(ring.points[i]); line[i + 1] = y(ring.points[i + 1]); } return line; }) }));
     return list.sort((a, b) => b.mine - a.mine).map(({ shape, mine, rings }) => {
       const words = shape.name.split(' '), half = Math.ceil(words.length / 2);
-      const ways = [[shape.name], ...(words.length > 1 ? [[words.slice(0, half).join(' '), words.slice(half).join(' ')]] : [])].flatMap(lines => (mine ? [15, 13] : [12]).map(size => ({ lines, size })));
+      const ways = [[shape.name], ...(words.length > 1 ? [[words.slice(0, half).join(' '), words.slice(half).join(' ')]] : [])].flatMap(lines => (mine ? [14, 12.5] : [11]).map(size => ({ lines, size })));
       const corners = (w, h) => [[0, 0], [-w, -h], [w, -h], [-w, h], [w, h], [0, -h], [0, h]], [pin] = points, sea = () => [];
       for (const fits of mine ? [corners, sea, () => [[0, 0]], () => []] : [corners]) for (const { lines, size } of ways) {
-        pen.font = `${mine ? 700 : 400} ${size}px 'DM Sans', sans-serif`;
+        pen.font = `${mine ? 600 : 400} ${size}px 'DM Sans', sans-serif`;
         const w = Math.max(...lines.map(line => pen.measureText(line).width)) / 2 + 4, h = lines.length * size * .6 + 2, spots = [];
         for (let cy = h + 6; cy <= height - h - 6; cy += 8) for (let cx = w + 8; cx <= width - w - 8; cx += 10) {
           if (blocked.some(([a, b, c, d]) => cx - w < c && cx + w > a && cy - h < d && cy + h > b)) continue;
@@ -82,7 +82,7 @@ const Cover = (() => {
     const points = stops.map(stop => ({ x: land.x(stop.lng), y: land.y(stop.lat), r: stop.connection ? 3 : 6 }));
     const route = points.length > 1 ? `<polyline points="${points.map(point => `${point.x.toFixed(1)},${point.y.toFixed(1)}`).join(' ')}"/>` : '';
     // The label with the days and the icon stand on the two corners at the top.
-    const names = placeNamesOnLand(land, width, height, here, points, [[0, 0, 124, 46], [width - 50, 0, width, 50], ...points.map(point => [point.x - 11, point.y - 11, point.x + 11, point.y + 11])]);
+    const names = placeNamesOnLand(land, width, height, here, points, [[0, 0, 116, 40], [width - 50, 0, width, 50], ...points.map(point => [point.x - 11, point.y - 11, point.x + 11, point.y + 11])]);
     node.innerHTML = `<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">${land.svg}${names}${route}${points.map(point => `<circle cx="${point.x.toFixed(1)}" cy="${point.y.toFixed(1)}" r="${point.r}"/>`).join('')}</svg>`;
   }
   /* Brazil by UF, with its neighbours and the sea. */

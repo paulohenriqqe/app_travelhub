@@ -13,8 +13,8 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=12">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css?v=13">
 </head>
 <body data-page="dashboard">
 <div class="app-shell">
@@ -446,7 +446,7 @@ const COUNTRY_CANONICAL_LABELS = Object.freeze({
   emiradosrabesunidos: "Emirados Árabes Unidos"
 });
 
-const APP_VERSION = "2026-12-25-mar-02";
+const APP_VERSION = "2026-12-25-mar-03";
 
 const state = {
   trips: [],
@@ -3307,7 +3307,7 @@ function renderMapLayer(preserveViewport = false) {
   try {
     if (state.geoData.world?.features?.length) {
       turns.forEach(turn => {
-      const worldLayer = L.geoJSON(state.geoData.world, {
+      const worldLayer = L.geoJSON(state.geoData.world, { smoothFactor: .5,
         coordsToLatLng: turned(turn), renderer: state.mapRenderer,
         pane: "coveragePane",
         style: feature => {
@@ -3386,7 +3386,7 @@ function renderMapLayer(preserveViewport = false) {
           type: "FeatureCollection",
           features: state.geoData.world.features.filter(feature => getWorldFeatureKey(feature) === "brazil")
         };
-        turns.forEach(turn => L.geoJSON(brazilFrame, {
+        turns.forEach(turn => L.geoJSON(brazilFrame, { smoothFactor: .5,
           coordsToLatLng: turned(turn), renderer: state.mapRenderer,
           pane: "coveragePane",
           style: {
@@ -3405,7 +3405,7 @@ function renderMapLayer(preserveViewport = false) {
   try {
     if (hasBrazilStateLayer && state.mapDetail !== "countries") turns.forEach(turn => {
       let brazilLayer;
-      brazilLayer = L.geoJSON(state.geoData.brazil, {
+      brazilLayer = L.geoJSON(state.geoData.brazil, { smoothFactor: .5,
         coordsToLatLng: turned(turn), renderer: state.mapRenderer,
         pane: "coveragePane",
         style: feature => {
@@ -4605,12 +4605,12 @@ function escapeHtml(value) {
 <script defer src="assets/city-search.js?v=1"></script>
 <script defer src="assets/journey-route.js?v=2"></script>
 <script defer src="assets/icons.js?v=5"></script>
-<script defer src="assets/cover.js?v=3"></script>
+<script defer src="assets/cover.js?v=4"></script>
 <script defer src="assets/home.js?v=10"></script>
 <script defer src="assets/holidays.js?v=2"></script>
 <script defer src="assets/calendar.js?v=4"></script>
 <script defer src="assets/pages.js?v=5"></script>
-<script defer src="assets/map-look.js?v=2"></script>
+<script defer src="assets/map-look.js?v=3"></script>
 <script defer src="assets/pickers.js?v=5"></script>
 <script defer src="assets/route-editor.js?v=7"></script>
 <script defer src="assets/journey-source.js?v=7"></script>

@@ -11,6 +11,8 @@
   --text: 16px; --small: 13px;
   --pad: 40px; --edge: max(var(--pad), (100vw - 1600px) / 2); --gap: 24px; --round: 20px;
   --float: 0 0 0 1px rgba(10, 47, 76, .05), 0 6px 20px rgba(10, 47, 76, .12);
+  /* What lies over a map lets it show through. */
+  --glass: rgba(255, 255, 255, .84); --glass-line: 0 0 0 1px rgba(255, 255, 255, .55), 0 1px 3px rgba(10, 47, 76, .16);
   --pin: 0 0 0 1px rgba(10, 47, 76, .08), 0 2px 5px rgba(10, 47, 76, .22);
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -166,7 +168,7 @@ select { -webkit-appearance: none; appearance: none; background-image: url("data
 .cover-map .shore.near { stroke: var(--shore-near); stroke-width: 7; }
 .cover-map .base { stroke: var(--ground); stroke-width: 3; }
 .cover-map text { fill: #827f70; font-family: 'DM Sans', sans-serif; text-anchor: middle; paint-order: stroke; stroke: var(--ground); stroke-width: 3; stroke-linejoin: round; }
-.cover-map text.mine { fill: var(--blue); font-weight: 700; stroke: #b9d9ec; }
+.cover-map text.mine { fill: var(--blue); font-weight: 600; stroke: #b9d9ec; }
 .planejada .cover-map text.mine { fill: var(--rust); stroke: #ffdfcb; }
 .cover-map .here { fill: #b9d9ec; }
 .planejada .cover-map .here { fill: #ffdfcb; }
@@ -178,10 +180,10 @@ select { -webkit-appearance: none; appearance: none; background-image: url("data
 .planejada .cover-map circle { fill: var(--orange); }
 .cancelada .cover-map circle { fill: var(--field); }
 /* White label: the name of a place over any map. Dark when it is the one in question. */
-.pin-name { position: absolute; display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border-radius: 14px; background: var(--white); color: var(--ink); font: 700 13px/1 'DM Sans', sans-serif; white-space: nowrap; box-shadow: var(--pin); }
-.pin-name small { color: var(--muted); font-weight: 400; }
-.pin-name svg { width: 14px; height: 14px; margin-left: -3px; fill: var(--orange); }
-.pin-name.on { background: var(--navy); color: var(--white); }
+.pin-name { position: absolute; display: flex; align-items: center; gap: 4px; height: 21px; padding: 0 7px; border-radius: 11px; background: var(--glass); color: var(--ink); font: 500 12px/1 'DM Sans', sans-serif; white-space: nowrap; box-shadow: var(--glass-line); }
+.pin-name small { padding-top: 1px; color: #3d5064; font-size: 11px; line-height: 1; font-weight: 400; }
+.pin-name svg { width: 11px; height: 11px; margin-left: -2px; fill: var(--orange); }
+.pin-name.on { background: rgba(10, 47, 76, .92); color: var(--white); }
 .pin-name.on small { color: #c3d3e0; }
 
 /* ---- Cards of the Home: the picture, then the words with nothing around them ---- */
@@ -191,7 +193,7 @@ select { -webkit-appearance: none; appearance: none; background-image: url("data
 .card-text strong { line-height: 1.25; overflow-wrap: anywhere; }
 .card-text small { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 @media (hover: hover) { .card:hover strong { text-decoration: underline; text-underline-offset: 3px; } .card .cover-map svg { transition: transform .35s ease-out; } .card:hover .cover-map svg { transform: scale(1.06); } }
-.flag { position: absolute; top: 12px; left: 12px; max-width: calc(100% - 66px); padding: 7px 12px; border-radius: 15px; background: var(--white); color: var(--rust); font-size: var(--small); font-weight: 700; line-height: 16px; white-space: nowrap; box-shadow: var(--pin); }
+.flag { position: absolute; top: 12px; left: 12px; max-width: calc(100% - 66px); padding: 4px 10px; border-radius: 12px; background: var(--glass); color: var(--rust); font-size: var(--small); font-weight: 600; line-height: 16px; white-space: nowrap; box-shadow: var(--glass-line); }
 .flag.quiet { color: var(--muted); }
 .card-icon { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--white); color: var(--blue-2); box-shadow: var(--pin); }
 .card-icon svg { width: 18px; height: 18px; }
@@ -248,7 +250,7 @@ select { -webkit-appearance: none; appearance: none; background-image: url("data
 @media (hover: hover) { .years button:hover .year { color: var(--blue-2); text-decoration: underline; } }
 #home-map { position: relative; min-height: 220px; padding: 0; overflow: hidden; border: 0; }
 .mini-map { position: absolute; inset: 0; display: block; }
-.mini-map .flag { inset: auto auto 12px 12px; display: flex; gap: 14px; padding: 7px 12px; color: var(--ink); font-weight: 400; }
+.mini-map .flag { inset: auto auto 12px 12px; display: flex; gap: 12px; color: var(--ink); font-weight: 400; }
 
 /* ---- Moments: the search in one capsule, then shelves of cards ---- */
 .finder { display: flex; max-width: 1040px; margin: 0 auto; border-radius: 34px; background: var(--white); box-shadow: var(--float); }
@@ -291,7 +293,7 @@ select { -webkit-appearance: none; appearance: none; background-image: url("data
 #map { z-index: 0; height: calc(100dvh - 160px); min-height: 340px; background: var(--sea); font-family: inherit; }
 .map-stage .segmented { position: absolute; top: 14px; left: 50%; z-index: 2; background: var(--white); box-shadow: var(--float); transform: translateX(-50%); }
 .map-stage .segmented button { padding: 0 18px; }
-.map-stage .legend { position: absolute; bottom: 14px; left: 14px; z-index: 1; padding: 9px 14px; border-radius: 18px; background: var(--white); color: var(--ink); box-shadow: var(--pin); }
+.map-stage .legend { position: absolute; bottom: 14px; left: 14px; z-index: 1; padding: 5px 12px; border-radius: 16px; background: var(--glass); color: var(--ink); box-shadow: var(--glass-line); }
 .back-link { margin: -8px 0 4px; }
 
 .leaflet-container a.leaflet-control-zoom-in, .leaflet-container a.leaflet-control-zoom-out { width: 44px; height: 44px; border-color: var(--line); color: var(--navy); font: 400 24px/44px 'DM Sans', sans-serif; }
@@ -307,9 +309,11 @@ select { -webkit-appearance: none; appearance: none; background-image: url("data
 .ocean { display: grid; place-content: center; color: #5e9db5; font: italic 400 13px/1.25 Georgia, 'Times New Roman', serif; letter-spacing: .04em; text-align: center; }
 .pin-label { border: 0; background: none; }
 .pin-label .pin-name { top: 0; left: 0; cursor: pointer; }
+/* Small to see, easy to touch. */
+.pin-label .pin-name::before { content: ''; position: absolute; inset: -9px -4px; }
 .pin-label .pin-name.out { visibility: hidden; }
 .pin-label .pin-name.on.out { visibility: hidden; }
-@media (hover: hover) { .pin-label .pin-name:hover { background: var(--navy); color: var(--white); } .pin-label .pin-name:hover small { color: #c3d3e0; } }
+@media (hover: hover) { .pin-label .pin-name:hover { background: rgba(10, 47, 76, .92); color: var(--white); } .pin-label .pin-name:hover small { color: #c3d3e0; } }
 .atlas-marker-icon { display: grid !important; place-items: center; border: 0; background: none; }
 .atlas-marker-dot { display: grid; place-items: center; width: 100%; height: 100%; border: 2px solid var(--white); border-radius: 50%; background: var(--blue-2); color: var(--white); font-size: var(--small); font-weight: 700; line-height: 1; box-shadow: var(--pin); }
 .atlas-marker-icon.on .atlas-marker-dot { background: var(--navy); }
@@ -322,11 +326,11 @@ select { -webkit-appearance: none; appearance: none; background-image: url("data
 .legend .star { gap: 5px; }
 .legend .star svg { width: 18px; height: 18px; fill: var(--orange); }
 /* The scale of the blues, over the sea. */
-.map-scale { display: grid; gap: 8px; justify-items: start; margin: 0 0 14px 14px !important; padding: 12px 14px; border-radius: 16px; background: var(--white); color: var(--muted); font: 400 var(--small)/1.2 'DM Sans', sans-serif; box-shadow: var(--pin); pointer-events: none; }
+.map-scale { display: grid; gap: 8px; justify-items: start; margin: 0 0 14px 14px !important; padding: 10px 12px; border-radius: 14px; background: var(--glass); color: var(--ink); font: 400 var(--small)/1.2 'DM Sans', sans-serif; box-shadow: var(--glass-line); pointer-events: none; }
 .map-scale[hidden] { display: none; }
-.map-scale b { color: var(--ink); }
+.map-scale b { font-weight: 600; }
 .scale { display: flex; gap: 8px; height: 104px; margin: 6px 0; }
-.scale i { width: 16px; border-radius: 8px; }
+.scale i { width: 10px; border-radius: 8px; }
 .scale ol { position: relative; width: 24px; }
 .scale li { position: absolute; left: 0; transform: translateY(50%); color: var(--ink); font-variant-numeric: tabular-nums; }
 .map-scale span { display: flex; align-items: center; gap: 8px; }
@@ -620,7 +624,7 @@ dialog::backdrop { background: rgba(10, 47, 76, .55); }
   .ticket .flag { position: static; grid-area: 2 / 3; align-self: end; }
   .card-text { grid-template-columns: minmax(0, 1fr); padding-top: 8px; }
   .card-text small { font-size: 13px; }
-  .flag { top: 8px; left: 8px; max-width: calc(100% - 52px); padding: 5px 10px; }
+  .flag { top: 8px; left: 8px; max-width: calc(100% - 52px); padding: 3px 9px; }
   .card-icon { top: 8px; right: 8px; width: 28px; height: 28px; }
   .card-icon svg { width: 15px; height: 15px; }
   .shelf h2, .strip-head h2 { font-size: 21px; }
@@ -701,8 +705,8 @@ dialog::backdrop { background: rgba(10, 47, 76, .55); }
   .map-stage .segmented button { padding: 0 6px; }
   .leaflet-control-zoom { display: none; }
   .leaflet-bottom, .map-stage .legend { bottom: calc(44cqh + 6px); }
-  .map-stage .legend { left: 12px; padding: 8px 12px; }
-  .map-scale { margin: 0 0 6px 12px !important; padding: 9px 11px; border-radius: 14px; }
+  .map-stage .legend { left: 12px; }
+  .map-scale { margin: 0 0 6px 12px !important; padding: 8px 10px; border-radius: 12px; }
   .scale { height: 70px; }
   .map-side { position: relative; z-index: 3; min-height: calc(100cqh - 70px); margin-top: -74px; padding: 0 var(--pad) 90px; border-radius: 26px 26px 0 0; background: var(--white); box-shadow: 0 -4px 20px rgba(10, 47, 76, .14); }
   #map-grip { position: relative; display: block; width: 100%; height: 26px; }

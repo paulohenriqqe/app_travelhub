@@ -5,10 +5,19 @@ const MapLook = (() => {
   const OCEANS = [['Oceano Atlântico', 30, -42], ['Oceano Atlântico', -20, -27], ['Oceano Pacífico', 8, -140], ['Oceano Pacífico', -26, -88], ['Oceano Pacífico', 22, 160], ['Oceano Índico', -22, 80]];
   let labels = [], layer = null, land = null, sides = null;
 
+  /* Leaflet moves every point to a whole pixel, and a coast turns into little steps. Tenths of a pixel keep the curve. */
+  window.L?.Polyline.include({
+    _projectLatlngs(list, result, bounds) {
+      if (!(list[0] instanceof L.LatLng)) { list.forEach(part => this._projectLatlngs(part, result, bounds)); return; }
+      const origin = this._map.getPixelOrigin();
+      result.push(list.map(latlng => { const point = this._map.project(latlng); point.x = Math.round((point.x - origin.x) * 10) / 10; point.y = Math.round((point.y - origin.y) * 10) / 10; bounds.extend(point); return point; }));
+    }
+  });
+
   /* ---- Ground: it stays under every level, so it is built only once ---- */
   function ground(map) {
     map.createPane('groundPane').style.zIndex = 405;
-    const renderer = L.svg({ pane: 'groundPane', padding: 1 }), still = { renderer, pane: 'groundPane', interactive: false, smoothFactor: 1.4 };
+    const renderer = L.svg({ pane: 'groundPane', padding: 1 }), still = { renderer, pane: 'groundPane', interactive: false, smoothFactor: .8 };
     const names = L.layerGroup(OCEANS.flatMap(([name, lat, lng]) => [-360, 0, 360].map(turn => L.marker([lat, lng + turn], { pane: 'groundPane', interactive: false, keyboard: false, icon: L.divIcon({ className: 'ocean', html: name.replace(' ', '<br>'), iconSize: [90, 34] }) })))).addTo(map);
     const visible = () => names.eachLayer(marker => { const node = marker.getElement(); if (node) node.hidden = map.getZoom() < 2.4; });
     map.on('zoomend', visible); visible();
