@@ -2,7 +2,7 @@
    and, on the phone, the drawer with the list over the map. */
 const MapLook = (() => {
   const phone = matchMedia('(max-width: 768px)'), content = () => document.querySelector('.content'), side = () => document.querySelector('.map-side');
-  const OCEANS = [['Oceano Atlântico', 30, -42], ['Oceano Atlântico', -20, -27], ['Oceano Pacífico', 8, -140], ['Oceano Pacífico', -26, -88], ['Oceano Pacífico', 22, 160], ['Oceano Índico', -22, 80]];
+  const OCEANS = [['Oceano Atlântico', 30, -42], ['Oceano Atlântico', -20, -27], ['Oceano Pacífico', 8, -140], ['Oceano Pacífico', -18, -112], ['Oceano Pacífico', 22, 160], ['Oceano Índico', -22, 80]];
   let labels = [], layer = null, land = null, sides = null;
 
   /* Leaflet moves every point to a whole pixel, and a coast turns into little steps. Tenths of a pixel keep the curve. */
